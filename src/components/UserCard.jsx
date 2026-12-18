@@ -4,7 +4,7 @@ function UserCard({
   displayName,
   username,
   avatarUrl = '',
-  isOnline = false,
+  isOnline = null,
   requestStatus = 'none',
   onAddFriend,
 }) {
@@ -44,9 +44,15 @@ function UserCard({
           @{username}
         </span>
 
-        <span className={`user-status ${isOnline ? 'online' : 'offline'}`}>
+        <span className={`user-status ${
+          isOnline === true ? 'online' : 'offline'
+        }`}>
           <span className="status-dot" />
-          {isOnline ? 'Online' : 'Offline'}
+          {isOnline === true
+            ? 'Online'
+            : isOnline === false
+              ? 'Offline'
+              : 'Status unavailable'}
         </span>
 
       </div>

@@ -1,0 +1,309 @@
+import asyncio
+import time
+
+from channels.db import database_sync_to_async
+from channels.generic.websocket import AsyncJsonWebsocketConsumer
+from rest_framework_simplejwt.authentication import JWTAuthentication
+from django.db.models import Q
+from django.contrib.auth import get_user_model
+
+from friendships.services import are_friends, get_friends
+from .models import PersonalMessage, GroupMessage
+from .serializers import (
+    PersonalMessageSerializer,
+    GroupMessageSerializer,
+)
+from .events import (
+    user_channel_group,
+    broadcast_presence,
+)
+from .presence import (
+    register_connection,
+    unregister_connection,
+    get_online_user_ids,
+)
+
+
+class ChatConsumer(AsyncJsonWebsocketConsumer):
+
+    async def connect(self):
+        self.user = None
+        self.token_expiry = None
+        self.user_group = None
+        self.presence_registered = False
+
+        await self.accept()
+
+        self.auth_timeout_task = asyncio.create_task(
+            self.authentication_timeout()
+        )
+
+    async def authentication_timeout(self):
+        await asyncio.sleep(10)
+
+        if self.user is None:
+            await self.close(code=4401)
+
+    @database_sync_to_async
+    def authenticate_token(self, raw_token):
+        authentication = JWTAuthentication()
+
+        validated_token = authentication.get_validated_token(
+            raw_token
+        )
+
+        user = authentication.get_user(validated_token)
+
+        if not user.is_active:
+            return None, None
+
+        return user, validated_token["exp"]
+
+    async def receive_json(self, content, **kwargs):
+        if not isinstance(content, dict):
+            await self.close(code=4400)
+            return
+
+        if self.user is None:
+            if content.get("type") != "authenticate":
+                await self.close(code=4401)
+                return
+
+            token = content.get("token")
+
+            if not isinstance(token, str) or not token:
+                await self.close(code=4401)
+                return
+
+            try:
+                user, expiry = await self.authenticate_token(
+                    token
+                )
+            except Exception:
+                await self.close(code=4401)
+                return
+
+            if user is None or expiry <= time.time():
+                await self.close(code=4401)
+                return
+
+            self.user = user
+            self.token_expiry = expiry
+            self.auth_timeout_task.cancel()
+            self.user_group = user_channel_group(user.pk)
+
+            await self.channel_layer.group_add(
+                self.user_group,
+                self.channel_name
+            )
+
+            became_online = register_connection(
+                user.pk,
+                self.channel_name
+            )
+            self.presence_registered = True
+
+            if became_online:
+                await broadcast_presence(
+                    user.pk,
+                    True
+                )
+
+            self.expiry_task = asyncio.create_task(
+                self.close_on_expiry()
+            )
+
+            await self.send_json({
+                "type": "authenticated",
+                "user_id": user.id,
+                "username": user.username,
+            })
+
+            presence = await self.get_presence_snapshot()
+
+            await self.send_json({
+                "type": "presence_snapshot",
+                "users": presence,
+            })
+
+            return
+
+        if time.time() >= self.token_expiry:
+            await self.close(code=4401)
+            return
+
+        if content.get("type") == "ping":
+            await self.send_json({
+                "type": "pong",
+            })
+
+    @database_sync_to_async
+    def get_authorized_personal_message(self, message_id):
+        message = PersonalMessage.objects.filter(
+            Q(sender_id=self.user.pk)
+            | Q(receiver_id=self.user.pk),
+            pk=message_id,
+            sender__is_active=True,
+            receiver__is_active=True,
+        ).select_related(
+            "sender", "receiver"
+        ).first()
+
+        if message is None:
+            return None
+
+        if not are_friends(
+            message.sender,
+            message.receiver
+        ):
+            return None
+
+        return dict(
+            PersonalMessageSerializer(message).data
+        )
+
+    async def personal_message(self, event):
+        if self.user is None:
+            return
+
+        if time.time() >= self.token_expiry:
+            await self.close(code=4401)
+            return
+
+        message = await self.get_authorized_personal_message(
+            event["message_id"]
+        )
+
+        if message is not None:
+            await self.send_json({
+                "type": "personal_message",
+                "message": message,
+            })
+
+    @database_sync_to_async
+    def get_authorized_group_message(self, message_id):
+        message = GroupMessage.objects.filter(
+            pk=message_id,
+            group__members__id=self.user.pk,
+            group__members__is_active=True,
+            sender__is_active=True,
+        ).select_related(
+            "sender", "group"
+        ).first()
+
+        if message is None:
+            return None
+
+        return dict(
+            GroupMessageSerializer(message).data
+        )
+
+    async def group_message(self, event):
+        if self.user is None:
+            return
+
+        if time.time() >= self.token_expiry:
+            await self.close(code=4401)
+            return
+
+        message = await self.get_authorized_group_message(
+            event["message_id"]
+        )
+
+        if message is not None:
+            await self.send_json({
+                "type": "group_message",
+                "message": message,
+            })
+
+    @database_sync_to_async
+    def get_presence_snapshot(self):
+        online_ids = get_online_user_ids()
+
+        friends = get_friends(self.user).filter(
+            is_active=True
+        )
+
+        return [
+            {
+                "user_id": friend.id,
+                "is_online": friend.id in online_ids,
+            }
+            for friend in friends
+        ]
+
+    @database_sync_to_async
+    def can_view_presence(self, user_id):
+        User = get_user_model()
+
+        if not User.objects.filter(
+            pk=self.user.pk,
+            is_active=True
+        ).exists():
+            return False
+
+        target = User.objects.filter(
+            pk=user_id,
+            is_active=True
+        ).first()
+
+        if target is None:
+            return False
+
+        return are_friends(self.user, target)
+
+    async def presence_update(self, event):
+        if self.user is None:
+            return
+
+        if time.time() >= self.token_expiry:
+            await self.close(code=4401)
+            return
+
+        if not await self.can_view_presence(
+            event["user_id"]
+        ):
+            return
+
+        await self.send_json({
+            "type": "presence_update",
+            "user_id": event["user_id"],
+            "is_online": event["is_online"],
+        })
+
+    async def close_on_expiry(self):
+        remaining = max(
+            0, self.token_expiry - time.time()
+        )
+
+        await asyncio.sleep(remaining)
+        await self.close(code=4401)
+
+    async def disconnect(self, close_code):
+        if self.presence_registered and self.user is not None:
+            became_offline = unregister_connection(
+                self.user.pk,
+                self.channel_name
+            )
+            self.presence_registered = False
+
+            if became_offline:
+                await broadcast_presence(
+                    self.user.pk,
+                    False
+                )
+
+        for task_name in (
+            "auth_timeout_task",
+            "expiry_task",
+        ):
+            task = getattr(self, task_name, None)
+
+            if task is not None:
+                task.cancel()
+
+        if self.user_group is not None:
+            await self.channel_layer.group_discard(
+                self.user_group,
+                self.channel_name
+            )

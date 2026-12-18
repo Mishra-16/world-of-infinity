@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import Brand from '../components/Brand'
 import Icon from '../components/Icon'
+import { authAPI } from '../services/api'
+
 
 // Validation rules
 const usernameRegex = /^[A-Za-z0-9_]{3,20}$/
@@ -37,61 +39,114 @@ function LoginPage({ onLogin }) {
   const [confirmPassword, setConfirmPassword] = useState('')
 
   const [errors, setErrors] = useState({})
+  const [email, setEmail] = useState('')
+  const [isLoading, setIsLoading] = useState(false)
+  const [notice, setNotice] = useState('')
 
-  function handleSubmit(e) {
-    e.preventDefault()
+  async function handleSubmit(e) {
+  e.preventDefault()
 
-    const newErrors = {}
-    const cleanIdentifier = identifier.trim()
+  if (isLoading) return
 
-    // USERNAME / EMAIL VALIDATION
-    if (!cleanIdentifier) {
-      newErrors.identifier = 'Username or email is required.'
-    } else if (cleanIdentifier.includes('@')) {
-      if (!emailRegex.test(cleanIdentifier)) {
-        newErrors.identifier = 'Please enter a valid email address.'
-      }
-    } else if (!usernameRegex.test(cleanIdentifier)) {
-      newErrors.identifier =
-        'Username must contain 3–20 letters, numbers or underscores.'
+  const newErrors = {}
+  const cleanIdentifier = identifier.trim()
+  const cleanEmail = email.trim()
+
+  if (!cleanIdentifier) {
+    newErrors.identifier = 'Username or email is required.'
+  } else if (isSignup && !usernameRegex.test(cleanIdentifier)) {
+    newErrors.identifier =
+      'Username must contain 3–20 letters, numbers or underscores.'
+  }
+
+  if (isSignup && !emailRegex.test(cleanEmail)) {
+    newErrors.email = 'Please enter a valid email address.'
+  }
+
+  if (!password) {
+    newErrors.password = 'Password is required.'
+  } else if (
+    isSignup &&
+    (!passwordRegex.test(password) || password.length > 128)
+  ) {
+    newErrors.password =
+      'Use 8–128 characters with uppercase, lowercase, number and special character.'
+  }
+
+  if (isSignup) {
+    if (!confirmPassword) {
+      newErrors.confirmPassword = 'Please confirm your password.'
+    } else if (password !== confirmPassword) {
+      newErrors.confirmPassword = 'Passwords do not match.'
     }
+  }
 
-    // PASSWORD VALIDATION
-    if (!password) {
-      newErrors.password = 'Password is required.'
-    } else if (!passwordRegex.test(password)) {
-      newErrors.password =
-        'Use 8+ characters with uppercase, lowercase, number and special character.'
-    }
+  setErrors(newErrors)
+  setNotice('')
 
-    // CONFIRM PASSWORD VALIDATION
+  if (Object.keys(newErrors).length > 0) return
+
+  setIsLoading(true)
+
+  try {
     if (isSignup) {
-      if (!confirmPassword) {
-        newErrors.confirmPassword = 'Please confirm your password.'
-      } else if (password !== confirmPassword) {
-        newErrors.confirmPassword = 'Passwords do not match.'
-      }
-    }
+      await authAPI.register({
+        username: cleanIdentifier,
+        email: cleanEmail,
+        password,
+        confirm_password: confirmPassword,
+      })
 
-    setErrors(newErrors)
+      setIsSignup(false)
+      setEmail('')
+      setPassword('')
+      setConfirmPassword('')
+      setNotice('Account created successfully. Please sign in.')
 
-    // Stop submission if validation fails
-    if (Object.keys(newErrors).length > 0) {
       return
     }
 
-    // Frontend demonstration only.
-    // Real authentication will be handled by Django later.
-    onLogin(cleanIdentifier)
+    const data = await authAPI.login({
+      username: cleanIdentifier,
+      password,
+    })
+
+    onLogin(data)
+
+  } catch (error) {
+    const data = error.data || {}
+
+    const getMessage = (value) =>
+      Array.isArray(value) ? value.join(' ') : value
+
+    setErrors({
+      identifier: getMessage(data.username),
+      email: getMessage(data.email),
+      password: getMessage(data.password),
+      confirmPassword: getMessage(data.confirm_password),
+      general:
+        getMessage(data.detail) ||
+        getMessage(data.non_field_errors) ||
+        (error.status
+          ? 'Please check your details and try again.'
+          : 'Unable to connect to the server.'),
+    })
+  } finally {
+    setIsLoading(false)
   }
+}
 
   function switchMode() {
-    setIsSignup(!isSignup)
-    setErrors({})
-    setIdentifier('')
-    setPassword('')
-    setConfirmPassword('')
-  }
+  if (isLoading) return
+
+  setIsSignup(!isSignup)
+  setErrors({})
+  setNotice('')
+  setIdentifier('')
+  setEmail('')
+  setPassword('')
+  setConfirmPassword('')
+}
 
   return (
     <main className="auth-page">
@@ -168,11 +223,17 @@ function LoginPage({ onLogin }) {
 
             <div className="form-group">
 
-              <label>USERNAME / EMAIL</label>
+              <label>
+                {isSignup ? 'USERNAME' : 'USERNAME / EMAIL'}
+              </label>
 
               <input
                 type="text"
-                placeholder="Enter username or email address"
+                placeholder={
+                  isSignup
+                    ? 'Choose your username'
+                    : 'Enter username or email address'
+                }
                 value={identifier}
                 maxLength={254}
                 autoComplete="username"
@@ -190,6 +251,32 @@ function LoginPage({ onLogin }) {
               <FieldError message={errors.identifier} />
 
             </div>
+
+            {isSignup && (
+  <div className="form-group">
+
+    <label>EMAIL ADDRESS</label>
+
+    <input
+      type="email"
+      placeholder="Enter your email address"
+      value={email}
+      autoComplete="email"
+      aria-invalid={Boolean(errors.email)}
+      onChange={(e) => {
+        setEmail(e.target.value)
+        setErrors(prev => ({
+          ...prev,
+          email: '',
+        }))
+      }}
+      required
+    />
+
+    <FieldError message={errors.email} />
+
+  </div>
+)}
 
             {/* PASSWORD */}
 
@@ -262,11 +349,24 @@ function LoginPage({ onLogin }) {
 
             {/* SUBMIT BUTTON */}
 
+            <FieldError message={errors.general} />
+
+            {notice && (
+              <small role="status" style={{ color: '#5eead4' }}>
+                {notice}
+              </small>
+            )}
+
             <button
               type="submit"
               className="primary-button auth-submit"
+              disabled={isLoading}
             >
-              {isSignup ? 'Create account' : 'Enter World of Infinity'}
+              {isLoading
+                ? 'Please wait...'
+                : isSignup
+                  ? 'Create account'
+                  : 'Enter World of Infinity'}
 
               <Icon name="arrow" size={18} />
             </button>
