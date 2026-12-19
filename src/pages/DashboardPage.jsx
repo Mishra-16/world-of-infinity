@@ -18,6 +18,7 @@ function formatPersonalMessage(item) {
     sender: item.sender.username,
     receiver: item.receiver.username,
     isRead: item.is_read,
+    isDelivered: item.is_delivered === true || item.is_read === true,
     createdAt: item.created_at,
     time: new Date(item.created_at).toLocaleTimeString([], {
       hour: '2-digit',
@@ -36,6 +37,10 @@ function mergePersonalMessages(existing, incoming) {
     messages.set(message.id, {
       ...message,
       isRead: Boolean(previous?.isRead || message.isRead),
+      isDelivered: Boolean(
+        previous?.isDelivered || message.isDelivered ||
+        previous?.isRead || message.isRead
+      ),
     })
   }
 
@@ -111,6 +116,20 @@ const [friendshipVersion, setFriendshipVersion] = useState(0)
 
   // Store separate conversation histories
 const [conversations, setConversations] = useState({})
+const [receiptById, setReceiptById] = useState({})
+const [typingBySource, setTypingBySource] = useState({})
+
+const socketRef = useRef(null)
+const deliveryAttempts = useRef(new Map())
+const readRequests = useRef(new Set())
+
+const sendTyping = useCallback((receiverId, isTyping) => {
+  return socketRef.current?.send({
+    type: 'typing',
+    receiver_id: receiverId,
+    is_typing: isTyping,
+  }) ?? false
+}, [])
 const [unreadCount, setUnreadCount] = useState(0)
 const [connectionVersion, setConnectionVersion] = useState(0)
 const [presenceByUser, setPresenceByUser] = useState({})
@@ -404,6 +423,8 @@ useEffect(() => {
 // Connect authenticated real-time messaging
 useEffect(() => {
   let cancelled = false
+  let receiptTimer
+  const typingTimers = new Map()
   const disconnect = connectChatSocket({
     onStatus: (status) => {
     if (cancelled) return
@@ -412,6 +433,14 @@ useEffect(() => {
 
     if (status !== 'connected') {
       setPresenceByUser({})
+      setTypingBySource({})
+      deliveryAttempts.current.clear()
+
+      for (const timer of typingTimers.values()) {
+        clearTimeout(timer)
+      }
+
+      typingTimers.clear()
     }
   },
 
@@ -421,6 +450,67 @@ useEffect(() => {
       if (event.type === 'authenticated') {
         setConnectionVersion((previous) => previous + 1)
         refreshUnreadCount()
+        return
+      }
+
+      if (event.type === 'typing_update') {
+        if (!Number.isInteger(event.user_id) ||
+            typeof event.source !== 'string') return
+
+        const key = `${event.user_id}:${event.source}`
+
+        clearTimeout(typingTimers.get(key))
+
+        function removeTyping() {
+          typingTimers.delete(key)
+
+          setTypingBySource((previous) => {
+            const next = { ...previous }
+            delete next[key]
+            return next
+          })
+        }
+
+        if (event.is_typing !== true) {
+          removeTyping()
+          return
+        }
+
+        setTypingBySource((previous) => ({
+          ...previous,
+          [key]: event.user_id,
+        }))
+
+        typingTimers.set(
+          key, setTimeout(removeTyping, 5000)
+        )
+
+        return
+      }
+
+      if (event.type === 'personal_receipt') {
+        const id = event.message_id
+
+        if (!Number.isInteger(id)) return
+
+        setReceiptById((previous) => ({
+          ...previous,
+          [id]: {
+            isDelivered: Boolean(
+              previous[id]?.isDelivered ||
+              event.is_delivered || event.is_read
+            ),
+            isRead: Boolean(
+              previous[id]?.isRead || event.is_read
+            ),
+          },
+        }))
+
+        if (event.is_read === true) {
+          clearTimeout(receiptTimer)
+          receiptTimer = setTimeout(refreshUnreadCount, 200)
+        }
+
         return
       }
 
@@ -500,8 +590,18 @@ if (event.type === 'presence_update') {
     },
   })
 
+  socketRef.current = disconnect
+
   return () => {
     cancelled = true
+    socketRef.current = null
+    clearTimeout(receiptTimer)
+
+    for (const timer of typingTimers.values()) {
+      clearTimeout(timer)
+    }
+
+    typingTimers.clear()
     disconnect()
   }
 }, [username, refreshUnreadCount])
@@ -518,15 +618,60 @@ useEffect(() => {
   }
 }, [activePage, refreshUnreadCount])
 
+// Confirm messages received by this client
+useEffect(() => {
+  if (socketStatus !== 'connected') return
+
+  function acknowledgeDelivery() {
+    const now = Date.now()
+    let sent = 0
+
+    for (const history of Object.values(conversations)) {
+      for (const item of history) {
+        if (item.receiver !== username) continue
+
+        if (
+          item.isDelivered || item.isRead ||
+          receiptById[item.id]?.isDelivered ||
+          receiptById[item.id]?.isRead
+        ) {
+          deliveryAttempts.current.delete(item.id)
+          continue
+        }
+
+        const last = deliveryAttempts.current.get(item.id)
+
+        if (last !== undefined && now - last < 5000) {
+          continue
+        }
+
+        if (socketRef.current?.send({
+          type: 'delivery_ack',
+          message_id: item.id,
+        })) {
+          deliveryAttempts.current.set(item.id, now)
+          sent += 1
+
+          if (sent >= 100) return
+        }
+      }
+    }
+  }
+
+  acknowledgeDelivery()
+
+  const timer = setInterval(acknowledgeDelivery, 5000)
+
+  return () => clearInterval(timer)
+}, [conversations, receiptById, socketStatus, username])
+
 // Automatically mark visible conversation messages as read
 useEffect(() => {
   if (
-    activePage !== 'messages' ||
+    activePage !== 'Messages' ||
     !selectedUsername ||
     !isTabVisible
-  ) {
-    return
-  }
+  ) return
 
   const friend = friendshipData.friends.find(
     (user) => user.username === selectedUsername
@@ -534,61 +679,58 @@ useEffect(() => {
 
   if (!friend) return
 
-  const unreadMessages = (
-    conversations[selectedUsername] || []
-  ).filter(
-    (item) =>
+  const ids = (conversations[selectedUsername] || [])
+    .filter((item) =>
       item.sender === selectedUsername &&
-      !item.isRead
-  )
+      !item.isRead &&
+      !receiptById[item.id]?.isRead &&
+      !readRequests.current.has(item.id)
+    )
+    .map((item) => item.id)
+    .slice(0, 200)
 
-  if (unreadMessages.length === 0) return
+  if (!ids.length) return
 
-  const unreadIds = new Set(
-    unreadMessages.map((item) => item.id)
-  )
+  const pending = readRequests.current
 
-  let cancelled = false
+  ids.forEach((id) => pending.add(id))
 
   async function synchronizeReadStatus() {
     try {
       if (document.visibilityState !== 'visible') return
 
-      await messagingAPI.markAsRead(friend.id)
-      if (!cancelled) {
-        await refreshUnreadCount()
-      }
+      await messagingAPI.markAsRead(friend.id, ids)
 
-      if (cancelled) return
+      setReceiptById((previous) => {
+        const next = { ...previous }
 
-      setConversations((previous) => ({
-        ...previous,
-        [selectedUsername]: (
-          previous[selectedUsername] || []
-        ).map((item) =>
-          unreadIds.has(item.id)
-            ? { ...item, isRead: true }
-            : item
-        ),
-      }))
-    } catch (error) {
-      if (!cancelled) {
-        setFriendshipError(getFriendshipError(error))
-      }
+        for (const id of ids) {
+          next[id] = {
+            isRead: true,
+            isDelivered: true,
+          }
+        }
+
+        return next
+      })
+
+      await refreshUnreadCount()
+
+    } catch {
+      setFriendshipError('Unable to synchronize read status.')
+    } finally {
+      ids.forEach((id) => pending.delete(id))
     }
   }
 
   synchronizeReadStatus()
-
-  return () => {
-    cancelled = true
-  }
 }, [
   activePage,
   selectedUsername,
   isTabVisible,
   conversations,
   friendshipData.friends,
+  receiptById,
   refreshUnreadCount,
 ])
 
@@ -741,6 +883,7 @@ async function handleSendMessage(targetUsername, messageText) {
       sender: item.sender.username,
       receiver: item.receiver.username,
       isRead: item.is_read,
+      isDelivered: item.is_delivered === true || item.is_read === true,
       createdAt: item.created_at,
       time: new Date(item.created_at).toLocaleTimeString([], {
         hour: '2-digit',
@@ -1466,6 +1609,9 @@ setGroupConversations((previous) => ({
               setSelectedUsername={setSelectedUsername}
               onSendMessage={handleSendMessage}
               onLoadConversation={handleLoadConversation}
+              onTyping={sendTyping}
+              typingUserIds={Object.values(typingBySource)}
+              receiptById={receiptById}
             />
 
           ) : activePage === 'Admin approvals' && isAdmin ? (

@@ -104,3 +104,26 @@ async def broadcast_presence(user_id, is_online):
         logger.exception(
             "Presence broadcasting failed."
         )
+
+def broadcast_personal_receipt(
+    message_id, sender_id, receiver_id
+):
+    def publish():
+        try:
+            channel_layer = get_channel_layer()
+
+            for user_id in {sender_id, receiver_id}:
+                async_to_sync(channel_layer.group_send)(
+                    user_channel_group(user_id),
+                    {
+                        "type": "personal.receipt",
+                        "message_id": message_id,
+                    },
+                )
+
+        except Exception:
+            logger.exception(
+                "Personal receipt broadcast failed."
+            )
+
+    transaction.on_commit(publish)

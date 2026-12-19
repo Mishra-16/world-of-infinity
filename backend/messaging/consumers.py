@@ -6,6 +6,8 @@ from channels.exceptions import ChannelFull
 
 from django.conf import settings
 from redis.exceptions import RedisError
+from django.utils import timezone
+from .events import broadcast_personal_receipt
 
 from channels.db import database_sync_to_async
 from channels.generic.websocket import AsyncJsonWebsocketConsumer
@@ -156,6 +158,161 @@ class ChatConsumer(AsyncJsonWebsocketConsumer):
         if content.get("type") == "ping":
             await self.send_json({
                 "type": "pong",
+            })
+            return
+
+        if content.get("type") == "typing":
+            await self.handle_typing(content)
+            return
+
+        if content.get("type") == "delivery_ack":
+            message_id = content.get("message_id")
+
+            if (
+                type(message_id) is int
+                and 0 < message_id <= 9223372036854775807
+            ):
+                await self.acknowledge_delivery(message_id)
+
+            return
+
+    async def handle_typing(self, content):
+        from uuid import uuid4
+
+        receiver_id = content.get("receiver_id")
+        is_typing = content.get("is_typing")
+
+        if (
+            type(receiver_id) is not int
+            or receiver_id <= 0
+            or receiver_id == self.user.pk
+            or type(is_typing) is not bool
+        ):
+            return
+
+        now = time.monotonic()
+
+        if is_typing:
+            last_sent = getattr(
+                self, "last_typing_start", float("-inf")
+            )
+
+            if now - last_sent < 1:
+                return
+
+            self.last_typing_start = now
+
+        elif getattr(self, "typing_target", None) != receiver_id:
+            return
+
+        if not await self.can_view_presence(receiver_id):
+            return
+
+        if time.time() >= self.token_expiry:
+            await self.close(code=4401)
+            return
+
+        if not hasattr(self, "typing_source"):
+            self.typing_source = uuid4().hex
+
+        self.typing_target = receiver_id if is_typing else None
+
+        try:
+            await self.channel_layer.group_send(
+                user_channel_group(receiver_id),
+                {
+                    "type": "typing.update",
+                    "user_id": self.user.pk,
+                    "is_typing": is_typing,
+                    "source": self.typing_source,
+                    "expires_at": time.time() + 5,
+                }
+            )
+
+        except (RedisError, ChannelFull):
+            logger.exception("Typing broadcast failed.")
+
+    async def typing_update(self, event):
+        if self.user is None:
+            return
+
+        if time.time() >= self.token_expiry:
+            await self.close(code=4401)
+            return
+
+        if event["expires_at"] <= time.time():
+            return
+
+        if not await self.can_view_presence(
+            event["user_id"]
+        ):
+            return
+
+        await self.send_json({
+            "type": "typing_update",
+            "user_id": event["user_id"],
+            "is_typing": event["is_typing"],
+            "source": event["source"],
+        })
+
+    @database_sync_to_async
+    def acknowledge_delivery(self, message_id):
+        from django.db import transaction
+
+        with transaction.atomic():
+            message = PersonalMessage.objects.filter(
+                pk=message_id,
+                receiver_id=self.user.pk,
+                sender__is_active=True,
+                receiver__is_active=True,
+            ).select_related(
+                "sender", "receiver"
+            ).first()
+
+            if message is None:
+                return False
+
+            if not are_friends(
+                message.sender, message.receiver
+            ):
+                return False
+
+            updated = PersonalMessage.objects.filter(
+                pk=message.pk,
+                receiver_id=self.user.pk,
+                delivered_at__isnull=True,
+                is_read=False,
+            ).update(
+                delivered_at=timezone.now()
+            )
+
+            if updated:
+                broadcast_personal_receipt(
+                    message.pk,
+                    message.sender_id,
+                    message.receiver_id,
+                )
+
+            return bool(updated)
+
+    async def personal_receipt(self, event):
+        if self.user is None:
+            return
+
+        if time.time() >= self.token_expiry:
+            await self.close(code=4401)
+            return
+
+        message = await self.get_authorized_personal_message(
+            event["message_id"]
+        )
+
+        if message is not None:
+            await self.send_json({
+                "type": "personal_receipt",
+                "message_id": message["id"],
+                "is_delivered": message["is_delivered"],
+                "is_read": message["is_read"],
             })
 
     @database_sync_to_async

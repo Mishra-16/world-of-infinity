@@ -236,9 +236,12 @@ export const messagingAPI = {
       body: { content },
     }),
 
-  markAsRead: (friendId) =>
+    markAsRead: (friendId, messageIds) =>
     apiRequest(`/messaging/personal/${friendId}/read/`, {
       method: 'POST',
+      body: {
+        message_ids: messageIds,
+      },
     }),
 
   getUnreadCount: () =>

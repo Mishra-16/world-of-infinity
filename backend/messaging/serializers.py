@@ -8,6 +8,10 @@ class PersonalMessageSerializer(serializers.ModelSerializer):
 
     sender = PublicUserSerializer(read_only=True)
     receiver = PublicUserSerializer(read_only=True)
+    is_delivered = serializers.SerializerMethodField()
+
+    def get_is_delivered(self, obj):
+        return obj.is_read or obj.delivered_at is not None
 
     class Meta:
         model = PersonalMessage
@@ -16,6 +20,7 @@ class PersonalMessageSerializer(serializers.ModelSerializer):
             "sender",
             "receiver",
             "content",
+            "is_delivered",
             "is_read",
             "created_at",
         ]
@@ -81,3 +86,14 @@ class CreateGroupSerializer(serializers.Serializer):
 class AddGroupMemberSerializer(serializers.Serializer):
 
     member_id = serializers.IntegerField(min_value=1)
+
+class MarkMessagesReadSerializer(serializers.Serializer):
+
+    message_ids = serializers.ListField(
+        child=serializers.IntegerField(
+            min_value=1,
+            max_value=9223372036854775807,
+        ),
+        required=False,
+        max_length=200,
+    )

@@ -1,6 +1,7 @@
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.db.models import Q
+from .events import broadcast_personal_receipt
 
 from friendships.services import are_friends, lock_users
 from .models import PersonalMessage, ChatGroup, GroupMessage
@@ -96,7 +97,7 @@ def get_personal_messages(user, friend):
 
 # Mark received messages as read
 @transaction.atomic
-def mark_messages_as_read(user, friend):
+def mark_messages_as_read(user, friend, message_ids=None):
 
     validate_user(user)
 
@@ -105,11 +106,36 @@ def mark_messages_as_read(user, friend):
             "You cannot access this conversation."
         )
 
-    return PersonalMessage.objects.filter(
+    messages = PersonalMessage.objects.filter(
         sender=friend,
         receiver=user,
-        is_read=False
+        is_read=False,
+    )
+
+    if message_ids is not None:
+        messages = messages.filter(pk__in=message_ids)
+
+    unread_ids = list(
+        messages.select_for_update()
+        .order_by("pk")
+        .values_list("pk", flat=True)
+    )
+
+    if not unread_ids:
+        return 0
+
+    updated_count = PersonalMessage.objects.filter(
+        pk__in=unread_ids
     ).update(is_read=True)
+
+    for message_id in unread_ids:
+        broadcast_personal_receipt(
+            message_id,
+            friend.pk,
+            user.pk,
+        )
+
+    return updated_count
 
 
 # Count unread messages

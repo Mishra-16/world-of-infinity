@@ -13,6 +13,7 @@ export function connectChatSocket({
   let reconnectTimer = null
   let stopped = false
   let reconnectAttempts = 0
+  let authenticated = false
 
   async function connect() {
     if (stopped) return
@@ -53,6 +54,7 @@ export function connectChatSocket({
         }
 
         if (data.type === 'authenticated') {
+          authenticated = true
 
         reconnectAttempts = 0
         onStatus?.('connected')
@@ -62,6 +64,7 @@ export function connectChatSocket({
       }
 
       socket.onclose = () => {
+        authenticated = false
         socket = null
 
         if (stopped) return
@@ -98,10 +101,28 @@ export function connectChatSocket({
     reconnectTimer = setTimeout(connect, delay)
   }
 
+    function send(payload) {
+    if (
+      stopped ||
+      !authenticated ||
+      socket?.readyState !== WebSocket.OPEN
+    ) {
+      return false
+    }
+
+    try {
+      socket.send(JSON.stringify(payload))
+      return true
+    } catch {
+      return false
+    }
+  }
+
   connect()
 
-  return function disconnect() {
+  function disconnect() {
     stopped = true
+    authenticated = false
 
     clearTimeout(reconnectTimer)
 
@@ -115,4 +136,8 @@ export function connectChatSocket({
       socket = null
     }
   }
+
+  disconnect.send = send
+
+  return disconnect
 }

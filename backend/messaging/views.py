@@ -5,6 +5,7 @@ from django.shortcuts import get_object_or_404
 from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from .serializers import MarkMessagesReadSerializer
 
 from .serializers import (
     PersonalMessageSerializer,
@@ -82,8 +83,16 @@ class MarkMessagesReadView(APIView):
             pk=friend_id
         )
 
+        serializer = MarkMessagesReadSerializer(
+            data=request.data
+        )
+
+        serializer.is_valid(raise_exception=True)
+
         updated_count = mark_messages_as_read(
-            request.user, friend
+            request.user,
+            friend,
+            serializer.validated_data.get("message_ids"),
         )
 
         return Response({
