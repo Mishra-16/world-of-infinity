@@ -1,26 +1,120 @@
-from django.contrib.auth import get_user_model
-from django.test import TransactionTestCase
+import asyncio
+from copy import deepcopy
+from uuid import uuid4
+from unittest.mock import patch
 
+from django.conf import settings
+from django.contrib.auth import get_user_model
+from django.core.exceptions import PermissionDenied
+from django.test import TransactionTestCase, override_settings
+
+from channels.db import database_sync_to_async
+from channels.layers import get_channel_layer
 from channels.testing import WebsocketCommunicator
+
 from rest_framework_simplejwt.tokens import AccessToken
 
 from config.asgi import application
+
+from friendships.services import (
+    send_friend_request,
+    review_friend_request,
+)
+
+from messaging.models import PersonalMessage, GroupMessage
+
+from messaging.services import (
+    send_personal_message,
+    create_group,
+    remove_group_member,
+    send_group_message,
+)
+
+from messaging.events import user_channel_group
+
+from messaging.presence import (
+    is_user_online,
+    register_connection,
+    unregister_connection,
+    renew_connection,
+    get_redis_client,
+)
 
 
 User = get_user_model()
 
 
-class WebSocketAuthenticationTests(TransactionTestCase):
+# ==================================================
+# COMMON WEBSOCKET TEST CONFIGURATION
+# ==================================================
+
+class WebSocketTestCase(TransactionTestCase):
 
     def setUp(self):
+        super().setUp()
+
+        if not settings.REDIS_URL:
+            return
+
+        if not getattr(settings, "TEST_RUN_ID", None):
+            raise RuntimeError(
+                "Use config.redis_test_settings for Redis tests."
+            )
+
+        test_id = uuid4().hex
+
+        layers = deepcopy(settings.CHANNEL_LAYERS)
+
+        channel_prefix = (
+            f"infinity_test_channels_{test_id}"
+        )
+
+        presence_prefix = (
+            f"infinity:presence:integration:{test_id}"
+        )
+
+        layers["default"]["CONFIG"]["prefix"] = channel_prefix
+
+        self.enterContext(
+            override_settings(
+                CHANNEL_LAYERS=layers,
+                PRESENCE_KEY_PREFIX=presence_prefix,
+            )
+        )
+
+        self.addCleanup(
+            self.cleanup_redis_keys,
+            channel_prefix,
+            presence_prefix,
+        )
+
+    def cleanup_redis_keys(self, *prefixes):
+        client = get_redis_client(settings.REDIS_URL)
+
+        for prefix in prefixes:
+            keys = list(
+                client.scan_iter(match=f"{prefix}*")
+            )
+
+            if keys:
+                client.delete(*keys)
+
+
+# ==================================================
+# WEBSOCKET AUTHENTICATION TESTS
+# ==================================================
+
+class WebSocketAuthenticationTests(WebSocketTestCase):
+
+    def setUp(self):
+        super().setUp()
+
         self.user = User.objects.create_user(
             username="ws_test_user",
             email="ws_test@example.com",
         )
 
-        self.token = str(
-            AccessToken.for_user(self.user)
-        )
+        self.token = str(AccessToken.for_user(self.user))
 
     def create_communicator(self):
         return WebsocketCommunicator(
@@ -117,31 +211,19 @@ class WebSocketAuthenticationTests(TransactionTestCase):
 
         try:
             self.assertFalse(connected)
+
         finally:
             await communicator.disconnect()
 
-from channels.db import database_sync_to_async
-from channels.layers import get_channel_layer
-from django.test import TransactionTestCase
-from django.core.exceptions import PermissionDenied
-from django.contrib.auth import get_user_model
-from rest_framework_simplejwt.tokens import AccessToken
-from channels.testing import WebsocketCommunicator
 
-from config.asgi import application
-from friendships.services import (
-    send_friend_request,
-    review_friend_request,
-)
-from messaging.services import send_personal_message
-from messaging.models import PersonalMessage
-from messaging.events import user_channel_group
+# ==================================================
+# PERSONAL MESSAGING TESTS
+# ==================================================
 
-
-class WebSocketPersonalMessagingTests(TransactionTestCase):
+class WebSocketPersonalMessagingTests(WebSocketTestCase):
 
     def setUp(self):
-        User = get_user_model()
+        super().setUp()
 
         self.owner = User.objects.create_user(
             username="personal_owner",
@@ -182,6 +264,7 @@ class WebSocketPersonalMessagingTests(TransactionTestCase):
         )
 
         connected, _ = await communicator.connect()
+
         self.assertTrue(connected)
 
         token = await database_sync_to_async(
@@ -194,11 +277,13 @@ class WebSocketPersonalMessagingTests(TransactionTestCase):
         })
 
         response = await communicator.receive_json_from()
+
         self.assertEqual(
             response["type"], "authenticated"
         )
 
         snapshot = await communicator.receive_json_from()
+
         self.assertEqual(
             snapshot["type"], "presence_snapshot"
         )
@@ -207,9 +292,7 @@ class WebSocketPersonalMessagingTests(TransactionTestCase):
 
     async def receive_personal_message(self, socket):
         while True:
-            event = await socket.receive_json_from(
-                timeout=2
-            )
+            event = await socket.receive_json_from(timeout=2)
 
             if event["type"] == "personal_message":
                 return event["message"]
@@ -245,6 +328,7 @@ class WebSocketPersonalMessagingTests(TransactionTestCase):
             )
 
             self.assertEqual(sender_event["id"], message.id)
+
             self.assertEqual(receiver_event["id"], message.id)
 
             self.assertEqual(
@@ -305,6 +389,7 @@ class WebSocketPersonalMessagingTests(TransactionTestCase):
 
     async def test_non_friend_message_rejected(self):
         with self.assertRaises(PermissionDenied):
+
             await database_sync_to_async(
                 send_personal_message
             )(
@@ -319,18 +404,15 @@ class WebSocketPersonalMessagingTests(TransactionTestCase):
 
         self.assertEqual(count, 0)
 
-from messaging.models import GroupMessage
-from messaging.services import (
-    create_group,
-    remove_group_member,
-    send_group_message,
-)
 
+# ==================================================
+# GROUP MESSAGING TESTS
+# ==================================================
 
-class WebSocketGroupMessagingTests(TransactionTestCase):
+class WebSocketGroupMessagingTests(WebSocketTestCase):
 
     def setUp(self):
-        User = get_user_model()
+        super().setUp()
 
         self.owner = User.objects.create_user(
             username="group_owner",
@@ -377,6 +459,7 @@ class WebSocketGroupMessagingTests(TransactionTestCase):
         )
 
         connected, _ = await communicator.connect()
+
         self.assertTrue(connected)
 
         token = await database_sync_to_async(
@@ -389,11 +472,13 @@ class WebSocketGroupMessagingTests(TransactionTestCase):
         })
 
         response = await communicator.receive_json_from()
+
         self.assertEqual(
             response["type"], "authenticated"
         )
 
         snapshot = await communicator.receive_json_from()
+
         self.assertEqual(
             snapshot["type"], "presence_snapshot"
         )
@@ -402,9 +487,7 @@ class WebSocketGroupMessagingTests(TransactionTestCase):
 
     async def receive_group_message(self, socket):
         while True:
-            event = await socket.receive_json_from(
-                timeout=2
-            )
+            event = await socket.receive_json_from(timeout=2)
 
             if event["type"] == "group_message":
                 return event["message"]
@@ -552,6 +635,7 @@ class WebSocketGroupMessagingTests(TransactionTestCase):
 
     async def test_non_member_message_rejected(self):
         with self.assertRaises(PermissionDenied):
+
             await database_sync_to_async(
                 send_group_message
             )(
@@ -566,12 +650,16 @@ class WebSocketGroupMessagingTests(TransactionTestCase):
 
         self.assertEqual(count, 0)
 
-from messaging.presence import is_user_online
 
+# ==================================================
+# PRESENCE AND HEARTBEAT TESTS
+# ==================================================
 
-class WebSocketPresenceTests(TransactionTestCase):
+class WebSocketPresenceTests(WebSocketTestCase):
 
     def setUp(self):
+        super().setUp()
+
         self.owner = User.objects.create_user(
             username="presence_owner",
             email="presence_owner@example.com",
@@ -613,7 +701,9 @@ class WebSocketPresenceTests(TransactionTestCase):
         )
 
         connected, _ = await communicator.connect()
+
         self.connections.append(communicator)
+
         self.assertTrue(connected)
 
         await communicator.send_json_to({
@@ -622,15 +712,22 @@ class WebSocketPresenceTests(TransactionTestCase):
         })
 
         response = await communicator.receive_json_from()
-        self.assertEqual(response["type"], "authenticated")
+
+        self.assertEqual(
+            response["type"], "authenticated"
+        )
 
         snapshot = await communicator.receive_json_from()
-        self.assertEqual(snapshot["type"], "presence_snapshot")
+
+        self.assertEqual(
+            snapshot["type"], "presence_snapshot"
+        )
 
         return communicator, snapshot["users"]
 
     async def disconnect_user(self, communicator):
         await communicator.disconnect()
+
         self.connections.remove(communicator)
 
     async def cleanup_connections(self):
@@ -639,7 +736,10 @@ class WebSocketPresenceTests(TransactionTestCase):
 
     async def test_online_presence(self):
         try:
-            observer, _ = await self.connect_user(self.user_a)
+            observer, _ = await self.connect_user(
+                self.user_a
+            )
+
             await self.connect_user(self.user_b)
 
             event = await observer.receive_json_from()
@@ -650,16 +750,25 @@ class WebSocketPresenceTests(TransactionTestCase):
                 "is_online": True,
             })
 
-            self.assertTrue(is_user_online(self.user_b.pk))
+            self.assertTrue(
+                is_user_online(self.user_b.pk)
+            )
+
         finally:
             await self.cleanup_connections()
 
     async def test_offline_presence(self):
         try:
-            observer, _ = await self.connect_user(self.user_a)
-            target, _ = await self.connect_user(self.user_b)
+            observer, _ = await self.connect_user(
+                self.user_a
+            )
+
+            target, _ = await self.connect_user(
+                self.user_b
+            )
 
             await observer.receive_json_from()
+
             await self.disconnect_user(target)
 
             event = await observer.receive_json_from()
@@ -670,18 +779,28 @@ class WebSocketPresenceTests(TransactionTestCase):
                 "is_online": False,
             })
 
-            self.assertFalse(is_user_online(self.user_b.pk))
+            self.assertFalse(
+                is_user_online(self.user_b.pk)
+            )
+
         finally:
             await self.cleanup_connections()
 
     async def test_multiple_connections(self):
         try:
-            observer, _ = await self.connect_user(self.user_a)
-            first, _ = await self.connect_user(self.user_b)
+            observer, _ = await self.connect_user(
+                self.user_a
+            )
+
+            first, _ = await self.connect_user(
+                self.user_b
+            )
 
             await observer.receive_json_from()
 
-            second, _ = await self.connect_user(self.user_b)
+            second, _ = await self.connect_user(
+                self.user_b
+            )
 
             self.assertTrue(
                 await observer.receive_nothing(timeout=0.2)
@@ -689,7 +808,9 @@ class WebSocketPresenceTests(TransactionTestCase):
 
             await self.disconnect_user(first)
 
-            self.assertTrue(is_user_online(self.user_b.pk))
+            self.assertTrue(
+                is_user_online(self.user_b.pk)
+            )
 
             self.assertTrue(
                 await observer.receive_nothing(timeout=0.2)
@@ -705,7 +826,10 @@ class WebSocketPresenceTests(TransactionTestCase):
                 "is_online": False,
             })
 
-            self.assertFalse(is_user_online(self.user_b.pk))
+            self.assertFalse(
+                is_user_online(self.user_b.pk)
+            )
+
         finally:
             await self.cleanup_connections()
 
@@ -723,6 +847,7 @@ class WebSocketPresenceTests(TransactionTestCase):
             }])
 
             await self.connect_user(self.user_b)
+
             await first.receive_json_from()
 
             _, snapshot = await self.connect_user(
@@ -733,6 +858,7 @@ class WebSocketPresenceTests(TransactionTestCase):
                 "user_id": self.user_b.pk,
                 "is_online": True,
             }])
+
         finally:
             await self.cleanup_connections()
 
@@ -762,5 +888,139 @@ class WebSocketPresenceTests(TransactionTestCase):
             self.assertTrue(
                 await outsider.receive_nothing(timeout=0.2)
             )
+
+        finally:
+            await self.cleanup_connections()
+
+    @override_settings(PRESENCE_HEARTBEAT_INTERVAL=0.5)
+    async def test_heartbeat_renews_connection(self):
+        try:
+            with patch(
+                "messaging.consumers.renew_connection",
+                wraps=renew_connection,
+            ) as renewal:
+
+                observer, _ = await self.connect_user(
+                    self.user_a
+                )
+
+                event = await observer.receive_json_from(
+                    timeout=3
+                )
+
+                self.assertEqual(
+                    event["type"], "presence_snapshot"
+                )
+
+                self.assertTrue(renewal.called)
+
+                await self.disconnect_user(observer)
+
+                previous_count = renewal.call_count
+
+                await asyncio.sleep(0.7)
+
+                self.assertEqual(
+                    renewal.call_count, previous_count
+                )
+
+        finally:
+            await self.cleanup_connections()
+
+    @override_settings(PRESENCE_HEARTBEAT_INTERVAL=0.5)
+    async def test_periodic_snapshot_recovers_missed_update(self):
+
+        channel = "temporary-presence-test"
+
+        try:
+            register_connection(self.user_b.pk, channel)
+
+            observer, snapshot = await self.connect_user(
+                self.user_a
+            )
+
+            self.assertEqual(snapshot, [{
+                "user_id": self.user_b.pk,
+                "is_online": True,
+            }])
+
+            unregister_connection(self.user_b.pk, channel)
+
+            for _ in range(10):
+
+                event = await observer.receive_json_from(
+                    timeout=3
+                )
+
+                if event == {
+                    "type": "presence_snapshot",
+                    "users": [{
+                        "user_id": self.user_b.pk,
+                        "is_online": False,
+                    }],
+                }:
+                    break
+
+            else:
+                self.fail(
+                    "Offline presence was not synchronized."
+                )
+
+        finally:
+            unregister_connection(self.user_b.pk, channel)
+
+            await self.cleanup_connections()
+
+    @override_settings(PRESENCE_HEARTBEAT_INTERVAL=0.5)
+    async def test_periodic_snapshot_hides_outsiders(self):
+
+        channel = "private-presence-test"
+
+        try:
+            register_connection(self.user_b.pk, channel)
+
+            observer, snapshot = await self.connect_user(
+                self.outsider
+            )
+
+            self.assertEqual(snapshot, [])
+
+            event = await observer.receive_json_from(
+                timeout=3
+            )
+
+            self.assertEqual(event, {
+                "type": "presence_snapshot",
+                "users": [],
+            })
+
+        finally:
+            unregister_connection(self.user_b.pk, channel)
+
+            await self.cleanup_connections()
+
+    @override_settings(PRESENCE_HEARTBEAT_INTERVAL=1)
+    async def test_heartbeat_closes_when_renewal_fails(self):
+
+        try:
+            with patch(
+                "messaging.consumers.renew_connection",
+                return_value=False,
+            ):
+
+                observer, _ = await self.connect_user(
+                    self.user_a
+                )
+
+                event = await observer.receive_output(
+                    timeout=4
+                )
+
+                self.assertEqual(
+                    event["type"], "websocket.close"
+                )
+
+                self.assertEqual(event["code"], 1011)
+
         finally:
             await self.cleanup_connections()

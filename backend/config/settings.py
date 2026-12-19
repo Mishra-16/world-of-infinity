@@ -85,12 +85,39 @@ TEMPLATES = [
 WSGI_APPLICATION = 'config.wsgi.application'
 ASGI_APPLICATION = "config.asgi.application"
 
-CHANNEL_LAYERS = {
+REDIS_URL = os.environ.get("REDIS_URL")
+PRESENCE_KEY_PREFIX = "infinity:presence"
+PRESENCE_TTL = 120
+PRESENCE_HEARTBEAT_INTERVAL = 30
+
+if not DEBUG and not REDIS_URL:
+    raise RuntimeError("REDIS_URL is required in production.")
+
+CACHES = {
     "default": {
-        "BACKEND": "channels.layers.InMemoryChannelLayer",
-    },
+        "BACKEND": "django.core.cache.backends.redis.RedisCache",
+        "LOCATION": REDIS_URL,
+        "KEY_PREFIX": "infinity",
+    }
+} if REDIS_URL else {
+    "default": {
+        "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+    }
 }
 
+CHANNEL_LAYERS = {
+    "default": {
+        "BACKEND": "channels_redis.core.RedisChannelLayer",
+        "CONFIG": {
+            "hosts": [REDIS_URL],
+            "prefix": "infinity_channels",
+        },
+    },
+} if REDIS_URL else {
+    "default": {
+        "BACKEND": "channels.layers.InMemoryChannelLayer",
+    }
+}
 
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
@@ -103,6 +130,14 @@ DATABASES = {
         "PASSWORD": os.environ["DB_PASSWORD"],
         "HOST": os.environ["DB_HOST"],
         "PORT": os.environ["DB_PORT"],
+        "CONN_MAX_AGE": 0,
+        "OPTIONS": {
+            "sslmode": os.environ.get(
+                "DB_SSLMODE",
+                "prefer" if DEBUG else "require",
+            ),
+            "connect_timeout": 10,
+        },
     }
 }
 

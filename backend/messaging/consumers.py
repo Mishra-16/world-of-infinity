@@ -1,5 +1,11 @@
 import asyncio
+import logging
 import time
+
+from channels.exceptions import ChannelFull
+
+from django.conf import settings
+from redis.exceptions import RedisError
 
 from channels.db import database_sync_to_async
 from channels.generic.websocket import AsyncJsonWebsocketConsumer
@@ -20,8 +26,12 @@ from .events import (
 from .presence import (
     register_connection,
     unregister_connection,
+    renew_connection,
     get_online_user_ids,
 )
+
+
+logger = logging.getLogger(__name__)
 
 
 class ChatConsumer(AsyncJsonWebsocketConsumer):
@@ -31,6 +41,7 @@ class ChatConsumer(AsyncJsonWebsocketConsumer):
         self.token_expiry = None
         self.user_group = None
         self.presence_registered = False
+        self.heartbeat_task = None
 
         await self.accept()
 
@@ -97,10 +108,17 @@ class ChatConsumer(AsyncJsonWebsocketConsumer):
                 self.channel_name
             )
 
-            became_online = register_connection(
-                user.pk,
-                self.channel_name
-            )
+            try:
+                became_online = await asyncio.to_thread(
+                    register_connection,
+                    user.pk,
+                    self.channel_name,
+                )
+            except RedisError:
+                logger.exception("Presence registration failed.")
+                await self.close(code=1011)
+                return
+
             self.presence_registered = True
 
             if became_online:
@@ -111,6 +129,9 @@ class ChatConsumer(AsyncJsonWebsocketConsumer):
 
             self.expiry_task = asyncio.create_task(
                 self.close_on_expiry()
+            )
+            self.heartbeat_task = asyncio.create_task(
+                self.presence_heartbeat()
             )
 
             await self.send_json({
@@ -271,6 +292,73 @@ class ChatConsumer(AsyncJsonWebsocketConsumer):
             "is_online": event["is_online"],
         })
 
+    async def presence_heartbeat(self):
+        while self.presence_registered:
+            await asyncio.sleep(
+                settings.PRESENCE_HEARTBEAT_INTERVAL
+            )
+
+            if not self.presence_registered:
+                return
+
+            if time.time() >= self.token_expiry:
+                await self.close(code=4401)
+                return
+
+            try:
+                renewed = await asyncio.to_thread(
+                    renew_connection,
+                    self.user.pk,
+                    self.channel_name,
+                )
+            except RedisError:
+                logger.exception("Presence heartbeat failed.")
+                await self.close(code=1011)
+                return
+
+            if not renewed:
+                await self.close(code=1011)
+                return
+
+            try:
+                await self.channel_layer.send(
+                    self.channel_name,
+                    {"type": "presence.refresh"},
+                )
+
+            except ChannelFull:
+                continue
+
+            except RedisError:
+                logger.exception("Presence synchronization failed.")
+                await self.close(code=1011)
+                return
+
+    async def presence_refresh(self, event):
+        if self.user is None or not self.presence_registered:
+            return
+
+        if time.time() >= self.token_expiry:
+            await self.close(code=4401)
+            return
+
+        try:
+            presence = await self.get_presence_snapshot()
+
+        except RedisError:
+            logger.exception("Presence snapshot failed.")
+            await self.close(code=1011)
+            return
+
+        if time.time() >= self.token_expiry:
+            await self.close(code=4401)
+            return
+
+        await self.send_json({
+            "type": "presence_snapshot",
+            "users": presence,
+        })       
+
     async def close_on_expiry(self):
         remaining = max(
             0, self.token_expiry - time.time()
@@ -280,30 +368,50 @@ class ChatConsumer(AsyncJsonWebsocketConsumer):
         await self.close(code=4401)
 
     async def disconnect(self, close_code):
-        if self.presence_registered and self.user is not None:
-            became_offline = unregister_connection(
-                self.user.pk,
-                self.channel_name
-            )
-            self.presence_registered = False
-
-            if became_offline:
-                await broadcast_presence(
-                    self.user.pk,
-                    False
-                )
+        tasks = []
 
         for task_name in (
             "auth_timeout_task",
             "expiry_task",
+            "heartbeat_task",
         ):
             task = getattr(self, task_name, None)
 
             if task is not None:
                 task.cancel()
+                tasks.append(task)
 
-        if self.user_group is not None:
-            await self.channel_layer.group_discard(
-                self.user_group,
-                self.channel_name
+        if tasks:
+            await asyncio.gather(
+                *tasks,
+                return_exceptions=True,
             )
+
+        try:
+            if self.presence_registered and self.user is not None:
+                self.presence_registered = False
+
+                became_offline = await asyncio.to_thread(
+                    unregister_connection,
+                    self.user.pk,
+                    self.channel_name,
+                )
+
+                if became_offline:
+                    await broadcast_presence(
+                        self.user.pk,
+                        False,
+                    )
+
+        except RedisError:
+            logger.exception("Presence cleanup failed.")
+
+        finally:
+            if self.user_group is not None:
+                try:
+                    await self.channel_layer.group_discard(
+                        self.user_group,
+                        self.channel_name,
+                    )
+                except RedisError:
+                    logger.exception("Channel cleanup failed.")
