@@ -1,9 +1,12 @@
+import secrets
+
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 
 from rest_framework import serializers
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
+
 
 User = get_user_model()
 
@@ -24,6 +27,22 @@ class UserSerializer(serializers.ModelSerializer):
 
 class RegisterSerializer(serializers.ModelSerializer):
 
+    identifier = serializers.CharField(
+        required=False,
+        write_only=True,
+        max_length=254
+    )
+
+    username = serializers.CharField(
+        required=False,
+        max_length=150
+    )
+
+    email = serializers.EmailField(
+        required=False,
+        max_length=254
+    )
+
     password = serializers.CharField(
         write_only=True,
         trim_whitespace=False,
@@ -39,6 +58,7 @@ class RegisterSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = [
+            "identifier",
             "username",
             "email",
             "display_name",
@@ -74,14 +94,90 @@ class RegisterSerializer(serializers.ModelSerializer):
 
         value = value.strip().lower()
 
-        if User.objects.filter(email__iexact=value).exists():
+        if User.objects.filter(
+            email__iexact=value
+        ).exists():
             raise serializers.ValidationError(
                 "Email already registered."
             )
 
         return value
 
+    def generate_username(self):
+
+        while True:
+            username = f"user_{secrets.token_hex(7)}"
+
+            if not User.objects.filter(
+                username__iexact=username
+            ).exists():
+                return username
+
     def validate(self, attrs):
+
+        identifier = attrs.pop("identifier", None)
+
+        if identifier is not None:
+
+            if "username" in attrs or "email" in attrs:
+                raise serializers.ValidationError({
+                    "identifier": (
+                        "Provide either an identifier "
+                        "or the legacy username and email fields."
+                    )
+                })
+
+            identifier = identifier.strip()
+
+            if "@" in identifier:
+
+                try:
+                    email = serializers.EmailField(
+                        max_length=254
+                    ).run_validation(identifier)
+
+                    attrs["email"] = self.validate_email(email)
+
+                except serializers.ValidationError as error:
+                    raise serializers.ValidationError({
+                        "identifier": error.detail
+                    })
+
+                attrs["username"] = self.generate_username()
+
+            else:
+
+                if len(identifier) > 20:
+                    raise serializers.ValidationError({
+                        "identifier": (
+                            "Username must contain 3–20 characters."
+                        )
+                    })
+
+                try:
+                    attrs["username"] = self.validate_username(
+                        identifier
+                    )
+
+                except serializers.ValidationError as error:
+                    raise serializers.ValidationError({
+                        "identifier": error.detail
+                    })
+
+                attrs["email"] = None
+
+        else:
+
+            missing = {}
+
+            if not attrs.get("username"):
+                missing["username"] = "Username is required."
+
+            if not attrs.get("email"):
+                missing["email"] = "Email is required."
+
+            if missing:
+                raise serializers.ValidationError(missing)
 
         password = attrs["password"]
 
@@ -94,8 +190,10 @@ class RegisterSerializer(serializers.ModelSerializer):
             any(c.isupper() for c in password)
             and any(c.islower() for c in password)
             and any(c.isdigit() for c in password)
-            and any(not c.isalnum() and not c.isspace()
-                    for c in password)
+            and any(
+                not c.isalnum() and not c.isspace()
+                for c in password
+            )
         ):
             raise serializers.ValidationError({
                 "password": (
@@ -106,11 +204,12 @@ class RegisterSerializer(serializers.ModelSerializer):
 
         user = User(
             username=attrs["username"],
-            email=attrs["email"]
+            email=attrs.get("email")
         )
 
         try:
             validate_password(password, user=user)
+
         except DjangoValidationError as error:
             raise serializers.ValidationError({
                 "password": error.messages

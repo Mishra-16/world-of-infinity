@@ -5,7 +5,11 @@ from django.db.models import Q
 
 class User(AbstractUser):
 
-    email = models.EmailField(unique=True)
+    email = models.EmailField(
+        unique=True,
+        null=True,
+        blank=True
+    )
 
     display_name = models.CharField(
         max_length=100,
@@ -24,6 +28,12 @@ class User(AbstractUser):
                 name="only_one_application_owner"
             )
         ]
+
+    def save(self, *args, **kwargs):
+        if self.email == "":
+            self.email = None
+
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return self.username

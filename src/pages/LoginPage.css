@@ -1,0 +1,699 @@
+.woi-auth,
+.woi-auth * {
+  box-sizing: border-box;
+}
+
+.woi-auth {
+  width: 100%;
+  min-height: 100svh;
+  padding: clamp(20px, 3vw, 56px);
+
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  gap: 24px;
+
+  background: #000;
+  color: #fff;
+
+  font-family: -apple-system, BlinkMacSystemFont,
+    "Segoe UI", sans-serif;
+
+  color-scheme: dark;
+}
+
+/* Brand */
+
+.woi-auth-brand {
+  grid-column: 1;
+  grid-row: 1;
+
+  display: flex;
+  align-items: center;
+  gap: 20px;
+
+  font-size: clamp(20px, 2.2vw, 38px);
+  font-weight: 600;
+  letter-spacing: -0.5px;
+}
+
+.woi-auth-logo {
+  width: clamp(70px, 8vw, 130px);
+  height: auto;
+  object-fit: contain;
+
+  filter: drop-shadow(
+    0 0 12px rgba(35, 255, 209, 0.14)
+  );
+}
+
+.woi-brand-divider {
+  width: 1px;
+  height: 45px;
+  background: rgba(255, 255, 255, 0.25);
+}
+
+/* Diamond artwork */
+
+.woi-auth-artwork {
+  grid-column: 1;
+  grid-row: 2;
+
+  min-width: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.woi-auth-artwork img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+/* Premium liquid-glass panel */
+
+.woi-auth-card {
+  grid-column: 2;
+  grid-row: 1 / 4;
+
+  align-self: center;
+  min-width: 0;
+  width: 100%;
+
+  padding: clamp(28px, 3vw, 52px);
+
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  border-radius: 42px;
+
+  background:
+    radial-gradient(
+      ellipse at top right,
+      rgba(0, 130, 110, 0.15),
+      transparent 52%
+    ),
+    radial-gradient(
+      ellipse at bottom left,
+      rgba(0, 190, 150, 0.10),
+      transparent 48%
+    ),
+    linear-gradient(
+      145deg,
+      #14191a,
+      #020605 35%,
+      #050909 75%,
+      #171b1c
+    );
+
+  box-shadow:
+    inset 1px 2px 8px rgba(255, 255, 255, 0.28),
+    inset -2px -2px 14px rgba(255, 255, 255, 0.13),
+    inset 3px -3px 18px rgba(0, 231, 186, 0.10),
+    0 0 28px rgba(0, 165, 130, 0.07);
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
+  min-height: min(680px, 76svh);
+}
+
+.woi-auth--signup .woi-auth-card {
+  min-height: min(780px, 85svh);
+}
+
+.woi-auth-card h1 {
+  margin: 0 0 32px;
+  color: #fff;
+  font-size: clamp(30px, 3.2vw, 52px);
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -1px;
+}
+
+/* Form */
+
+.woi-auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 23px;
+}
+
+.woi-field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+
+.woi-field label {
+  font-size: clamp(15px, 1.35vw, 20px);
+  font-weight: 500;
+  color: #f5f5f5;
+}
+
+.woi-input-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.woi-input-wrap input {
+  display: block;
+
+  width: 100%;
+  min-height: 55px;
+  padding: 12px 49px 12px 20px;
+
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+
+  border-radius: 30px;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+
+  background: linear-gradient(
+    180deg,
+    #282d2e,
+    #101414 45%,
+    #191d1d
+  );
+
+  box-shadow:
+    inset 0 1px 6px rgba(255, 255, 255, 0.16),
+    inset 0 -1px 4px rgba(255, 255, 255, 0.10);
+
+  outline: none;
+
+  transition:
+    border-color 200ms ease,
+    box-shadow 200ms ease;
+}
+
+.woi-input-wrap input:focus {
+  border-color: #42e9c4;
+
+  box-shadow:
+    inset 0 0 12px rgba(0, 212, 166, 0.10),
+    0 0 13px rgba(0, 212, 166, 0.22);
+}
+
+.woi-input-wrap input[aria-invalid="true"] {
+  border-color: #ff8585;
+}
+
+/* Password visibility icon */
+
+.woi-password-toggle {
+  position: absolute;
+  right: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+
+  width: 40px;
+  height: 40px;
+
+  display: grid;
+  place-items: center;
+
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+}
+
+.woi-eye {
+  position: relative;
+  width: 19px;
+  height: 19px;
+  border: 2px solid currentColor;
+  border-radius: 70% 0;
+  transform: rotate(45deg);
+}
+
+.woi-eye::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.woi-eye-visible::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: -4px;
+  right: -4px;
+  height: 2px;
+  background: currentColor;
+  box-shadow: 0 0 0 1px #101414;
+}
+
+/* Validation */
+
+.woi-field-error {
+  color: #ff8585;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.woi-field-help {
+  color: #98aaa6;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.woi-auth-notice {
+  color: #5eead4;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Emerald glass button */
+
+.woi-auth-submit {
+  width: 100%;
+  min-height: 65px;
+  padding: 14px 20px;
+
+  margin-top: 10px;
+
+  border: 1px solid rgba(82, 255, 213, 0.75);
+  border-radius: 40px;
+
+  background:
+    radial-gradient(
+      ellipse at 15% 0%,
+      rgba(138, 255, 230, 0.45),
+      transparent 45%
+    ),
+    linear-gradient(
+      180deg,
+      #087a67,
+      #03413a 25%,
+      #012d26 65%,
+      #008873
+    );
+
+  box-shadow:
+    inset 0 2px 7px rgba(207, 255, 243, 0.7),
+    inset 0 -3px 8px rgba(0, 255, 204, 0.45),
+    0 0 20px rgba(0, 220, 168, 0.12);
+
+  color: #fff;
+  font: inherit;
+  font-size: clamp(16px, 1.6vw, 23px);
+  font-weight: 650;
+
+  cursor: pointer;
+
+  transition:
+    box-shadow 220ms ease,
+    transform 220ms ease;
+}
+
+.woi-auth-submit:hover:not(:disabled) {
+  transform: translateY(-2px);
+
+  box-shadow:
+    inset 0 3px 8px rgba(207, 255, 243, 0.9),
+    inset 0 -3px 10px rgba(0, 255, 204, 0.65),
+    0 0 25px rgba(0, 220, 168, 0.25);
+}
+
+.woi-auth-submit:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.woi-auth-submit:disabled,
+.woi-auth-switch button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Login / registration switch */
+
+.woi-auth-switch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  margin-top: 30px;
+
+  font-size: 15px;
+  color: #e4e4e4;
+}
+
+.woi-auth-switch button {
+  padding: 11px 25px;
+
+  border-radius: 30px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+
+  background: linear-gradient(
+    #2c3030,
+    #080b0a,
+    #1d2422
+  );
+
+  box-shadow:
+    inset 0 1px 4px rgba(255, 255, 255, 0.22),
+    inset 0 -1px 4px rgba(255, 255, 255, 0.10);
+
+  color: #fff;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.woi-auth-switch button:hover:not(:disabled) {
+  border-color: #48dfbd;
+}
+
+.woi-auth--signup .woi-auth-switch button {
+  padding: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  color: #38e9c3;
+}
+
+.woi-auth button:focus-visible {
+  outline: 2px solid #5eead4;
+  outline-offset: 4px;
+}
+
+/* Developer credit */
+
+.woi-auth-credit {
+  grid-column: 1;
+  grid-row: 3;
+
+  color: #bcbcbc;
+  font-size: 14px;
+}
+
+.woi-auth-credit strong {
+  color: #fff;
+  font-weight: 600;
+}
+
+/* Mobile and tablet */
+
+@media (max-width: 860px) {
+  .woi-auth {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto;
+
+    padding: 24px 18px;
+    gap: 18px;
+  }
+
+  .woi-auth-brand {
+    grid-column: 1;
+    grid-row: 1;
+    justify-content: center;
+
+    font-size: clamp(20px, 4vw, 30px);
+  }
+
+  .woi-auth-artwork {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .woi-auth-artwork img {
+    max-width: 540px;
+    max-height: 270px;
+  }
+
+  .woi-auth-card,
+  .woi-auth--signup .woi-auth-card {
+    grid-column: 1;
+    grid-row: 3;
+
+    width: 100%;
+    max-width: 520px;
+    min-height: 0;
+
+    justify-self: center;
+
+    padding: 30px 24px;
+    border-radius: 30px;
+  }
+
+  .woi-auth-form {
+    gap: 19px;
+  }
+
+  .woi-auth-card h1 {
+    margin-bottom: 25px;
+  }
+
+  .woi-auth-credit {
+    grid-column: 1;
+    grid-row: 4;
+    text-align: center;
+    padding: 8px 0;
+  }
+}
+
+@media (max-width: 400px) {
+  .woi-auth {
+    padding: 16px 12px;
+    gap: 14px;
+  }
+
+  .woi-auth-card {
+    padding: 25px 19px;
+  }
+
+  .woi-auth-brand {
+    gap: 9px;
+  }
+
+  .woi-auth-logo {
+    width: 65px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .woi-auth *,
+  .woi-auth *::before,
+  .woi-auth *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* Premium liquid-glass interaction effects */
+
+.woi-auth-submit {
+  transition:
+    transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 220ms ease,
+    filter 180ms ease;
+}
+
+@media (hover: hover) {
+  .woi-auth-submit:hover:not(:disabled) {
+    transform: translateY(-3px) scale(1.008);
+
+    filter: brightness(1.04);
+
+    box-shadow:
+      inset 0 2px 8px rgba(207, 255, 243, 0.8),
+      inset 0 -3px 10px rgba(0, 255, 204, 0.5),
+      0 9px 24px rgba(0, 220, 168, 0.19);
+  }
+}
+
+.woi-auth-submit:active:not(:disabled) {
+  transform: translateY(1px) scale(0.985);
+  filter: brightness(1.10);
+}
+
+.woi-auth-submit.woi-auth-pulse {
+  animation: woi-liquid-pulse 320ms ease-out;
+}
+
+@keyframes woi-liquid-pulse {
+  0% {
+    filter: brightness(1);
+  }
+
+  40% {
+    filter: brightness(1.13);
+  }
+
+  100% {
+    filter: brightness(1);
+  }
+}
+
+.woi-auth-switch button {
+  transition:
+    transform 200ms ease,
+    box-shadow 200ms ease,
+    color 200ms ease,
+    filter 200ms ease;
+}
+
+@media (hover: hover) {
+  .woi-auth-switch button:hover:not(:disabled) {
+    transform: translateY(-2px);
+    filter: brightness(1.06);
+  }
+}
+
+.woi-auth-switch button:active:not(:disabled) {
+  transform: scale(0.98);
+  color: #b4ffed;
+  filter: brightness(1.10);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .woi-auth-submit,
+  .woi-auth-switch button {
+    transform: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Enhanced liquid-glass interactions */
+
+.woi-auth .woi-auth-submit {
+  position: relative;
+  overflow: hidden;
+
+  transition:
+    transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 300ms ease,
+    filter 250ms ease;
+}
+
+/* Moving glass reflection */
+
+.woi-auth .woi-auth-submit::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+
+  background: linear-gradient(
+    115deg,
+    transparent 25%,
+    rgba(224, 255, 248, 0.28) 50%,
+    transparent 75%
+  );
+
+  transform: translateX(-120%);
+  pointer-events: none;
+}
+
+/* Floating hover */
+
+@media (hover: hover) {
+
+  .woi-auth .woi-auth-submit:hover:not(:disabled) {
+
+    transform: translateY(-7px) scale(1.015);
+
+    filter: brightness(1.10);
+
+    box-shadow:
+      inset 0 2px 10px rgba(220, 255, 245, 0.85),
+      inset 0 -3px 12px rgba(0, 255, 204, 0.55),
+      0 12px 32px rgba(0, 230, 180, 0.32);
+  }
+
+  .woi-auth .woi-auth-submit:hover:not(:disabled)::after {
+    animation: woi-glass-shine 750ms ease-out;
+  }
+}
+
+@keyframes woi-glass-shine {
+  from {
+    transform: translateX(-120%);
+  }
+
+  to {
+    transform: translateX(120%);
+  }
+}
+
+/* Click feedback */
+
+.woi-auth .woi-auth-submit:active:not(:disabled) {
+  transform: translateY(2px) scale(0.97);
+  filter: brightness(1.20);
+}
+
+.woi-auth .woi-auth-submit.woi-auth-pulse {
+  animation: woi-crystal-pulse 450ms ease-out;
+}
+
+@keyframes woi-crystal-pulse {
+
+  0% {
+    filter: brightness(1);
+  }
+
+  35% {
+    filter: brightness(1.23);
+  }
+
+  100% {
+    filter: brightness(1);
+  }
+}
+
+/* Secondary Create account button */
+
+.woi-auth .woi-auth-switch button {
+  transition:
+    transform 250ms ease,
+    filter 250ms ease,
+    box-shadow 250ms ease,
+    color 250ms ease;
+}
+
+@media (hover: hover) {
+
+  .woi-auth .woi-auth-switch button:hover:not(:disabled) {
+    transform: translateY(-4px);
+
+    filter: brightness(1.12);
+
+    box-shadow:
+      0 5px 16px rgba(0, 230, 180, 0.18);
+  }
+}
+
+.woi-auth .woi-auth-switch button:active:not(:disabled) {
+  transform: scale(0.96);
+  color: #b4ffed;
+  filter: brightness(1.18);
+}
+
+/* Respect accessibility preferences */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .woi-auth .woi-auth-submit,
+  .woi-auth .woi-auth-submit::after,
+  .woi-auth .woi-auth-switch button {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}

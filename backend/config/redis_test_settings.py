@@ -24,7 +24,13 @@ CHANNEL_LAYERS = {
     "default": {
         "BACKEND": "channels_redis.core.RedisChannelLayer",
         "CONFIG": {
-            "hosts": [REDIS_URL],
+    "hosts": [
+        {
+        "address": REDIS_URL,
+        "socket_timeout": 15,
+        "socket_connect_timeout": 5,
+        }
+    ],
             "prefix": f"infinity_test_channels_{TEST_RUN_ID}",
             "expiry": 15,
             "group_expiry": 60,
