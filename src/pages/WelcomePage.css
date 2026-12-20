@@ -1,0 +1,754 @@
+.woi-welcome,
+.woi-welcome * {
+  box-sizing: border-box;
+}
+
+.woi-welcome {
+  position: relative;
+
+  width: 100%;
+  min-height: 100svh;
+  padding: clamp(20px, 3vw, 48px);
+
+  display: flex;
+  flex-direction: column;
+
+  overflow: hidden;
+  isolation: isolate;
+
+  background: #000;
+  color: #fff;
+
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+/* Brand */
+
+.woi-welcome-brand {
+  position: relative;
+  z-index: 5;
+
+  display: flex;
+  align-items: center;
+  gap: 18px;
+
+  font-size: clamp(18px, 2.2vw, 30px);
+  font-weight: 500;
+}
+
+.woi-welcome-logo {
+  width: clamp(66px, 7vw, 110px);
+  height: auto;
+
+  filter: drop-shadow(
+    0 0 12px rgba(44, 255, 205, 0.18)
+  );
+}
+
+.woi-welcome-divider {
+  width: 1px;
+  height: 34px;
+  background: rgba(255, 255, 255, 0.25);
+}
+
+/* Main content */
+
+.woi-welcome-content {
+  flex: 1;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  min-width: 0;
+}
+
+/* Crystal artwork */
+
+.woi-welcome-artwork {
+  position: relative;
+  isolation: isolate;
+
+  width: min(100%, 1050px);
+  height: clamp(240px, 43vh, 450px);
+
+  overflow: hidden;
+}
+
+.woi-welcome-ambient {
+  position: absolute;
+  inset: 5% 10%;
+
+  background: radial-gradient(
+    ellipse,
+    rgba(0, 150, 115, 0.18),
+    transparent 68%
+  );
+
+  filter: blur(30px);
+
+  animation: woi-ambient-light 8s ease-in-out infinite;
+}
+
+.woi-welcome-crystal {
+  position: absolute;
+  inset: 0;
+
+  z-index: 2;
+
+  animation: woi-crystal-float 7s ease-in-out infinite;
+}
+
+.woi-welcome-crystal img {
+  position: absolute;
+  top: 55%;
+  left: 50%;
+
+  height: 136%;
+  width: auto;
+  max-width: 92%;
+
+  object-fit: contain;
+
+  transform: translate(-50%, -50%);
+  mix-blend-mode: screen;
+}
+
+/* Slowly moving orbital ring */
+
+.woi-welcome-orbit {
+  position: absolute;
+
+  left: 8%;
+  top: 20%;
+
+  width: 84%;
+  height: 56%;
+
+  border-radius: 50%;
+
+  border: 1.5px solid rgba(222, 255, 246, 0.65);
+
+  box-shadow:
+    0 0 12px rgba(81, 255, 208, 0.22),
+    inset 0 0 10px rgba(81, 255, 208, 0.12);
+
+  transform: rotate(-12deg);
+
+  z-index: 3;
+
+  animation: woi-orbit-tilt 12s ease-in-out infinite;
+}
+
+/* Orbital light travelling around the crystal */
+
+.woi-orbit-light {
+  position: absolute;
+  top: 0;
+  left: 0;
+
+  width: 35px;
+  height: 12px;
+
+  border-radius: 50%;
+
+  background: radial-gradient(
+    ellipse,
+    #ffffff 5%,
+    #a1ffe7 28%,
+    #00ce9d 45%,
+    transparent 75%
+  );
+
+  filter: drop-shadow(0 0 9px #5affdc);
+
+  offset-path: ellipse(50% 50% at 50% 50%);
+  offset-distance: 0%;
+  offset-rotate: auto;
+
+  animation: woi-orbit-rotation 12s linear infinite;
+}
+
+.woi-orbit-light-secondary {
+  width: 26px;
+  height: 9px;
+
+  animation-delay: -6s;
+}
+
+@keyframes woi-orbit-rotation {
+  from {
+    offset-distance: 0%;
+  }
+
+  to {
+    offset-distance: 100%;
+  }
+}
+
+@keyframes woi-orbit-tilt {
+  0%, 100% {
+    transform: rotate(-12deg);
+  }
+
+  50% {
+    transform: rotate(-8deg);
+  }
+}
+
+@keyframes woi-crystal-float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes woi-ambient-light {
+  0%, 100% {
+    opacity: 0.65;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Welcome text */
+
+.woi-welcome-copy {
+  position: relative;
+  z-index: 4;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  width: 100%;
+
+  text-align: center;
+}
+
+.woi-welcome-greeting {
+  margin: 0 0 8px;
+
+  color: #ffffff;
+
+  font-size: clamp(20px, 2.5vw, 36px);
+  font-style: italic;
+
+  overflow-wrap: anywhere;
+
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+/* Emerald username */
+
+.woi-welcome-username {
+  color: #43efbf;
+
+  font-weight: 500;
+
+  text-shadow:
+    0 0 14px rgba(47, 255, 201, 0.4);
+}
+
+/* Metallic welcome heading */
+
+.woi-welcome-heading {
+  margin: 0;
+
+  font-size: clamp(60px, 8vw, 135px);
+
+  font-weight: 500;
+  font-style: italic;
+  line-height: 1;
+  letter-spacing: -0.055em;
+
+  background: linear-gradient(
+    180deg,
+    #ffffff 8%,
+    #ebeded 28%,
+    #a4abaa 48%,
+    #ffffff 64%,
+    #777f7d 100%
+  );
+
+  background-size: 100% 200%;
+
+  background-clip: text;
+  -webkit-background-clip: text;
+
+  color: transparent;
+
+  filter: drop-shadow(
+    0 0 10px rgba(255, 255, 255, 0.16)
+  );
+
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+.woi-welcome-subtitle {
+  margin: 12px 0 0;
+
+  font-size: clamp(23px, 3.2vw, 46px);
+  font-style: italic;
+
+  color: #f5f5f5;
+
+  opacity: 0;
+  transform: translateY(14px);
+}
+
+.woi-welcome-subtitle span {
+  color: #32edc0;
+
+  text-shadow:
+    0 0 18px rgba(0, 255, 191, 0.25);
+}
+
+/* Sequential text appearance */
+
+.woi-welcome-stage-1 .woi-welcome-greeting,
+.woi-welcome-stage-3 .woi-welcome-greeting {
+  animation: woi-text-reveal 650ms ease-out both;
+}
+
+.woi-welcome-stage-1 .woi-welcome-heading,
+.woi-welcome-stage-3 .woi-welcome-heading {
+  animation:
+    woi-text-reveal 850ms 200ms ease-out both,
+    woi-metallic-shimmer 5s 1s ease-in-out infinite;
+}
+
+.woi-welcome-stage-3 .woi-welcome-subtitle {
+  animation: woi-text-reveal 600ms ease-out both;
+}
+
+@keyframes woi-text-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes woi-metallic-shimmer {
+  0%, 100% {
+    background-position: 0 0;
+  }
+
+  50% {
+    background-position: 0 75%;
+  }
+}
+
+/* Entry button */
+
+.woi-welcome-action {
+  display: flex;
+  justify-content: center;
+
+  min-height: 85px;
+
+  width: 100%;
+  margin-top: 24px;
+}
+
+.woi-welcome-button {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+
+  min-height: 60px;
+
+  width: min(100%, 390px);
+  align-self: flex-start;
+
+  padding: 16px 28px;
+
+  border: 1px solid #54f6ce;
+  border-radius: 50px;
+
+  overflow: hidden;
+
+  background:
+    radial-gradient(
+      ellipse at 15% 0%,
+      rgba(190, 255, 239, 0.40),
+      transparent 42%
+    ),
+    linear-gradient(
+      180deg,
+      #109d80,
+      #045346 25%,
+      #032c25 60%,
+      #087f66 100%
+    );
+
+  box-shadow:
+    inset 0 2px 8px rgba(223, 255, 244, 0.7),
+    inset 0 -2px 12px rgba(50, 255, 191, 0.55),
+    0 0 22px rgba(0, 220, 168, 0.20);
+
+  color: white;
+
+  font: inherit;
+  font-size: clamp(19px, 2vw, 28px);
+  font-style: italic;
+
+  cursor: pointer;
+
+  transition:
+    transform 280ms ease,
+    filter 220ms ease,
+    box-shadow 280ms ease;
+
+  animation: woi-button-reveal 650ms ease-out both;
+}
+
+@keyframes woi-button-reveal {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* Glass light reflection */
+
+.woi-welcome-button::after {
+  content: "";
+
+  position: absolute;
+  inset: 0;
+
+  background: linear-gradient(
+    115deg,
+    transparent 30%,
+    rgba(235, 255, 250, 0.30) 50%,
+    transparent 70%
+  );
+
+  transform: translateX(-120%);
+
+  pointer-events: none;
+}
+
+/* Floating hover */
+
+@media (hover: hover) {
+  .woi-welcome-button:hover:not(:disabled) {
+
+    transform: translateY(-7px) scale(1.015);
+
+    filter: brightness(1.10);
+
+    box-shadow:
+      inset 0 2px 10px rgba(219, 255, 244, 0.9),
+      inset 0 -3px 12px rgba(0, 255, 204, 0.6),
+      0 12px 30px rgba(0, 230, 180, 0.32);
+  }
+
+  .woi-welcome-button:hover:not(:disabled)::after {
+    animation: woi-welcome-glass-shine 750ms ease-out;
+  }
+}
+
+@keyframes woi-welcome-glass-shine {
+  from {
+    transform: translateX(-120%);
+  }
+
+  to {
+    transform: translateX(120%);
+  }
+}
+
+/* Physical press moment */
+
+.woi-welcome-button:active:not(:disabled) {
+  transform: translateY(2px) scale(0.96);
+  filter: brightness(1.2);
+}
+
+/* Single light pulse before dashboard */
+
+.woi-welcome-button.woi-welcome-pressed {
+  opacity: 1;
+
+  animation: woi-welcome-click-pulse 320ms ease-out both;
+}
+
+@keyframes woi-welcome-click-pulse {
+  0% {
+    transform: scale(0.96);
+    filter: brightness(1.15);
+  }
+
+  40% {
+    transform: scale(0.985);
+    filter: brightness(1.24);
+  }
+
+  100% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+}
+
+.woi-welcome-button:focus-visible {
+  outline: 2px solid #85ffdb;
+  outline-offset: 5px;
+}
+
+/* Developer credit */
+
+.woi-welcome-credit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+
+  padding: 16px 0 0;
+
+  text-align: center;
+
+  font-size: clamp(13px, 1.4vw, 19px);
+  font-style: italic;
+
+  color: #e5ece9;
+}
+
+.woi-welcome-credit::before,
+.woi-welcome-credit::after {
+  content: "";
+
+  width: 65px;
+  height: 1px;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #82ffdc,
+    transparent
+  );
+}
+
+.woi-welcome-credit strong {
+  font-weight: 600;
+}
+
+/* Tablet and mobile */
+
+@media (max-width: 768px) {
+
+  .woi-welcome {
+    padding: 22px 16px;
+  }
+
+  .woi-welcome-brand {
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .woi-welcome-artwork {
+    height: clamp(200px, 36vh, 320px);
+  }
+
+  .woi-welcome-orbit {
+    left: 5%;
+    width: 90%;
+    height: 50%;
+    top: 25%;
+  }
+
+  .woi-welcome-heading {
+    font-size: clamp(49px, 12vw, 100px);
+  }
+
+  .woi-welcome-subtitle {
+    font-size: clamp(21px, 5vw, 36px);
+  }
+
+  .woi-welcome-action {
+    margin-top: 22px;
+  }
+
+  .woi-welcome-button {
+    max-width: 310px;
+  }
+
+  .woi-welcome-credit::before,
+  .woi-welcome-credit::after {
+    width: 24px;
+  }
+}
+
+/* Respect reduced motion accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .woi-welcome *,
+  .woi-welcome *::before,
+  .woi-welcome *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .woi-welcome-greeting,
+  .woi-welcome-heading,
+  .woi-welcome-subtitle {
+    opacity: 1;
+    transform: none;
+  }
+
+  .woi-welcome-button {
+    transform: none !important;
+  }
+}
+
+/* ========================================
+   INFINITY — CRYSTAL ORBIT DEPTH EFFECT
+   ======================================== */
+
+.woi-welcome-artwork {
+  isolation: isolate;
+  perspective: 1200px;
+}
+
+/* Original crystal and reflections */
+
+.woi-welcome-crystal {
+  z-index: 2;
+  pointer-events: none;
+}
+
+.woi-welcome-crystal img {
+  width: auto;
+  height: auto;
+  max-width: 92%;
+  max-height: 136%;
+  object-fit: contain;
+}
+
+/* Slowly revolving orbital ring */
+
+.woi-welcome-orbit {
+  z-index: 3;
+  border-color: rgba(190, 255, 238, 0.55);
+  box-shadow:
+    0 0 12px rgba(81, 255, 208, 0.24),
+    inset 0 0 8px rgba(81, 255, 208, 0.12);
+
+  animation: woi-orbit-depth 12s ease-in-out infinite;
+}
+
+.woi-orbit-light {
+  animation-duration: 12s;
+}
+
+.woi-orbit-light-secondary {
+  animation-delay: -6s;
+}
+
+/* Foreground crystal conceals the orbit */
+
+.woi-welcome-crystal--foreground {
+  z-index: 4;
+  pointer-events: none;
+}
+
+.woi-welcome-crystal--foreground img {
+  mix-blend-mode: normal;
+
+  --crystal-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1536 1024'%3E%3Cpath fill='white' fill-rule='evenodd' stroke='white' stroke-width='8' stroke-linejoin='round' d='M660 421 C553 337 477 310 400 310 C251 306 137 406 129 540 C120 655 214 773 352 783 C483 795 588 696 705 574 C830 674 961 760 1098 755 C1270 751 1407 595 1414 429 C1420 267 1281 131 1101 127 C936 122 796 238 660 421 Z M598 499 C522 454 461 433 413 438 C339 438 284 485 282 557 C281 615 320 651 391 650 C472 644 538 567 598 499 Z M760 493 C825 421 925 336 1011 316 C1124 290 1220 336 1232 421 C1240 510 1145 573 1042 575 C929 585 830 536 760 493 Z'/%3E%3C/svg%3E");
+
+  -webkit-mask-image: var(--crystal-mask);
+  mask-image: var(--crystal-mask);
+
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+
+  mask-mode: alpha;
+}
+
+/* Gentle perspective movement */
+
+@keyframes woi-orbit-depth {
+  0%, 100% {
+    transform: rotate(-12deg) scaleY(0.96);
+  }
+
+  50% {
+    transform: rotate(-8deg) scaleY(1.04);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .woi-welcome-orbit,
+  .woi-orbit-light,
+  .woi-welcome-crystal {
+    animation: none;
+  }
+}
+
+/* ======================================
+   CRYSTAL ORBIT — FRONT AND REAR DEPTH
+   ====================================== */
+
+/* Upper arc behind the crystal */
+
+.woi-welcome-orbit--rear {
+  z-index: 3;
+  clip-path: inset(-64px -64px 50% -64px);
+  pointer-events: none;
+}
+
+/* Crystal between both orbital layers */
+
+.woi-welcome-crystal--foreground {
+  z-index: 4;
+}
+
+/* Lower arc in front of the crystal */
+
+.woi-welcome-orbit--front {
+  z-index: 5;
+  clip-path: inset(50% -64px -64px -64px);
+  pointer-events: none;
+}
+
+/* Synchronise both orbital layers */
+
+.woi-welcome-orbit--rear,
+.woi-welcome-orbit--front {
+  animation: woi-orbit-depth 12s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .woi-welcome-orbit--rear,
+  .woi-welcome-orbit--front {
+    animation: none;
+  }
+}

@@ -1,108 +1,154 @@
-
-import { useEffect, useState } from 'react'
-import Brand from '../components/Brand'
+import { useEffect, useRef, useState } from 'react'
 import Icon from '../components/Icon'
+
+import diamond from '../assets/infinity-diamond.png'
+import logo from '../assets/infinity-logo.png'
+
+import './WelcomePage.css'
 
 function WelcomePage({ username, onEnter }) {
   const [stage, setStage] = useState(0)
+  const [pressed, setPressed] = useState(false)
 
+  const enterTimer = useRef(null)
 
-useEffect(() => {
-  window.scrollTo(0, 0)
+  useEffect(() => {
+    window.scrollTo(0, 0)
 
-  // Both opening lines appear together
-  const openingTimer = setTimeout(() => {
-    setStage(1)
-  }, 100)
+    const reducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches
 
-  // INFINITY appears smoothly after a short delay
-  const infinityTimer = setTimeout(() => {
-    setStage(3)
-  }, 1300)
+    const openingTimer = setTimeout(() => {
+      setStage(1)
+    }, reducedMotion ? 0 : 100)
 
-  return () => {
-    clearTimeout(openingTimer)
-    clearTimeout(infinityTimer)
+    const infinityTimer = setTimeout(() => {
+      setStage(3)
+    }, reducedMotion ? 0 : 1300)
+
+    return () => {
+      clearTimeout(openingTimer)
+      clearTimeout(infinityTimer)
+      clearTimeout(enterTimer.current)
+    }
+  }, [])
+
+  function handleEnter() {
+    if (pressed) return
+
+    const reducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches
+
+    if (reducedMotion) {
+      onEnter()
+      return
+    }
+
+    setPressed(true)
+
+    enterTimer.current = setTimeout(() => {
+      onEnter()
+    }, 320)
   }
-}, [])
-
-
 
   return (
-    <main className={`welcome-page welcome-stage-${stage}`}>
+    <main
+      className={`woi-welcome woi-welcome-stage-${stage}`}
+    >
 
-      <div className="welcome-background">
-        <div className="welcome-glow" />
-        <div className="welcome-grid" />
-      </div>
+      <header className="woi-welcome-brand">
 
-      <section className="welcome-content">
+        <img
+          src={logo}
+          alt=""
+          className="woi-welcome-logo"
+        />
 
-        <div className="welcome-brand">
-          <Brand />
-        </div>
+        <span className="woi-welcome-divider" />
 
-        <div className="welcome-main">
+        <span>World Of Infinity</span>
 
-          <span className="welcome-overline">
-            <Icon name="sparkle" size={16} />
-            YOUR JOURNEY BEGINS HERE
-          </span>
+      </header>
 
-          <h1 className="welcome-title">
+      <section className="woi-welcome-content">
 
-            <span
-              className={`welcome-line welcome-line-one ${
-                stage >= 1 ? 'is-visible' : ''
-              }`}
-            >
-              WELCOME TO
+<div className="woi-welcome-artwork" aria-hidden="true">
+
+  <div className="woi-welcome-ambient" />
+
+  <div className="woi-welcome-crystal">
+    <img src={diamond} alt="" />
+  </div>
+
+  {/* Rear half of the orbit */}
+  <div className="woi-welcome-orbit woi-welcome-orbit--rear">
+    <span className="woi-orbit-light" />
+    <span className="woi-orbit-light woi-orbit-light-secondary" />
+  </div>
+
+  {/* Crystal in the middle */}
+  <div className="woi-welcome-crystal woi-welcome-crystal--foreground">
+    <img src={diamond} alt="" />
+  </div>
+
+  {/* Front half of the orbit */}
+  <div className="woi-welcome-orbit woi-welcome-orbit--front">
+    <span className="woi-orbit-light" />
+    <span className="woi-orbit-light woi-orbit-light-secondary" />
+  </div>
+
+</div>
+
+        <div className="woi-welcome-copy">
+
+          <p className="woi-welcome-greeting">
+            Hello,{' '}
+            <span className="woi-welcome-username">
+              {username}
             </span>
+          </p>
 
-            <span
-              className={`welcome-line welcome-line-two ${
-                stage >= 1 ? 'is-visible' : ''
-              }`}
-            >
-              THE WORLD OF
-            </span>
-
-            <span
-              className={`welcome-line welcome-line-three ${
-                stage >= 3 ? 'is-visible' : ''
-              }`}
-            >
-              INFINITY.
-            </span>
-
+          <h1 className="woi-welcome-heading">
+            Welcome
           </h1>
 
-          {stage >= 3 && (
-            <div className="welcome-final-content">
+          <p className="woi-welcome-subtitle">
+            to the world of <span>Infinity</span>
+          </p>
 
-              <p>
-                Welcome aboard,{' '}
-                <strong className="welcome-username">
-                  {username}
-                </strong>.
-                <br />
-                A universe of connections awaits you.
-              </p>
+          <div className="woi-welcome-action">
 
+            {stage >= 3 && (
               <button
-                className="primary-button welcome-button"
-                onClick={onEnter}
+                type="button"
+                className={
+                  `woi-welcome-button ${
+                    pressed ? 'woi-welcome-pressed' : ''
+                  }`
+                }
+                disabled={pressed}
+                onClick={handleEnter}
               >
-                Enter your space
-                <Icon name="arrow" size={18} />
-              </button>
+                <span>Enter your space</span>
 
-            </div>
-          )}
+                <Icon name="arrow" size={22} />
+              </button>
+            )}
+
+          </div>
 
         </div>
 
       </section>
+
+      <footer className="woi-welcome-credit">
+        <span>
+          Developed by <strong>Gaurav Mishra</strong>
+        </span>
+      </footer>
+
     </main>
   )
 }
