@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
-import Brand from '../components/Brand'
+import infinityLogo from '../assets/infinity-logo.png'
+import './DashboardPage.css'
 import Icon from '../components/Icon'
 import UserCard from '../components/UserCard'
 import AdminApprovalsPage from './AdminApprovalsPage'
@@ -81,12 +82,11 @@ function mergeGroupMessages(existing, incoming) {
 
 // Dashboard navigation
 const navigation = [
-  { label: 'Overview', icon: 'sparkle' },
-  { label: 'Messages', icon: 'message' },
-  { label: 'Find people', icon: 'search' },
-  { label: 'Friends', icon: 'users' },
-  { label: 'Groups', icon: 'hash' },
-  { label: 'Admin approvals', icon: 'shield' },
+  { page: 'Overview', label: 'Overview', icon: 'home' },
+  { page: 'Messages', label: 'Chats', icon: 'message' },
+  { page: 'Friends', label: 'Friends', icon: 'users' },
+  { page: 'Groups', label: 'Groups', icon: 'users' },
+  { page: 'Settings', label: 'Settings', icon: 'settings' },
 ]
 
 // Dashboard component
@@ -96,7 +96,6 @@ function DashboardPage({
   onLogout,
 }) {
   const [activePage, setActivePage] = useState('Overview')
-  const [mobileMenu, setMobileMenu] = useState(false)
 const [searchQuery, setSearchQuery] = useState('')
   // Find People states
   const [searchResult, setSearchResult] = useState({
@@ -1139,157 +1138,24 @@ setGroupConversations((previous) => ({
 }
 
   return (
-    <main className="dashboard">
-
-      {/* SIDEBAR */}
-
-      <aside className={`sidebar ${mobileMenu ? 'sidebar-open' : ''}`}>
-
-        <div className="sidebar-brand">
-          <Brand />
-
-          <button
-            className="mobile-close"
-            onClick={() => setMobileMenu(false)}
-            aria-label="Close menu"
-          >
-            <Icon name="close" />
-          </button>
-        </div>
-
-        <div className="sidebar-caption">WORKSPACE</div>
-
-        <nav className="sidebar-navigation">
-          {navigation
-            .filter((item) => isAdmin || item.label !== 'Admin approvals')
-            .map((item) => (
-            <button
-              key={item.label}
-              className={`nav-item ${
-                activePage === item.label ? 'nav-active' : ''
-              }`}
-              onClick={() => {
-                setActivePage(item.label)
-                setMobileMenu(false)
-              }}
-            >
-              <Icon name={item.icon} size={19} />
-              <span>{item.label}</span>
-
-              {item.label === 'Admin approvals' && (
-                <span className="nav-indicator" />
-              )}
-            </button>
-          ))}
-        </nav>
-
-        <div className="sidebar-bottom">
-
-          <button
-            className="nav-item"
-            onClick={() => setActivePage('Settings')}
-          >
-            <Icon name="settings" size={19} />
-            <span>Settings</span>
-          </button>
-
-          <div className="sidebar-profile">
-
-            <div className="avatar">
-              {username.charAt(0).toUpperCase()}
-            </div>
-
-            <div className="profile-info">
-              <strong>{username}</strong>
-              <span>
-                {socketStatus === 'connected'
-                  ? 'Online'
-                  : socketStatus === 'connecting'
-                    ? 'Connecting...'
-                    : 'Disconnected'}
-              </span>
-            </div>
-
-            <span
-              className="online-dot"
-              style={{
-                backgroundColor:
-                  socketStatus === 'connected'
-                    ? '#22c55e'
-                    : socketStatus === 'connecting'
-                      ? '#f59e0b'
-                      : '#64748b',
-                boxShadow:
-                  socketStatus === 'connected'
-                    ? undefined
-                    : 'none',
-              }}
-            />
-
-          </div>
-
-        </div>
-
-      </aside>
-
-      {/* MOBILE SIDEBAR OVERLAY */}
-
-      {mobileMenu && (
-        <button
-          className="sidebar-overlay"
-          onClick={() => setMobileMenu(false)}
-          aria-label="Close navigation"
-        />
-      )}
-
-      {/* MAIN DASHBOARD AREA */}
+    <main className={`dashboard woi-dashboard ${
+      activePage === 'Messages' ? 'woi-dashboard--chats' : ''
+    }`}>
 
       <section className="dashboard-main">
 
-        <header className="dashboard-header">
-
-          <div className="header-left">
-
-            <button
-              className="mobile-menu-button"
-              onClick={() => setMobileMenu(true)}
-              aria-label="Open navigation"
-            >
-              <Icon name="menu" size={23} />
-            </button>
-
-            <div>
-              <span className="header-eyebrow">
-                YOUR PERSONAL SPACE
-              </span>
-
-              <h2>{activePage}</h2>
+        {activePage !== 'Messages' && (
+          <header className="dashboard-header">
+            <div className="header-left">
+              <div>
+                <span className="header-eyebrow">
+                  YOUR PERSONAL SPACE
+                </span>
+                <h2>{activePage}</h2>
+              </div>
             </div>
-
-          </div>
-
-          <div className="header-actions">
-
-            <button
-              className="icon-button"
-              aria-label={`Notifications: ${unreadCount} unread messages`}
-            >
-              <Icon name="bell" />
-              {unreadCount > 0 && (
-                <span
-                  className="notification-dot"
-                  title={`${unreadCount} unread messages`}
-                />
-              )}
-            </button>
-
-            <div className="header-avatar">
-              {username.charAt(0).toUpperCase()}
-            </div>
-
-          </div>
-
-        </header>
+          </header>
+        )}
 
         <div className="dashboard-content">
 
@@ -1559,12 +1425,14 @@ setGroupConversations((previous) => ({
 
             </section>
 
-          ) : activePage === 'Settings' ? (
+          ) : (activePage === 'Settings' || activePage === 'Your Profile') ? (
 
             <SettingsPage
               username={username}
               isAdmin={isAdmin}
               onLogout={onLogout}
+              profileOnly={activePage === 'Your Profile'}
+              onAdminApprovals={() => setActivePage('Admin approvals')}
             />
 
           ) : activePage === 'Groups' ? (
@@ -1612,6 +1480,17 @@ setGroupConversations((previous) => ({
               onTyping={sendTyping}
               typingUserIds={Object.values(typingBySource)}
               receiptById={receiptById}
+              searchQuery={searchQuery}
+              onSearchChange={setSearchQuery}
+              searchUsers={filteredUsers}
+              searchLoading={
+                Boolean(searchQuery.trim()) &&
+                searchResult.query !== searchQuery.trim()
+              }
+              searchError={searchError}
+              requestStatuses={requestStatuses}
+              friendshipBusy={friendshipBusy}
+              onAddFriend={handleAddFriend}
             />
 
           ) : activePage === 'Admin approvals' && isAdmin ? (
@@ -1866,6 +1745,69 @@ setGroupConversations((previous) => ({
         </div>
 
       </section>
+
+      <footer className="woi-crystal-dock">
+
+        <div className="woi-dock-brand">
+          <img src={infinityLogo} alt="" />
+
+          <div>
+            <strong>World Of Infinity</strong>
+            <span>Developed by Gaurav Mishra</span>
+          </div>
+        </div>
+
+        <nav className="woi-dock-navigation" aria-label="Main navigation">
+          {navigation.map((item) => {
+            const active =
+              activePage === item.page ||
+              (item.page === 'Messages' && activePage === 'Find people') ||
+              (item.page === 'Settings' && activePage === 'Admin approvals')
+
+            return (
+              <button
+                type="button"
+                key={item.page}
+                className={`woi-dock-button ${active ? 'is-active' : ''}`}
+                aria-current={active ? 'page' : undefined}
+                onClick={() => {
+                  setActivePage(item.page)
+                  if (item.page === 'Messages') {
+                    setSearchQuery('')
+                  }
+                }}
+              >
+                <Icon name={item.icon} size={22} />
+                <span>{item.label}</span>
+
+                {item.page === 'Messages' && unreadCount > 0 && (
+                  <span
+                    className="woi-unread-count"
+                    aria-label={`${unreadCount} unread messages`}
+                  >
+                    {unreadCount > 99 ? '99+' : unreadCount}
+                  </span>
+                )}
+              </button>
+            )
+          })}
+        </nav>
+
+        <div className="woi-dock-account">
+          <button
+            type="button"
+            className={`woi-profile-button ${
+              activePage === 'Your Profile' ? 'is-active' : ''
+            }`}
+            title="Your Profile"
+            aria-label="Your Profile"
+            onClick={() => setActivePage('Your Profile')}
+          >
+            {username.charAt(0).toUpperCase()}
+          </button>
+        </div>
+
+      </footer>
 
     </main>
   )

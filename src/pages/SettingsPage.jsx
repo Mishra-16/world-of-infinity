@@ -5,6 +5,8 @@ function SettingsPage({
   username,
   isAdmin,
   onLogout,
+  profileOnly = false,
+  onAdminApprovals,
 }) {
   const [showLogoutConfirmation, setShowLogoutConfirmation] =
     useState(false)
@@ -19,7 +21,7 @@ function SettingsPage({
         </span>
 
         <h1>
-          Settings
+          {profileOnly ? 'Your Profile' : 'Settings'}
           <span className="cyan-dot">.</span>
         </h1>
 
@@ -40,6 +42,17 @@ function SettingsPage({
             <h2>Account information</h2>
 
           </div>
+
+          {isAdmin && (
+            <button
+              type="button"
+              className="text-button"
+              onClick={onAdminApprovals}
+            >
+              Admin approvals
+              <Icon name="shield" size={18} />
+            </button>
+          )}
 
           <div className="settings-profile">
 

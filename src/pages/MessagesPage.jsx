@@ -12,6 +12,14 @@ function MessagesPage({
   onTyping,
   typingUserIds = [],
   receiptById = {},
+  searchQuery = '',
+  onSearchChange,
+  searchUsers = [],
+  searchLoading = false,
+  searchError = '',
+  requestStatuses = {},
+  friendshipBusy = false,
+  onAddFriend,
 }) {
   const [message, setMessage] = useState('')
   const [isSending, setIsSending] = useState(false)
@@ -140,246 +148,271 @@ function MessagesPage({
     }
   }
 
+  const query = searchQuery.trim().toLowerCase()
+
+  const matchingFriends = approvedFriends.filter((friend) =>
+    `${friend.displayName} ${friend.username}`.toLowerCase().includes(query)
+  )
+
+  const approvedNames = new Set(
+    approvedFriends.map((friend) => friend.username)
+  )
+
+  const discoveredUsers = query
+    ? searchUsers.filter(
+        (user) =>
+          user.username !== username &&
+          !approvedNames.has(user.username)
+      )
+    : []
+
+  function openConversation(friend) {
+    stopTyping()
+    setSelectedUsername(friend.username)
+    setMessage('')
+    onLoadConversation(friend.username)
+  }
+
+  function closeConversation() {
+    stopTyping()
+    setMessage('')
+    setSelectedUsername('')
+  }
+
   return (
-    <section className="find-people-page">
+    <section className={`woi-chats ${
+      selectedFriend ? 'woi-chats--selected' : ''
+    }`}>
 
-      <div className="find-people-heading">
-        <span className="section-label">
-          YOUR CONVERSATIONS
-        </span>
+      <aside className="woi-conversations">
 
-        <h1>
-          Messages
-          <span className="cyan-dot">.</span>
-        </h1>
+        <h1 className="woi-chats-title">Chats</h1>
 
-        <p>
-          Connect and communicate with your approved friends.
-        </p>
-      </div>
+        <label className="woi-chat-search">
+          <Icon name="search" size={23} />
 
-      <div className="messages-layout">
+          <input
+            type="search"
+            placeholder="Search people or chats"
+            aria-label="Search people or chats"
+            value={searchQuery}
+            onChange={(event) => onSearchChange(event.target.value)}
+          />
 
-        {/* CONVERSATION SIDEBAR */}
+          {searchQuery && (
+            <button
+              type="button"
+              aria-label="Clear search"
+              onClick={() => onSearchChange('')}
+            >
+              <Icon name="close" size={17} />
+            </button>
+          )}
+        </label>
 
-        <aside className="conversation-sidebar">
+        <div className="woi-conversation-scroll">
 
-          <h2>Conversations</h2>
+          {matchingFriends.map((friend) => {
+            const history = conversations[friend.username] || []
+            const lastMessage = history[history.length - 1]
+            const isTyping = typingUserIds.includes(friend.id)
 
-          {approvedFriends.length > 0 ? (
+            return (
+              <button
+                type="button"
+                key={friend.username}
+                className={`woi-conversation ${
+                  selectedUsername === friend.username ? 'is-selected' : ''
+                }`}
+                onClick={() => openConversation(friend)}
+              >
+                <div className="woi-crystal-avatar">
+                  {friend.displayName.charAt(0).toUpperCase()}
 
-            <div className="conversation-list">
+                  {friend.isOnline && (
+                    <span className="woi-online-dot" />
+                  )}
+                </div>
 
-              {approvedFriends.map((friend) => {
-                const history =
-                  conversations[friend.username] || []
+                <div className="woi-conversation-details">
+                  <strong>{friend.displayName}</strong>
+                  <span className={isTyping ? 'woi-typing' : ''}>
+                    {isTyping
+                      ? 'Typing...'
+                      : lastMessage?.text || 'Start a conversation'}
+                  </span>
+                </div>
 
-                const lastMessage =
-                  history[history.length - 1]
+                {lastMessage && (
+                  <time className="woi-list-time">
+                    {lastMessage.time}
+                  </time>
+                )}
+              </button>
+            )
+          })}
 
-                const isTyping =
-                  typingUserIds.includes(friend.id)
-
-                return (
-                  <button
-                    type="button"
-                    key={friend.username}
-                    className={`conversation-item ${
-                      selectedUsername === friend.username
-                        ? 'conversation-active'
-                        : ''
-                    }`}
-                    onClick={() => {
-                      stopTyping()
-                      setSelectedUsername(friend.username)
-                      setMessage('')
-                      onLoadConversation(friend.username)
-                    }}
-                  >
-
-                    <div className="avatar">
-                      {friend.displayName.charAt(0)}
-                    </div>
-
-                    <div className="conversation-info">
-
-                      <strong>{friend.displayName}</strong>
-
-                      <span
-                        style={
-                          isTyping
-                            ? { color: '#34d399' }
-                            : undefined
-                        }
-                      >
-                        {isTyping
-                          ? 'Typing...'
-                          : lastMessage
-                            ? lastMessage.text
-                            : 'Start a conversation'}
-                      </span>
-
-                    </div>
-
-                    {friend.isOnline && (
-                      <span className="online-dot" />
-                    )}
-
-                  </button>
-                )
-              })}
-
-            </div>
-
-          ) : (
-
-            <div className="find-people-empty">
-              <Icon name="users" size={28} />
-
+          {!query && approvedFriends.length === 0 && (
+            <div className="woi-chat-empty">
+              <Icon name="users" size={30} />
               <h3>No connections yet</h3>
-
-              <p>Approved friends will appear here.</p>
+              <p>Search for people to send a friend request.</p>
             </div>
-
           )}
 
-        </aside>
+          {query && (
+            <div className="woi-discover-results">
+              <h3>People</h3>
 
-        {/* CHAT WINDOW */}
+              {searchLoading && <p>Searching...</p>}
+              {searchError && <p role="alert">{searchError}</p>}
 
-        <div className="chat-window">
-
-          {selectedFriend ? (
-
-            <>
-
-              {/* CHAT HEADER */}
-
-              <header className="chat-header">
-
-                <div className="avatar">
-                  {selectedFriend.displayName.charAt(0)}
-                </div>
-
-                <div className="chat-user-info">
-
-                  <h3>{selectedFriend.displayName}</h3>
-
-                  <span aria-live="polite">
-                    {typingUserIds.includes(selectedFriend.id)
-                      ? (
-                        <span style={{ color: '#34d399' }}>
-                          Typing...
-                        </span>
-                      )
-                      : selectedFriend.isOnline
-                        ? 'Online'
-                        : 'Offline'}
-                  </span>
-
-                </div>
-
-              </header>
-
-              {/* MESSAGE HISTORY */}
-
-              <div className="chat-messages">
-
-                {messages.length > 0 ? (
-
-                  messages.map((item) => (
-
-                    <div
-                      key={item.id}
-                      className={`chat-message ${
-                        item.sender === username
-                          ? 'chat-message-sent'
-                          : 'chat-message-received'
-                      }`}
-                    >
-
-                      <p>{item.text}</p>
-
-                      <span className="message-time">
-                        {item.time}
-
-                        {item.sender === username &&
-                          renderReceipt(item)}
-                      </span>
-
-                    </div>
-
-                  ))
-
-                ) : (
-
-                  <div className="find-people-empty">
-
-                    <Icon name="message" size={32} />
-
-                    <h3>Start your conversation</h3>
-
-                    <p>
-                      Say hello to {selectedFriend.displayName}.
-                    </p>
-
-                  </div>
-
+              {!searchLoading && !searchError &&
+                discoveredUsers.length === 0 && (
+                  <p>No additional users found.</p>
                 )}
 
-              </div>
+              {discoveredUsers.map((user) => {
+                const pending = requestStatuses[user.username] === 'pending'
 
-              {/* MESSAGE INPUT */}
+                return (
+                  <div key={user.id} className="woi-person-result">
 
-              <form
-                className="chat-input-area"
-                onSubmit={handleSendMessage}
-              >
+                    <div className="woi-crystal-avatar">
+                      {user.displayName.charAt(0).toUpperCase()}
+                    </div>
 
-                <input
-                  type="text"
-                  placeholder="Type a message..."
-                  aria-label="Type a message"
-                  value={message}
-                  maxLength={2000}
-                  disabled={isSending}
-                  onChange={handleDraftChange}
-                  onBlur={stopTyping}
-                />
+                    <div className="woi-conversation-details">
+                      <strong>{user.displayName}</strong>
+                      <span>@{user.username}</span>
+                    </div>
 
-                <button
-                  type="submit"
-                  className="chat-send-button"
-                  disabled={!message.trim() || isSending}
-                  aria-label="Send message"
-                >
-                  <Icon name="send" size={20} />
-                </button>
-
-              </form>
-
-            </>
-
-          ) : (
-
-            <div className="find-people-empty">
-
-              <Icon name="message" size={40} />
-
-              <h3>Select a conversation</h3>
-
-              <p>
-                Choose an approved friend to start chatting.
-              </p>
-
+                    <button
+                      type="button"
+                      className="woi-add-friend"
+                      disabled={pending || friendshipBusy}
+                      onClick={() => onAddFriend(user.username)}
+                    >
+                      {pending ? 'Pending' : 'Add'}
+                    </button>
+                  </div>
+                )
+              })}
             </div>
-
           )}
 
         </div>
+      </aside>
+
+      <div className="woi-chat-window">
+
+        {selectedFriend ? (
+          <>
+            <header className="woi-chat-header">
+
+              <button
+                type="button"
+                className="woi-chat-back"
+                aria-label="Back to chats"
+                onClick={closeConversation}
+              >
+                <Icon name="arrow" size={22} />
+              </button>
+
+              <div className="woi-crystal-avatar">
+                {selectedFriend.displayName.charAt(0).toUpperCase()}
+              </div>
+
+              <div className="woi-chat-contact">
+                <h2>{selectedFriend.displayName}</h2>
+
+                <span aria-live="polite">
+                  {typingUserIds.includes(selectedFriend.id) ? (
+                    <span className="woi-typing">Typing...</span>
+                  ) : (
+                    <>
+                      <span className={`woi-status-dot ${
+                        selectedFriend.isOnline ? 'is-online' : ''
+                      }`} />
+                      {selectedFriend.isOnline === true
+                        ? 'Online'
+                        : selectedFriend.isOnline === false
+                          ? 'Offline'
+                          : 'Status unavailable'}
+                    </>
+                  )}
+                </span>
+              </div>
+            </header>
+
+            <div className="woi-chat-wallpaper">
+              <div className="woi-chat-history">
+
+                {messages.map((item) => (
+                  <div
+                    key={item.id}
+                    className={`woi-message-bubble ${
+                      item.sender === username
+                        ? 'woi-message-sent'
+                        : 'woi-message-received'
+                    }`}
+                  >
+                    <p>{item.text}</p>
+
+                    <span className="woi-message-time">
+                      {item.time}
+                      {item.sender === username && renderReceipt(item)}
+                    </span>
+                  </div>
+                ))}
+
+                {messages.length === 0 && (
+                  <div className="woi-chat-empty">
+                    <Icon name="message" size={32} />
+                    <h3>Start your conversation</h3>
+                    <p>Say hello to {selectedFriend.displayName}.</p>
+                  </div>
+                )}
+
+              </div>
+            </div>
+
+            <form
+              className="woi-chat-composer"
+              onSubmit={handleSendMessage}
+            >
+              <input
+                type="text"
+                placeholder="Type a message..."
+                aria-label="Type a message"
+                value={message}
+                maxLength={2000}
+                disabled={isSending}
+                onChange={handleDraftChange}
+                onBlur={stopTyping}
+              />
+
+              <button
+                type="submit"
+                className="woi-send-button"
+                disabled={!message.trim() || isSending}
+                aria-label="Send message"
+              >
+                <Icon name="send" size={24} />
+              </button>
+            </form>
+          </>
+        ) : (
+          <div className="woi-chat-wallpaper woi-chat-placeholder">
+            <div className="woi-chat-empty">
+              <Icon name="message" size={36} />
+              <h3>Select a conversation</h3>
+              <p>Choose an approved friend to start chatting.</p>
+            </div>
+          </div>
+        )}
 
       </div>
-
     </section>
   )
 }

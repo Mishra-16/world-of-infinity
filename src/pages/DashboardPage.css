@@ -1,0 +1,2915 @@
+
+/* ==================================================
+   WORLD OF INFINITY
+   Emerald Crystal & Obsidian Glass
+   ================================================== */
+
+main.dashboard.woi-dashboard {
+  --emerald: #39ffc2;
+  --glass-border: #a0c7b98c;
+
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  max-width: 100%;
+  height: 100dvh;
+  min-height: 0;
+  margin: 0;
+  padding: clamp(12px, 1.5vw, 25px);
+  gap: clamp(12px, 1.5vw, 24px);
+  overflow: hidden;
+  text-align: left;
+  background: #000;
+  color: #f5faf8;
+}
+
+.woi-dashboard > .dashboard-main {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  background: transparent;
+}
+
+.woi-dashboard .dashboard-content {
+  width: 100%;
+  max-width: none;
+}
+
+.woi-dashboard--chats > .dashboard-main {
+  overflow: hidden;
+}
+
+.woi-dashboard--chats .dashboard-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.woi-dashboard--chats .dashboard-footer {
+  display: none;
+}
+
+
+/* ==================================================
+   CHATS WORKSPACE
+   ================================================== */
+
+.woi-chats {
+  display: grid;
+  grid-template-columns: minmax(240px, 29fr) minmax(0, 71fr);
+  flex: 1;
+  gap: 12px;
+  width: 100%;
+  min-height: 0;
+}
+
+.woi-dashboard .woi-conversations,
+.woi-dashboard .woi-chat-window {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 25px;
+  border: 1px solid #79998c;
+
+  box-shadow:
+    inset 0 1px 4px #ebfff39e,
+    inset 0 -2px 7px #00efb274,
+    inset 1px 0 5px #ffffff22,
+    0 0 13px #00dba51c;
+}
+
+
+/* ==================================================
+   PREMIUM SILVER & EMERALD PANEL EDGES
+   ================================================== */
+
+.woi-dashboard .woi-conversations {
+  background:
+    radial-gradient(
+      ellipse 32% 7% at 76% 0%,
+      #00ffb24f,
+      transparent 100%
+    ),
+    radial-gradient(
+      ellipse 35% 8% at 8% 100%,
+      #00ffbd69,
+      transparent 95%
+    ),
+    radial-gradient(
+      ellipse 42% 8% at 82% 100%,
+      #00e6ac3b,
+      transparent 95%
+    ),
+    linear-gradient(
+      142deg,
+      #26342e,
+      #08110d 11%,
+      #020604 35%,
+      #010604 72%,
+      #04261a 100%
+    );
+}
+
+.woi-dashboard .woi-conversations::before,
+.woi-dashboard .woi-chat-window::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  padding: 1.5px;
+  border-radius: inherit;
+  pointer-events: none;
+
+  background:
+    radial-gradient(
+      ellipse 85px 12px at 12% 0%,
+      #ffffff,
+      #ffffff90 20%,
+      transparent 100%
+    ),
+    radial-gradient(
+      ellipse 110px 14px at 75% 0%,
+      #e4fff6,
+      #00ffc0 24%,
+      transparent 95%
+    ),
+    radial-gradient(
+      ellipse 85px 12px at 8% 100%,
+      #d1fff1,
+      #00ffb5 25%,
+      transparent 95%
+    ),
+    radial-gradient(
+      ellipse 110px 14px at 59% 100%,
+      #baffed,
+      #00ecae 20%,
+      transparent 100%
+    ),
+    linear-gradient(
+      145deg,
+      #dbece4b3,
+      #ffffff20 35%,
+      #00c68b75 75%,
+      #c5fff0a0
+    );
+
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+.woi-dashboard .woi-chats-title {
+  margin: 24px 25px 18px;
+  text-align: left;
+  font-size: clamp(30px, 3vw, 43px);
+  font-weight: 700;
+  letter-spacing: -1px;
+  color: #f9fffc;
+
+  text-shadow: 0 1px 4px #ffffff25;
+}
+
+
+/* ==================================================
+   GLASS SEARCH BAR
+   ================================================== */
+
+.woi-chat-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  margin: 0 16px 20px;
+  padding: 12px 16px;
+  border: 1px solid #c3dfd674;
+  border-radius: 999px;
+
+  background:
+    radial-gradient(
+      ellipse 35% 5% at 28% 0%,
+      #ffffffa0,
+      transparent 100%
+    ),
+    linear-gradient(
+      160deg,
+      #46524c,
+      #101a15 30%,
+      #030907 58%,
+      #1a2a22
+    );
+
+  box-shadow:
+    inset 0 1px 4px #ffffff55,
+    inset 0 -1px 4px #c1ffe129;
+
+  color: #e6f1ec;
+
+  transition:
+    border-color .25s ease,
+    box-shadow .25s ease;
+}
+
+.woi-chat-search:focus-within {
+  border-color: var(--emerald);
+  box-shadow: 0 0 15px #00ffc02f;
+}
+
+.woi-chat-search input {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  box-shadow: none;
+  color: #f3faf7;
+  font-size: 15px;
+}
+
+.woi-chat-search input::placeholder {
+  color: #bac8c1;
+}
+
+.woi-chat-search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.woi-chat-search button {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+}
+
+
+/* ==================================================
+   CONVERSATIONS
+   ================================================== */
+
+.woi-conversation-scroll {
+  flex: 1;
+  min-height: 0;
+  padding: 0 9px 14px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #275c4d transparent;
+}
+
+.woi-conversation,
+.woi-person-result {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  gap: 13px;
+  padding: 14px 12px;
+  border: 1px solid transparent;
+  border-bottom-color: #d9ffeb12;
+  border-radius: 0;
+  background: transparent;
+  text-align: left;
+  color: #fff;
+}
+
+.woi-conversation {
+  min-height: 86px;
+  cursor: pointer;
+
+  transition:
+    transform .25s cubic-bezier(.22, 1, .36, 1),
+    box-shadow .25s ease;
+}
+
+.woi-conversation:not(.is-selected):hover {
+  transform: translateY(-2px);
+  background: #124b3b38;
+  border-radius: 20px;
+}
+
+.woi-dashboard .woi-conversation.is-selected {
+  border-radius: 20px;
+  border-color: #59ffc796;
+
+  background:
+    radial-gradient(
+      ellipse 32% 7% at 26% 0%,
+      #ceffed,
+      #00ffb57a 24%,
+      transparent 100%
+    ),
+    radial-gradient(
+      ellipse 35% 7% at 69% 100%,
+      #a8ffe6,
+      #00ffc365 28%,
+      transparent 100%
+    ),
+    linear-gradient(
+      165deg,
+      #0c9674,
+      #005c41 20%,
+      #013222 45%,
+      #001a11 75%,
+      #08734f
+    );
+
+  box-shadow:
+    inset 0 1px 4px #caffeca0,
+    inset 0 -3px 9px #00ffb65e,
+    0 0 16px #00e8ad32;
+}
+
+.woi-conversation:active {
+  transform: scale(.98);
+}
+
+.woi-crystal-avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 50px;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: 1px solid #a0e8cd75;
+
+  background:
+    radial-gradient(
+      circle at 30% 20%,
+      #55c7a9,
+      #064c3c 38%,
+      #031a15
+    );
+
+  box-shadow: inset 0 1px 5px #ffffff55;
+  color: #edfff8;
+  font-weight: 700;
+  font-size: 21px;
+}
+
+.woi-online-dot {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 2px solid #002318;
+  background: #10df81;
+  box-shadow: 0 0 9px #10df8170;
+}
+
+.woi-conversation-details {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.woi-conversation-details strong,
+.woi-conversation-details span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.woi-conversation-details strong {
+  font-size: clamp(14px, 1.3vw, 19px);
+}
+
+.woi-conversation-details span {
+  color: #c1d3cb;
+  font-size: 13px;
+}
+
+.woi-list-time {
+  align-self: flex-start;
+  margin-top: 7px;
+  color: #c6d9cf;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.woi-discover-results {
+  padding-top: 18px;
+}
+
+.woi-discover-results > h3,
+.woi-discover-results > p {
+  margin: 0 12px 12px;
+}
+
+.woi-discover-results p {
+  font-size: 13px;
+  color: #9db7b0;
+}
+
+.woi-add-friend {
+  border: 1px solid #56dec589;
+  border-radius: 999px;
+  padding: 7px 12px;
+  background: #094938;
+  color: white;
+  cursor: pointer;
+}
+
+
+/* ==================================================
+   FULL-PANEL CRYSTAL WALLPAPER
+
+   The image begins ABOVE the username header.
+   No separate image starts below the header.
+   ================================================== */
+
+.woi-dashboard .woi-chat-window {
+  background-color: #020704;
+
+  background-image:
+    radial-gradient(
+      ellipse 20% 7% at 4% 100%,
+      #00ffb64a,
+      transparent 95%
+    ),
+    radial-gradient(
+      ellipse 35% 7% at 58% 100%,
+      #00ffc033,
+      transparent 95%
+    ),
+    url('../assets/dashboard-crystal-full.png');
+
+  background-size:
+    100% 100%,
+    100% 100%,
+    cover;
+
+  background-position:
+    center,
+    center,
+    center top;
+
+  background-repeat: no-repeat;
+}
+
+
+/* ==================================================
+   TRANSLUCENT HEADER
+   CONTINUOUS OVERHEAD EMERALD LIGHTING
+   ================================================== */
+
+.woi-dashboard .woi-chat-header {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+  min-height: 81px;
+  padding: 12px 22px;
+  border: 1px solid #c2e9d844;
+  border-radius: 24px;
+
+  background:
+    radial-gradient(
+      ellipse 12% 4px at 50% 0%,
+      #edfff7,
+      #37ffd0 30%,
+      transparent 100%
+    ),
+    radial-gradient(
+      ellipse 24% 145% at 50% 0%,
+      #00ffb847,
+      transparent 90%
+    ),
+    radial-gradient(
+      ellipse 8% 4px at 89% 0%,
+      #d2fff0,
+      #00ffb2 30%,
+      transparent 100%
+    ),
+    radial-gradient(
+      ellipse 22% 125% at 89% 0%,
+      #00d6a02a,
+      transparent 90%
+    ),
+    linear-gradient(
+      115deg,
+      #2d3b35b3,
+      #020b07a0 18%,
+      #020a0640 55%,
+      #041a1280
+    );
+
+  box-shadow:
+    inset 0 1px 2px #ffffffb0,
+    inset 0 -1px 4px #b1ffe145,
+    inset 0 0 14px #4bffc41c,
+    0 3px 10px #0004;
+
+  backdrop-filter: none;
+}
+
+.woi-chat-contact {
+  min-width: 0;
+}
+
+.woi-chat-contact h2 {
+  margin: 0 0 6px;
+  color: #fff;
+  font-size: clamp(19px, 2vw, 27px);
+  overflow-wrap: anywhere;
+}
+
+.woi-chat-contact > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #d2e1da;
+  font-size: 14px;
+}
+
+.woi-status-dot {
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #6a7975;
+}
+
+.woi-status-dot.is-online {
+  background: #08ec82;
+  box-shadow: 0 0 9px #08d977;
+}
+
+.woi-typing {
+  color: #5cf5cc !important;
+}
+
+
+/* ==================================================
+   TRANSPARENT CHAT BODY
+
+   One uninterrupted wallpaper across the panel.
+   ================================================== */
+
+.woi-dashboard .woi-chat-wallpaper {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  background: transparent;
+}
+
+.woi-dashboard .woi-chat-wallpaper::before,
+.woi-dashboard .woi-chat-wallpaper::after {
+  content: none;
+}
+
+.woi-dashboard .woi-chat-history {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 19px;
+  min-height: 0;
+  padding: 26px 24px;
+  overflow-y: auto;
+  background: transparent;
+  scrollbar-width: thin;
+  scrollbar-color: #255f4d transparent;
+}
+
+
+/* ==================================================
+   PREMIUM GLASS MESSAGE BUBBLES
+   ================================================== */
+
+.woi-dashboard .woi-message-bubble {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  gap: 9px 14px;
+  width: fit-content;
+  max-width: 78%;
+  min-width: 0;
+  padding: 12px 17px;
+  border: 1px solid #d3eee438;
+  border-radius: 18px;
+  color: #f8fdfb;
+  text-align: left;
+  backdrop-filter: blur(12px);
+}
+
+.woi-dashboard .woi-message-bubble p {
+  margin: 0;
+  text-align: left;
+  line-height: 1.5;
+  font-size: clamp(14px, 1.25vw, 17px);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.woi-dashboard .woi-message-received {
+  align-self: flex-start;
+  border-color: #cbebe079;
+  border-bottom-left-radius: 5px;
+
+  background:
+    radial-gradient(
+      ellipse 32% 5% at 25% 0%,
+      #ffffffa0,
+      transparent 100%
+    ),
+    linear-gradient(
+      165deg,
+      #4a5751f5,
+      #151e19f5 26%,
+      #070e0bf5 68%,
+      #24392ef5
+    );
+
+  box-shadow:
+    inset 0 1px 3px #ffffff90,
+    inset 0 -1px 3px #c6ffe02e,
+    0 0 10px #ffffff0d;
+}
+
+.woi-dashboard .woi-message-sent {
+  align-self: flex-end;
+  border-color: #62ffd0b0;
+  border-bottom-right-radius: 5px;
+
+  background:
+    radial-gradient(
+      ellipse 30% 6% at 25% 0%,
+      #bdffe8a0,
+      transparent 100%
+    ),
+    radial-gradient(
+      ellipse 30% 6% at 76% 100%,
+      #00ffc090,
+      transparent 100%
+    ),
+    linear-gradient(
+      160deg,
+      #109876f7,
+      #00563ff5 27%,
+      #00281bf8 65%,
+      #006f4cf5
+    );
+
+  box-shadow:
+    inset 0 1px 4px #bdffe99e,
+    inset 0 -3px 7px #00ffb357,
+    0 0 12px #00e8a32b;
+}
+
+.woi-dashboard .woi-message-time {
+  display: inline-flex;
+  align-items: center;
+  margin: 0 0 0 auto;
+  white-space: nowrap;
+  font-size: 11px;
+  color: #d0e2d8;
+}
+
+
+/* ==================================================
+   FLOATING MESSAGE COMPOSER
+   ================================================== */
+
+.woi-dashboard .woi-chat-composer {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 12px 16px 17px;
+
+  background: linear-gradient(
+    0deg,
+    #010906c0,
+    #01090640,
+    transparent
+  );
+}
+
+.woi-dashboard .woi-chat-composer input {
+  flex: 1;
+  min-width: 0;
+  height: 53px;
+  padding: 0 21px;
+  border: 1px solid #c5ded276;
+  border-radius: 999px;
+  outline: none;
+
+  background:
+    radial-gradient(
+      ellipse 30% 5% at 25% 0%,
+      #ffffff8a,
+      transparent 100%
+    ),
+    linear-gradient(
+      160deg,
+      #44534a,
+      #101a14 32%,
+      #040b07 65%,
+      #1a3024
+    );
+
+  box-shadow:
+    inset 0 1px 5px #ffffff55,
+    inset 0 -1px 5px #b6ffdb29;
+
+  color: #fff;
+  font-size: 15px;
+}
+
+.woi-chat-composer input::placeholder {
+  color: #aab9b0;
+}
+
+.woi-dashboard .woi-chat-composer input:focus {
+  border-color: var(--emerald);
+  box-shadow: 0 0 17px #20e6ab33;
+}
+
+.woi-dashboard .woi-send-button {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 53px;
+  height: 53px;
+  border: 1px solid #71ffd5b0;
+  border-radius: 50%;
+
+  background:
+    radial-gradient(
+      circle at 29% 9%,
+      #caffeb,
+      #14c28b 20%,
+      #005b3d 44%,
+      #002619 70%,
+      #09cf91
+    );
+
+  box-shadow:
+    inset 0 1px 4px #baffead9,
+    inset 0 -2px 7px #00ffb84f,
+    0 0 14px #00e8a83a;
+
+  color: #fff;
+  cursor: pointer;
+
+  transition:
+    transform .25s cubic-bezier(.22, 1, .36, 1),
+    filter .2s ease,
+    box-shadow .2s ease;
+}
+
+.woi-send-button:not(:disabled):hover {
+  transform: translateY(-3px);
+  filter: brightness(1.15);
+}
+
+.woi-send-button:not(:disabled):active {
+  transform: scale(.94);
+  filter: brightness(1.25);
+}
+
+.woi-send-button:disabled,
+.woi-add-friend:disabled {
+  opacity: .65;
+  cursor: not-allowed;
+}
+
+
+/* ==================================================
+   EMPTY CHAT AND SEARCH STATES
+   ================================================== */
+
+.woi-chat-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 24px 16px;
+  text-align: center;
+  color: #f0faf6;
+}
+
+.woi-chat-empty h3,
+.woi-chat-empty p {
+  margin: 0;
+}
+
+.woi-chat-empty p {
+  color: #c3d3cd;
+  font-size: 13px;
+}
+
+.woi-chat-placeholder {
+  align-items: center;
+  justify-content: center;
+}
+
+.woi-chat-placeholder .woi-chat-empty {
+  position: relative;
+  z-index: 1;
+  border-radius: 22px;
+  background: #000b;
+  backdrop-filter: blur(9px);
+  border: 1px solid #d2ffe634;
+}
+
+.woi-chat-back {
+  display: none;
+}
+
+
+/* ==================================================
+   ORIGINAL OBSIDIAN NAVIGATION DOCK
+   ================================================== */
+
+.woi-dashboard .woi-crystal-dock {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  min-width: 0;
+  min-height: 0;
+  height: clamp(68px, 6.4vw, 108px);
+  padding: 8px clamp(16px, 2vw, 30px);
+  gap: clamp(8px, 1vw, 18px);
+  overflow: hidden;
+  border: none;
+  border-radius: 30px;
+
+  background-color: #000;
+  background-image:
+    url('../assets/dashboard-obsidian-dock.png');
+
+  background-size: 101.8% 444%;
+  background-position: 50% 49.2%;
+  background-repeat: no-repeat;
+  box-shadow: none;
+}
+
+.woi-crystal-dock::before,
+.woi-crystal-dock::after {
+  content: none;
+}
+
+.woi-dock-brand {
+  display: flex;
+  align-items: center;
+  flex: 0 0 27%;
+  min-width: 0;
+  gap: clamp(10px, 1.2vw, 20px);
+  padding-right: 18px;
+  border-right: 1px solid #ffffff26;
+}
+
+.woi-dock-brand img {
+  display: block;
+  flex-shrink: 0;
+  width: clamp(65px, 7vw, 112px);
+  height: auto;
+  object-fit: contain;
+}
+
+.woi-dock-brand > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.woi-dock-brand strong {
+  color: white;
+  white-space: nowrap;
+  font-size: clamp(14px, 1.5vw, 23px);
+}
+
+.woi-dock-brand span {
+  color: #c9d2cd;
+  white-space: nowrap;
+  font-size: clamp(9px, .85vw, 14px);
+}
+
+.woi-dock-navigation {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  gap: clamp(4px, .55vw, 10px);
+}
+
+
+/* ==================================================
+   COMPACT EMERALD NAVIGATION CRYSTAL
+
+   The image is on its own isolated layer.
+   The original button never slides sideways.
+   ================================================== */
+
+.woi-dashboard .woi-dock-button {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(6px, .8vw, 13px);
+  width: 100%;
+  height: clamp(42px, 4.15vw, 67px);
+  min-width: 0;
+  padding: 7px 6px;
+  overflow: visible;
+  border: 1px solid transparent;
+  border-radius: 999px;
+
+  background: transparent;
+  box-shadow: none;
+  color: #f5fff9;
+  font-size: clamp(13px, 1.2vw, 18px);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+
+  transform: translateY(0) scale(1);
+
+  transition:
+    transform 300ms cubic-bezier(.22, 1, .36, 1),
+    color 200ms ease;
+}
+
+.woi-dashboard .woi-dock-button svg {
+  flex-shrink: 0;
+  width: clamp(20px, 1.9vw, 30px);
+  height: clamp(20px, 1.9vw, 30px);
+}
+
+.woi-dashboard .woi-dock-button::before {
+  content: '';
+  position: absolute;
+
+  /* Compact crystal without changing the clickable area. */
+  inset: 3px 5%;
+
+  z-index: -2;
+  pointer-events: none;
+  border-radius: 999px;
+
+  background-image:
+    url('../assets/dashboard-emerald-tab.png');
+
+  background-size: 106.4% 137%;
+  background-position: 45% 48%;
+  background-repeat: no-repeat;
+
+  opacity: 0;
+  transform: scale(.94);
+  transform-origin: center center;
+
+  filter:
+    saturate(1.24)
+    brightness(1.12);
+
+  transition:
+    opacity 200ms ease,
+    transform 300ms cubic-bezier(.22, 1, .36, 1),
+    filter 180ms ease;
+}
+
+.woi-dashboard .woi-dock-button.is-active {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: #ffffff;
+}
+
+.woi-dashboard .woi-dock-button.is-active::before {
+  opacity: 1;
+  transform: scale(1);
+
+  filter:
+    saturate(1.24)
+    brightness(1.12)
+    drop-shadow(0 0 6px #00ffb54a);
+
+  animation:
+    woiCrystalSettle 420ms cubic-bezier(.22, 1, .36, 1);
+}
+
+
+/* Gentle selection bounce. No horizontal movement. */
+
+@keyframes woiCrystalSettle {
+  0% {
+    transform: scale(.94);
+  }
+
+  45% {
+    transform: scale(1.045);
+  }
+
+  75% {
+    transform: scale(.99);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+
+/* ==================================================
+   SOFT CRYSTAL LIGHT FLASH
+   ================================================== */
+
+.woi-dashboard .woi-dock-button::after {
+  content: '';
+  position: absolute;
+  inset: 5px 7%;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 999px;
+
+  background:
+    radial-gradient(
+      ellipse at 50% 20%,
+      #c2ffe8,
+      #17ffc550 35%,
+      transparent 75%
+    );
+
+  opacity: 0;
+  transition: opacity 170ms ease;
+}
+
+.woi-dashboard .woi-dock-button.is-active::after {
+  animation: woiCrystalFlash 420ms ease-out;
+}
+
+@keyframes woiCrystalFlash {
+  0% {
+    opacity: 0;
+  }
+
+  28% {
+    opacity: .24;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+
+/* ==================================================
+   SMOOTH HOVER FLOAT
+   ================================================== */
+
+@media (hover: hover) and (pointer: fine) {
+
+  .woi-dashboard .woi-dock-button:hover {
+    transform: translateY(-3px) scale(1.015);
+    color: #d4ffef;
+  }
+
+  .woi-dashboard .woi-dock-button.is-active:hover::before {
+    filter:
+      saturate(1.28)
+      brightness(1.2)
+      drop-shadow(0 0 8px #00ffb55c);
+  }
+}
+
+
+/* ==================================================
+   SMOOTH PRESS FEEDBACK
+   ================================================== */
+
+.woi-dashboard .woi-dock-button:active {
+  transform: translateY(1px) scale(.965);
+  transition-duration: 100ms;
+}
+
+.woi-dashboard .woi-dock-button:active::before {
+  opacity: .7;
+
+  filter:
+    saturate(1.25)
+    brightness(1.23)
+    drop-shadow(0 0 8px #00ffb560);
+}
+
+.woi-dashboard .woi-dock-button.is-active:active::before {
+  opacity: 1;
+}
+
+.woi-dashboard .woi-dock-button:active::after {
+  animation: none;
+  opacity: .23;
+}
+
+
+/* ==================================================
+   NOTIFICATIONS AND PROFILE
+   ================================================== */
+
+.woi-unread-count {
+  position: absolute;
+  z-index: 3;
+  right: 1px;
+  top: 0;
+  padding: 2px 5px;
+  border-radius: 12px;
+  background: #51e9ba;
+  color: #00251a;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.woi-dock-account {
+  flex-shrink: 0;
+  padding-left: clamp(10px, 1.5vw, 22px);
+  border-left: 1px solid #ffffff26;
+}
+
+.woi-profile-button {
+  display: grid;
+  place-items: center;
+  width: clamp(41px, 4.3vw, 64px);
+  height: clamp(41px, 4.3vw, 64px);
+  border-radius: 50%;
+  border: 1px solid #8acce1a0;
+
+  background:
+    radial-gradient(
+      circle at 26% 15%,
+      #abd7cc,
+      #195747 35%,
+      #071c16 75%
+    );
+
+  box-shadow: inset 0 1px 5px #fff6;
+  color: #fff;
+  font-weight: 700;
+  font-size: 19px;
+  cursor: pointer;
+
+  transition:
+    transform .25s cubic-bezier(.22, 1, .36, 1),
+    filter .2s ease;
+}
+
+.woi-profile-button:hover,
+.woi-profile-button.is-active {
+  border-color: var(--emerald);
+  filter: brightness(1.18);
+}
+
+.woi-profile-button:active {
+  transform: scale(.95);
+}
+
+.woi-dashboard button:focus-visible {
+  outline: 2px solid #75ffda;
+  outline-offset: 3px;
+}
+
+
+/* ==================================================
+   TABLET RESPONSIVENESS
+   ================================================== */
+
+@media (min-width: 801px) and (max-width: 1100px) {
+
+  .woi-dashboard .woi-crystal-dock {
+    gap: 8px;
+    padding-inline: 12px;
+  }
+
+  .woi-dock-brand {
+    gap: 8px;
+    padding-right: 10px;
+  }
+
+  .woi-dock-brand img {
+    width: clamp(43px, 6vw, 65px);
+  }
+
+  .woi-dock-brand strong {
+    font-size: 13px;
+  }
+
+  .woi-dock-brand span {
+    font-size: 9px;
+  }
+
+  .woi-dashboard .woi-dock-button {
+    gap: 5px;
+    padding-inline: 3px;
+    font-size: 12px;
+  }
+
+  .woi-dashboard .woi-dock-button::before {
+    inset: 3px 2px;
+  }
+
+  .woi-dock-account {
+    padding-left: 9px;
+  }
+}
+
+
+/* ==================================================
+   MOBILE RESPONSIVENESS
+   ================================================== */
+
+@media (max-width: 800px) {
+
+  main.dashboard.woi-dashboard {
+    gap: 10px;
+    padding: 8px;
+  }
+
+  .woi-chats {
+    display: flex;
+  }
+
+  .woi-dashboard .woi-conversations,
+  .woi-dashboard .woi-chat-window {
+    flex: 1;
+    width: 100%;
+    border-radius: 22px;
+  }
+
+  .woi-chats:not(.woi-chats--selected) .woi-chat-window,
+  .woi-chats--selected .woi-conversations {
+    display: none;
+  }
+
+  .woi-dashboard .woi-chat-window {
+    background-size:
+      100% 100%,
+      100% 100%,
+      100% auto;
+
+    background-position:
+      center,
+      center,
+      center top;
+  }
+
+  .woi-chat-back {
+    display: grid;
+    place-items: center;
+    border: none;
+    background: transparent;
+    color: white;
+    transform: rotate(180deg);
+    cursor: pointer;
+  }
+
+  .woi-dashboard .woi-chat-header {
+    padding: 10px 14px;
+    min-height: 70px;
+  }
+
+  .woi-dashboard .woi-chat-history {
+    padding: 18px 12px;
+    gap: 12px;
+  }
+
+  .woi-dashboard .woi-message-bubble {
+    max-width: 85%;
+    padding: 10px 13px;
+  }
+
+  .woi-dashboard .woi-chat-composer {
+    padding: 9px;
+    gap: 8px;
+  }
+
+  .woi-dashboard .woi-chat-composer input {
+    height: 45px;
+    padding: 0 14px;
+  }
+
+  .woi-dashboard .woi-send-button {
+    width: 45px;
+    height: 45px;
+  }
+
+  .woi-dock-brand {
+    display: none;
+  }
+
+  .woi-dashboard .woi-crystal-dock {
+    gap: 5px;
+    height: 68px;
+    padding: 7px;
+    border-radius: 24px;
+  }
+
+  .woi-dock-navigation {
+    gap: 3px;
+  }
+
+  .woi-dashboard .woi-dock-button {
+    flex-direction: column;
+    gap: 3px;
+    height: 52px;
+    padding: 6px 3px;
+    font-size: clamp(8px, 2.4vw, 10px);
+  }
+
+  .woi-dashboard .woi-dock-button::before {
+    inset: 1px 0;
+  }
+
+  .woi-dashboard .woi-dock-button svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .woi-profile-button {
+    width: 36px;
+    height: 36px;
+    font-size: 15px;
+  }
+
+  .woi-dock-account {
+    padding-left: 6px;
+  }
+}
+
+
+/* ==================================================
+   ACCESSIBILITY — REDUCED MOTION
+   ================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .woi-dashboard .woi-dock-button,
+  .woi-dashboard .woi-dock-button::before,
+  .woi-dashboard .woi-dock-button::after,
+  .woi-dashboard .woi-conversation,
+  .woi-dashboard .woi-profile-button,
+  .woi-dashboard .woi-send-button {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+
+/* ==================================================
+   WORLD OF INFINITY
+   PREMIUM CRYSTAL LIGHTING & OPTICAL DEPTH
+   ================================================== */
+
+
+/* 1. DIMENSIONAL GLASS PANEL BORDERS */
+
+.woi-dashboard .woi-conversations,
+.woi-dashboard .woi-chat-window {
+  border: 1px solid #afdfc998;
+
+  box-shadow:
+    inset 0 1px 2px #ffffffd0,
+    inset 0 -2px 6px #00ffc093,
+    inset 1px 0 3px #ffffff40,
+    inset -1px 0 4px #1bffbc35,
+    0 0 13px #00ffb023;
+}
+
+
+/* 2. SHARP CRYSTAL EDGE REFLECTIONS */
+
+.woi-dashboard .woi-conversations::after,
+.woi-dashboard .woi-chat-window::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  border-radius: inherit;
+  pointer-events: none;
+
+  background:
+
+    /* White reflection — top left */
+
+    radial-gradient(
+      ellipse 80px 3px at 12% 1px,
+      #ffffff,
+      #ddfff0 20%,
+      transparent 100%
+    ),
+
+    radial-gradient(
+      ellipse 90px 12px at 12% 0%,
+      #ffffff55,
+      transparent 100%
+    ),
+
+    /* Emerald reflection — top right */
+
+    radial-gradient(
+      ellipse 65px 3px at 76% 1px,
+      #effff8,
+      #00ffb7 28%,
+      transparent 100%
+    ),
+
+    radial-gradient(
+      ellipse 95px 18px at 76% 0%,
+      #00ffb575,
+      #00b78320 55%,
+      transparent 100%
+    ),
+
+    /* Emerald reflection — bottom left */
+
+    radial-gradient(
+      ellipse 80px 3px at 8% 100%,
+      #e7fffa,
+      #00ffb7 25%,
+      transparent 100%
+    ),
+
+    radial-gradient(
+      ellipse 100px 18px at 8% 100%,
+      #00ffbe80,
+      transparent 100%
+    ),
+
+    /* Emerald reflection — lower edge */
+
+    radial-gradient(
+      ellipse 85px 3px at 65% 100%,
+      #dcfff2,
+      #00ffc0 25%,
+      transparent 100%
+    ),
+
+    radial-gradient(
+      ellipse 110px 18px at 65% 100%,
+      #00ffad65,
+      transparent 100%
+    );
+}
+
+
+/* 3. SIDEBAR DEPTH */
+
+.woi-dashboard .woi-conversations {
+  background:
+    radial-gradient(
+      ellipse 34% 10% at 76% 0%,
+      #00ffb23e,
+      transparent 100%
+    ),
+
+    radial-gradient(
+      ellipse 40% 13% at 5% 100%,
+      #00ffb549,
+      transparent 100%
+    ),
+
+    radial-gradient(
+      ellipse 42% 9% at 83% 100%,
+      #00d99638,
+      transparent 100%
+    ),
+
+    linear-gradient(
+      145deg,
+      #293730,
+      #08120d 12%,
+      #010503 34%,
+      #010503 70%,
+      #04221a 100%
+    );
+}
+
+.woi-dashboard .woi-chats-title {
+  color: #ffffff;
+
+  text-shadow:
+    0 1px 2px #ffffff60,
+    0 0 12px #ffffff18;
+}
+
+
+/* ==================================================
+   4. PREMIUM GLOWING USERNAME HEADER
+   ================================================== */
+
+.woi-dashboard .woi-chat-header {
+  position: relative;
+
+  border: 1px solid #d8ffec65;
+
+  background:
+
+    radial-gradient(
+      ellipse 24% 145% at 50% 0%,
+      #00ffb848,
+      transparent 90%
+    ),
+
+    radial-gradient(
+      ellipse 14% 120% at 89% 0%,
+      #00ffb42e,
+      transparent 95%
+    ),
+
+    radial-gradient(
+      ellipse 12% 115% at 2% 100%,
+      #00edb228,
+      transparent 100%
+    ),
+
+    linear-gradient(
+      115deg,
+      #52615980,
+      #020a0670 16%,
+      #00090435 55%,
+      #05291b50
+    );
+
+  box-shadow:
+    inset 0 1px 2px #ffffffd0,
+    inset 0 -1px 3px #c9ffe987,
+    inset 0 0 13px #00ffb51b,
+    0 4px 15px #0005;
+}
+
+.woi-dashboard .woi-chat-header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  pointer-events: none;
+
+  background:
+
+    radial-gradient(
+      ellipse 65px 3px at 30% 0%,
+      #ffffff,
+      #ffffff60 30%,
+      transparent 100%
+    ),
+
+    radial-gradient(
+      ellipse 65px 3px at 50% 0%,
+      #effff8,
+      #00ffb7 25%,
+      transparent 100%
+    ),
+
+    radial-gradient(
+      ellipse 85px 14px at 50% 0%,
+      #00ffb760,
+      transparent 100%
+    ),
+
+    radial-gradient(
+      ellipse 55px 3px at 89% 0%,
+      #f0fff7,
+      #00ffc0 25%,
+      transparent 100%
+    ),
+
+    radial-gradient(
+      ellipse 70px 14px at 89% 0%,
+      #00ffae55,
+      transparent 100%
+    ),
+
+    radial-gradient(
+      ellipse 50px 2px at 9% 100%,
+      #b4ffe6,
+      #00ffad55 30%,
+      transparent 100%
+    );
+}
+
+.woi-dashboard .woi-chat-contact h2 {
+  color: #ffffff;
+
+  text-shadow:
+    0 1px 3px #ffffff35,
+    0 0 10px #b7ffde22;
+}
+
+
+/* ==================================================
+   5. SELECTED CONVERSATION — RICH EMERALD
+   ================================================== */
+
+.woi-dashboard .woi-conversation.is-selected {
+  border: 1px solid #49ffbca6;
+
+  background:
+
+    radial-gradient(
+      ellipse 45px 3px at 12% 0%,
+      #ffffff,
+      #00ffb7 26%,
+      transparent 100%
+    ),
+
+    radial-gradient(
+      ellipse 75px 13px at 12% 0%,
+      #00ffb674,
+      transparent 100%
+    ),
+
+    radial-gradient(
+      ellipse 65px 3px at 70% 100%,
+      #dcfff2,
+      #00ffb4 28%,
+      transparent 100%
+    ),
+
+    radial-gradient(
+      ellipse 100px 16px at 70% 100%,
+      #00ffb65b,
+      transparent 100%
+    ),
+
+    linear-gradient(
+      165deg,
+      #0eaa7a,
+      #006343 22%,
+      #003321 48%,
+      #001a11 75%,
+      #08734f
+    );
+
+  box-shadow:
+    inset 0 1px 3px #c9ffe6c0,
+    inset 0 -2px 7px #00ffb589,
+    inset 0 0 12px #00c88b2b,
+    0 0 13px #00ffc024;
+}
+
+
+/* ==================================================
+   6. GLOSSY SEARCH & MESSAGE INPUT
+   ================================================== */
+
+.woi-dashboard .woi-chat-search,
+.woi-dashboard .woi-chat-composer input {
+  border: 1px solid #c8dfd39e;
+
+  background:
+
+    radial-gradient(
+      ellipse 85px 3px at 19% 0%,
+      #ffffff,
+      #ffffff65 25%,
+      transparent 100%
+    ),
+
+    radial-gradient(
+      ellipse 65px 2px at 78% 0%,
+      #e5fff1,
+      #b3e2ce55 25%,
+      transparent 100%
+    ),
+
+    radial-gradient(
+      ellipse 65px 4px at 24% 100%,
+      #bdffdf60,
+      transparent 100%
+    ),
+
+    linear-gradient(
+      165deg,
+      #55675d,
+      #26342c 12%,
+      #08110c 28%,
+      #030905 52%,
+      #081911 82%,
+      #344c3e
+    );
+
+  box-shadow:
+    inset 0 1px 2px #ffffffc0,
+    inset 0 -2px 4px #c0ffe660,
+    inset 0 0 9px #b3ffe326,
+    0 0 9px #9dffd613;
+}
+
+.woi-dashboard .woi-chat-search:focus-within,
+.woi-dashboard .woi-chat-composer input:focus {
+  border-color: #5dffc8;
+
+  box-shadow:
+    inset 0 1px 3px #ffffff9c,
+    inset 0 -2px 5px #00ffb54a,
+    0 0 14px #00ffb536;
+}
+
+.woi-dashboard .woi-chat-search input::placeholder,
+.woi-dashboard .woi-chat-composer input::placeholder {
+  color: #c5d1ca;
+}
+
+
+/* ==================================================
+   7. GLOWING SENT MESSAGE BUBBLES
+   ================================================== */
+
+.woi-dashboard .woi-message-sent {
+  border-color: #72ffd5b0;
+
+  background:
+
+    radial-gradient(
+      ellipse 55px 3px at 15% 0%,
+      #d8fff0,
+      #00ffb5 25%,
+      transparent 100%
+    ),
+
+    radial-gradient(
+      ellipse 55px 3px at 80% 100%,
+      #c2ffec,
+      #00ffb7 25%,
+      transparent 100%
+    ),
+
+    linear-gradient(
+      160deg,
+      #16a579f7,
+      #00613ff5 22%,
+      #003322f5 45%,
+      #001c12f5 72%,
+      #067951f5
+    );
+
+  box-shadow:
+    inset 0 1px 3px #caffebc0,
+    inset 0 -2px 5px #00ffb787,
+    inset 0 0 10px #00ba8133,
+    0 0 12px #00ffb52b,
+    0 5px 10px #0004;
+}
+
+
+/* ==================================================
+   8. SILVER GLASS RECEIVED MESSAGE BUBBLES
+   ================================================== */
+
+.woi-dashboard .woi-message-received {
+  border-color: #d9f2e485;
+
+  background:
+
+    radial-gradient(
+      ellipse 60px 3px at 15% 0%,
+      #ffffff,
+      #ffffff80 28%,
+      transparent 100%
+    ),
+
+    radial-gradient(
+      ellipse 55px 3px at 85% 100%,
+      #c0ffe542,
+      transparent 100%
+    ),
+
+    linear-gradient(
+      165deg,
+      #59675ff5,
+      #1b2820f5 22%,
+      #080f0bf5 48%,
+      #05100af5 72%,
+      #2e4638f5
+    );
+
+  box-shadow:
+    inset 0 1px 3px #ffffffb0,
+    inset 0 -2px 4px #d5ffe440,
+    0 0 9px #ffffff15,
+    0 5px 10px #0005;
+}
+
+
+/* ==================================================
+   9. CRYSTAL SEND BUTTON — ENHANCED DEPTH
+   ================================================== */
+
+.woi-dashboard .woi-send-button {
+  position: relative;
+  border: 1px solid #afffe7d0;
+
+  background:
+
+    radial-gradient(
+      circle at 28% 10%,
+      #ffffff,
+      #a5ffe2 8%,
+      #00f9ac 19%,
+      transparent 40%
+    ),
+
+    radial-gradient(
+      circle at 77% 87%,
+      #00ffb3a0,
+      transparent 38%
+    ),
+
+    linear-gradient(
+      145deg,
+      #1de4a0,
+      #00855a 25%,
+      #003725 50%,
+      #002718 68%,
+      #079c6b
+    );
+
+  box-shadow:
+    inset 0 1px 3px #ffffffed,
+    inset 0 -2px 5px #00ffc0b0,
+    inset 0 0 10px #00ffb565,
+    0 0 8px #00ffc04a,
+    0 0 16px #00ffb525;
+
+  color: #ffffff;
+}
+
+/* Retains the disabled behavior,
+   but keeps the crystal visibly illuminated. */
+
+.woi-dashboard .woi-send-button:disabled {
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+.woi-dashboard .woi-send-button:disabled svg {
+  opacity: .78;
+}
+
+.woi-dashboard .woi-send-button:not(:disabled):hover {
+  transform: translateY(-3px) scale(1.035);
+
+  filter: brightness(1.14);
+
+  box-shadow:
+    inset 0 1px 3px #ffffffed,
+    inset 0 -2px 5px #00ffc0b0,
+    0 0 12px #00ffb570,
+    0 0 20px #00ffb52e;
+}
+
+
+/* ==================================================
+   10. STRONGER EMERALD NAVIGATION CRYSTAL
+
+   Illuminates the surface of the crystal,
+   not only its existing edges.
+   ================================================== */
+
+.woi-dashboard .woi-dock-button::before {
+
+  background-image:
+
+    radial-gradient(
+      ellipse at 50% 25%,
+      #00ef8a50,
+      #008b4330 50%,
+      transparent 100%
+    ),
+
+    linear-gradient(
+      180deg,
+      #15fba23d,
+      #00964d50 30%,
+      #00623770 60%,
+      #00c87b30
+    ),
+
+    url('../assets/dashboard-emerald-tab.png');
+
+  background-size:
+    100% 100%,
+    100% 100%,
+    106.4% 137%;
+
+  background-position:
+    center,
+    center,
+    45% 48%;
+
+  background-repeat: no-repeat;
+
+  background-blend-mode:
+    screen,
+    screen,
+    normal;
+
+  filter:
+    hue-rotate(-10deg)
+    saturate(1.28)
+    brightness(1.1);
+}
+
+.woi-dashboard .woi-dock-button.is-active::before {
+  filter:
+    hue-rotate(-10deg)
+    saturate(1.28)
+    brightness(1.1)
+    drop-shadow(0 0 6px #00e9a250);
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+  .woi-dashboard .woi-dock-button.is-active:hover::before {
+    filter:
+      hue-rotate(-10deg)
+      saturate(1.32)
+      brightness(1.19)
+      drop-shadow(0 0 8px #00ffb565);
+  }
+}
+
+.woi-dashboard .woi-dock-button:active::before {
+  filter:
+    hue-rotate(-10deg)
+    saturate(1.32)
+    brightness(1.24)
+    drop-shadow(0 0 8px #00ffb565);
+}
+
+
+/* ==================================================
+   11. OBSIDIAN DOCK EDGE REFLECTIONS
+   ================================================== */
+
+.woi-dashboard .woi-crystal-dock::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  border-radius: inherit;
+
+  background:
+
+    radial-gradient(
+      ellipse 70px 2px at 25% 2px,
+      #ffffffc0,
+      transparent 100%
+    ),
+
+    radial-gradient(
+      ellipse 65px 2px at 51% 2px,
+      #ffffffb0,
+      transparent 100%
+    ),
+
+    radial-gradient(
+      ellipse 90px 3px at 81% 100%,
+      #ffffffe0,
+      #ffffff20 40%,
+      transparent 100%
+    );
+}
+
+
+/* ==================================================
+   12. REDUCED MOTION ACCESSIBILITY
+   ================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .woi-dashboard .woi-send-button,
+  .woi-dashboard .woi-dock-button,
+  .woi-dashboard .woi-dock-button::before,
+  .woi-dashboard .woi-dock-button::after {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+
+/* ==================================================
+   WORLD OF INFINITY
+   DARK EMERALD & MIRROR GLASS REFINEMENT
+   ================================================== */
+
+
+/* ==================================================
+   1. DARK EMERALD CRYSTAL NAVIGATION
+   ================================================== */
+
+.woi-dashboard .woi-dock-button::before {
+
+  background-image:
+    url('../assets/dashboard-emerald-dark.png');
+
+  background-size: 106.3% 124%;
+  background-position: 47% 52%;
+  background-repeat: no-repeat;
+  background-blend-mode: normal;
+
+  filter: none;
+
+  inset: 3px 5%;
+}
+
+.woi-dashboard .woi-dock-button.is-active::before {
+
+  background-image:
+    url('../assets/dashboard-emerald-dark.png');
+
+  filter:
+    drop-shadow(0 0 5px #00c99240);
+}
+
+.woi-dashboard .woi-dock-button.is-active {
+  background: transparent;
+  color: #ffffff;
+  box-shadow: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+  .woi-dashboard .woi-dock-button.is-active:hover::before {
+
+    filter:
+      brightness(1.06)
+      drop-shadow(0 0 7px #00deb34a);
+  }
+}
+
+.woi-dashboard .woi-dock-button:active::before {
+
+  filter:
+    brightness(1.1)
+    drop-shadow(0 0 7px #00eab450);
+}
+
+
+/* ==================================================
+   2. REALISTIC CRYSTAL PANEL EDGES
+   ================================================== */
+
+.woi-dashboard .woi-conversations,
+.woi-dashboard .woi-chat-window {
+
+  border: 1px solid #78988a9c;
+
+  box-shadow:
+    inset 0 1px 2px #ffffff65,
+    inset 0 -1px 4px #00d49a50,
+    inset 0 0 8px #adffd91a,
+    0 0 9px #00d19a15;
+}
+
+/* Remove the previous uniform edge overlay. */
+
+.woi-dashboard .woi-conversations::before,
+.woi-dashboard .woi-chat-window::before {
+  content: none;
+}
+
+
+/* ==================================================
+   3. SIDEBAR — CONCENTRATED LIGHT REFLECTIONS
+   ================================================== */
+
+.woi-dashboard .woi-conversations::after {
+
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  border-radius: inherit;
+  pointer-events: none;
+
+  background:
+
+    /* Top-left silver reflection */
+
+    radial-gradient(
+      ellipse 22px 1.8px at 14% 1px,
+      #ffffff,
+      #ffffffa0 35%,
+      transparent 100%
+    ),
+
+    radial-gradient(
+      ellipse 62px 11px at 14% 1px,
+      #ffffff70,
+      transparent 100%
+    ),
+
+    /* Bright top emerald reflection */
+
+    radial-gradient(
+      ellipse 22px 2px at 76% 1px,
+      #edfff8,
+      #00ffc5 35%,
+      transparent 100%
+    ),
+
+    radial-gradient(
+      ellipse 62px 11px at 76% 1px,
+      #00ffc49c,
+      #00d99a30 60%,
+      transparent 100%
+    ),
+
+    /* Bottom-left green crystal light */
+
+    radial-gradient(
+      ellipse 24px 2px at 10% calc(100% - 1px),
+      #dcfff4,
+      #00ffb7 35%,
+      transparent 100%
+    ),
+
+    radial-gradient(
+      ellipse 65px 13px at 10% 100%,
+      #00ffc49c,
+      transparent 100%
+    ),
+
+    /* Bottom green reflection */
+
+    radial-gradient(
+      ellipse 24px 2px at 72% calc(100% - 1px),
+      #d8fff2,
+      #00ffb7 30%,
+      transparent 100%
+    ),
+
+    radial-gradient(
+      ellipse 65px 13px at 72% 100%,
+      #00ffc47a,
+      transparent 100%
+    ),
+
+    /* Subtle light on the vertical edge */
+
+    radial-gradient(
+      ellipse 2px 35px at 1px 92%,
+      #25ffbb,
+      transparent 100%
+    );
+}
+
+
+/* ==================================================
+   4. CHAT WINDOW EDGE REFLECTIONS
+   ================================================== */
+
+.woi-dashboard .woi-chat-window::after {
+
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  border-radius: inherit;
+  pointer-events: none;
+
+  background:
+
+    radial-gradient(
+      ellipse 26px 2px at 4% calc(100% - 1px),
+      #ecfff8,
+      #00ffc0 35%,
+      transparent 100%
+    ),
+
+    radial-gradient(
+      ellipse 75px 14px at 4% 100%,
+      #00ffb999,
+      transparent 100%
+    ),
+
+    radial-gradient(
+      ellipse 26px 2px at 49% calc(100% - 1px),
+      #ddfff4,
+      #00ffc0 35%,
+      transparent 100%
+    ),
+
+    radial-gradient(
+      ellipse 75px 14px at 49% 100%,
+      #00ffb98c,
+      transparent 100%
+    ),
+
+    radial-gradient(
+      ellipse 22px 2px at 94% calc(100% - 1px),
+      #ffffff,
+      #c8ffe75e 40%,
+      transparent 100%
+    ),
+
+    radial-gradient(
+      ellipse 2px 30px at calc(100% - 1px) 90%,
+      #b7ffde80,
+      transparent 100%
+    );
+}
+
+
+/* ==================================================
+   5. SHARP HEADER LIGHT REFLECTIONS
+   ================================================== */
+
+.woi-dashboard .woi-chat-header {
+
+  border-color: #aecbbb70;
+
+  box-shadow:
+    inset 0 1px 2px #ffffff87,
+    inset 0 -1px 4px #91fbd34d,
+    inset 0 0 13px #00ffc016,
+    0 3px 10px #0004;
+}
+
+.woi-dashboard .woi-chat-header::before {
+
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  border-radius: inherit;
+  pointer-events: none;
+
+  background:
+
+    radial-gradient(
+      ellipse 24px 2px at 29% 1px,
+      #ffffff,
+      #ffffff80 35%,
+      transparent 100%
+    ),
+
+    radial-gradient(
+      ellipse 52px 8px at 29% 1px,
+      #ffffff60,
+      transparent 100%
+    ),
+
+    radial-gradient(
+      ellipse 23px 2px at 50% 1px,
+      #ffffff,
+      #00ffb7 30%,
+      transparent 100%
+    ),
+
+    radial-gradient(
+      ellipse 68px 13px at 50% 1px,
+      #00ffb79c,
+      transparent 100%
+    ),
+
+    radial-gradient(
+      ellipse 22px 2px at 89% 1px,
+      #f0fff8,
+      #00ffb7 30%,
+      transparent 100%
+    ),
+
+    radial-gradient(
+      ellipse 62px 12px at 89% 1px,
+      #00ffb787,
+      transparent 100%
+    ),
+
+    radial-gradient(
+      ellipse 20px 2px at 6% calc(100% - 1px),
+      #c4ffeb,
+      transparent 100%
+    );
+}
+
+
+/* ==================================================
+   6. ALL FRIEND ROWS — GLOWING HOVER EFFECT
+   ================================================== */
+
+.woi-dashboard .woi-conversation {
+
+  position: relative;
+  isolation: isolate;
+  overflow: visible;
+
+  transition:
+    transform .25s cubic-bezier(.22, 1, .36, 1),
+    color .25s ease;
+}
+
+/* Creates a separate illuminated glass layer. */
+
+.woi-dashboard .woi-conversation::before {
+
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+
+  border-radius: 20px;
+  border: 1px solid #42edb7a0;
+
+  background:
+
+    radial-gradient(
+      ellipse 22px 2px at 10% 1px,
+      #d9fff1,
+      #00ffb7 35%,
+      transparent 100%
+    ),
+
+    radial-gradient(
+      ellipse 60px 10px at 10% 1px,
+      #00ffbb9c,
+      transparent 100%
+    ),
+
+    radial-gradient(
+      ellipse 25px 2px at 72% calc(100% - 1px),
+      #ecfff6,
+      #00ffb7 30%,
+      transparent 100%
+    ),
+
+    radial-gradient(
+      ellipse 65px 12px at 72% 100%,
+      #00ffb98c,
+      transparent 100%
+    ),
+
+    radial-gradient(
+      ellipse 35% 90% at 5% 0%,
+      #00d8a044,
+      transparent 85%
+    ),
+
+    linear-gradient(
+      165deg,
+      #087958,
+      #004b35 22%,
+      #00291d 50%,
+      #00180f 75%,
+      #075c42 100%
+    );
+
+  box-shadow:
+    inset 0 1px 3px #bdffe8b0,
+    inset 0 -2px 5px #00ffc06a,
+    inset 0 0 9px #00edac24,
+    0 0 11px #00ffb536;
+
+  opacity: 0;
+  transform: scale(.985);
+
+  transition:
+    opacity .25s ease,
+    transform .30s cubic-bezier(.22, 1, .36, 1);
+}
+
+
+/* Selected friend stays illuminated. */
+
+.woi-dashboard .woi-conversation.is-selected {
+
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  border-radius: 20px;
+}
+
+.woi-dashboard .woi-conversation.is-selected::before {
+
+  opacity: 1;
+  transform: scale(1);
+}
+
+
+/* Every friend row glows on hover. */
+
+@media (hover: hover) and (pointer: fine) {
+
+  .woi-dashboard .woi-conversation:not(.is-selected):hover {
+
+    background: transparent;
+    border-color: transparent;
+    border-radius: 20px;
+    transform: translateY(-1px);
+  }
+
+  .woi-dashboard .woi-conversation:hover::before {
+
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.woi-dashboard .woi-conversation:focus-visible::before {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.woi-dashboard .woi-conversation:active {
+  transform: scale(.985);
+}
+
+
+/* ==================================================
+   7. REALISTIC MIRROR GLASS SEARCH & MESSAGE INPUT
+   ================================================== */
+
+.woi-dashboard .woi-chat-search,
+.woi-dashboard .woi-chat-composer input {
+
+  border: 1px solid #bedacc91;
+
+  background:
+
+    /* Sharp white upper reflection */
+
+    radial-gradient(
+      ellipse 35px 2px at 18% 1px,
+      #ffffff,
+      #ffffff80 35%,
+      transparent 100%
+    ),
+
+    radial-gradient(
+      ellipse 75px 7px at 18% 1px,
+      #ffffff60,
+      transparent 100%
+    ),
+
+    /* Right-side mirror reflection */
+
+    radial-gradient(
+      ellipse 23px 2px at 88% 1px,
+      #f2fff8,
+      transparent 100%
+    ),
+
+    /* Lower glass rim */
+
+    radial-gradient(
+      ellipse 35px 2px at 31% calc(100% - 1px),
+      #d4fff0ad,
+      transparent 100%
+    ),
+
+    /* Reflected ambient emerald light */
+
+    radial-gradient(
+      ellipse 35% 50% at 76% 100%,
+      #00c89124,
+      transparent 90%
+    ),
+
+    /* Dark polished mirror surface */
+
+    linear-gradient(
+      180deg,
+      #728b7b70 0%,
+      #35473c65 10%,
+      #0b1c13a0 27%,
+      #020905d9 48%,
+      #010603e6 62%,
+      #0b1d13a0 82%,
+      #53715f6e 100%
+    );
+
+  backdrop-filter:
+    blur(12px)
+    saturate(1.12);
+
+  box-shadow:
+    inset 0 1px 2px #ffffffad,
+    inset 0 -1px 3px #d1ffe67a,
+    inset 0 0 7px #b9ffde20,
+    0 0 8px #b2ffdc12,
+    0 5px 12px #0004;
+}
+
+.woi-dashboard .woi-chat-search:focus-within,
+.woi-dashboard .woi-chat-composer input:focus {
+
+  border-color: #68ffd0;
+
+  box-shadow:
+    inset 0 1px 2px #ffffffb0,
+    inset 0 -1px 4px #00ffc055,
+    0 0 11px #00ffb548;
+}
+
+
+/* ==================================================
+   8. MESSAGE BUBBLE CRYSTAL REFLECTIONS
+   ================================================== */
+
+.woi-dashboard .woi-message-bubble::after {
+
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.woi-dashboard .woi-message-sent::after {
+
+  background:
+
+    radial-gradient(
+      ellipse 20px 2px at 16% 1px,
+      #d4fff1,
+      #00ffc0 30%,
+      transparent 100%
+    ),
+
+    radial-gradient(
+      ellipse 42px 8px at 16% 1px,
+      #00ffc066,
+      transparent 100%
+    ),
+
+    radial-gradient(
+      ellipse 20px 2px at 83% calc(100% - 1px),
+      #d4fff1,
+      #00ffc0 30%,
+      transparent 100%
+    );
+}
+
+.woi-dashboard .woi-message-received::after {
+
+  background:
+
+    radial-gradient(
+      ellipse 23px 2px at 18% 1px,
+      #ffffff,
+      #ffffff70 35%,
+      transparent 100%
+    ),
+
+    radial-gradient(
+      ellipse 45px 8px at 18% 1px,
+      #ffffff47,
+      transparent 100%
+    );
+}
+
+
+/* ==================================================
+   9. OBSIDIAN FOOTER — SILVER CRYSTAL REFLECTIONS
+   ================================================== */
+
+.woi-dashboard .woi-crystal-dock::after {
+
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  border-radius: inherit;
+
+  background:
+
+    radial-gradient(
+      ellipse 23px 2px at 24% 2px,
+      #ffffff,
+      transparent 100%
+    ),
+
+    radial-gradient(
+      ellipse 60px 8px at 24% 2px,
+      #ffffff55,
+      transparent 100%
+    ),
+
+    radial-gradient(
+      ellipse 22px 2px at 51% 2px,
+      #ffffff,
+      transparent 100%
+    ),
+
+    radial-gradient(
+      ellipse 55px 7px at 51% 2px,
+      #ffffff46,
+      transparent 100%
+    ),
+
+    radial-gradient(
+      ellipse 30px 2px at 81% calc(100% - 2px),
+      #fff8ef,
+      transparent 100%
+    ),
+
+    radial-gradient(
+      ellipse 65px 9px at 81% 100%,
+      #ffe5ce48,
+      transparent 100%
+    );
+}
+
+
+/* ==================================================
+   10. RESPONSIVE CRYSTAL SIZE
+   ================================================== */
+
+@media (max-width: 800px) {
+
+  .woi-dashboard .woi-dock-button::before {
+    inset: 1px 0;
+  }
+}
+
+
+/* ==================================================
+   ACCESSIBILITY
+   ================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .woi-dashboard .woi-conversation,
+  .woi-dashboard .woi-conversation::before {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+
+/* ==========================================
+   DARK EMERALD NAVIGATION CRYSTAL
+   ========================================== */
+
+.woi-dashboard .woi-dock-button {
+  position: relative;
+  isolation: isolate;
+  background: transparent !important;
+}
+
+.woi-dashboard .woi-dock-button::before {
+  content: '';
+  display: block;
+  position: absolute;
+  inset: 3px 5%;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: 999px;
+
+  background:
+    url('../assets/dashboard-emerald-dark.png')
+    47% 52% / 106.3% 124% no-repeat,
+
+    linear-gradient(
+      165deg,
+      #087b59,
+      #003c29 30%,
+      #001c12 60%,
+      #087b59
+    );
+
+  background-blend-mode: normal;
+  opacity: 0;
+  filter: none;
+  transform: scale(.94);
+
+  transition:
+    opacity .22s ease,
+    transform .30s cubic-bezier(.22, 1, .36, 1),
+    filter .2s ease;
+}
+
+.woi-dashboard .woi-dock-button:is(
+  .is-active,
+  [aria-current="page"]
+)::before {
+  opacity: 1 !important;
+  transform: scale(1);
+  filter: drop-shadow(0 0 5px #00cf9840);
+
+  animation:
+    woiCrystalSettle .42s cubic-bezier(.22, 1, .36, 1);
+}
+
+.woi-dashboard .woi-dock-button > svg,
+.woi-dashboard .woi-dock-button > span:not(.woi-unread-count) {
+  position: relative;
+  z-index: 2;
+}
+
+.woi-dashboard .woi-dock-button::after {
+  z-index: 1;
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+  .woi-dashboard .woi-dock-button:is(
+    .is-active,
+    [aria-current="page"]
+  ):hover::before {
+    filter:
+      brightness(1.08)
+      drop-shadow(0 0 7px #00dfac50);
+  }
+}
+
+.woi-dashboard .woi-dock-button:active::before {
+  filter: brightness(1.12);
+}
+
+
+/* ==========================================
+   SILVER-WHITE MIRROR GLASS INPUTS
+   ========================================== */
+
+.woi-dashboard .woi-chat-search,
+.woi-dashboard .woi-chat-composer input {
+
+  border: 1px solid #d8d8d8bb;
+
+  background:
+
+    radial-gradient(
+      ellipse 35px 2px at 20% 1px,
+      #ffffff,
+      #ffffffa0 30%,
+      transparent 100%
+    ),
+
+    radial-gradient(
+      ellipse 85px 9px at 20% 1px,
+      #ffffff65,
+      transparent 100%
+    ),
+
+    radial-gradient(
+      ellipse 25px 2px at 87% 1px,
+      #ffffff,
+      transparent 100%
+    ),
+
+    radial-gradient(
+      ellipse 70px 3px at 30% calc(100% - 1px),
+      #ffffffa0,
+      transparent 100%
+    ),
+
+    linear-gradient(
+      180deg,
+      #9696969e 0%,
+      #55555580 10%,
+      #252525b0 25%,
+      #090909e0 45%,
+      #050505ed 60%,
+      #202020c0 82%,
+      #77777780 100%
+    );
+
+  -webkit-backdrop-filter: blur(12px) grayscale(1);
+  backdrop-filter: blur(12px) grayscale(1);
+
+  box-shadow:
+    inset 0 1px 2px #ffffffc0,
+    inset 0 -1px 3px #ffffff9e,
+    inset 0 0 8px #ffffff26,
+    0 0 9px #ffffff20;
+
+  color: #ffffff;
+  caret-color: #ffffff;
+  outline: none;
+
+  transition:
+    border-color .23s ease,
+    box-shadow .23s ease;
+}
+
+
+/* WHITE FOCUS — REMOVES GREEN FOCUS EFFECT */
+
+.woi-dashboard .woi-chat-search:focus-within,
+.woi-dashboard .woi-chat-composer input:focus,
+.woi-dashboard .woi-chat-composer input:focus-visible {
+
+  border-color: #ffffffe0 !important;
+  outline: none;
+
+  box-shadow:
+    inset 0 1px 3px #ffffffed,
+    inset 0 -1px 4px #ffffffb0,
+    inset 0 0 9px #ffffff35,
+    0 0 10px #ffffff38,
+    0 0 17px #ffffff15 !important;
+}
+
+.woi-dashboard .woi-chat-search input,
+.woi-dashboard .woi-chat-search input:focus {
+
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+
+  color: #ffffff;
+  caret-color: #ffffff;
+}
+
+.woi-dashboard .woi-chat-search svg {
+  color: #ffffff;
+}
+
+.woi-dashboard .woi-chat-search input::placeholder,
+.woi-dashboard .woi-chat-composer input::placeholder {
+  color: #d0d0d0;
+}
+
+
+/* MOBILE RESPONSIVENESS */
+
+@media (max-width: 800px) {
+
+  .woi-dashboard .woi-dock-button::before {
+    inset: 1px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .woi-dashboard .woi-dock-button::before {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+/* FINAL EMERALD CRYSTAL NAVIGATION */
+
+.woi-dashboard .woi-dock-navigation .woi-dock-button.is-active {
+  background: transparent
+    url('../assets/dashboard-emerald-final.png')
+    center / 100% 100% no-repeat !important;
+
+  border-color: transparent !important;
+  box-shadow: none !important;
+
+  filter: none !important;
+  opacity: 1;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+/* Remove previous artificial crystal overlays */
+
+.woi-dashboard .woi-dock-button.is-active::before,
+.woi-dashboard .woi-dock-button.is-active::after {
+  content: none !important;
+}
