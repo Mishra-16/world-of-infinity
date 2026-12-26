@@ -3,6 +3,8 @@ from threading import Lock
 
 import redis
 from django.conf import settings
+from config.redis_pool import SharedRedisPool
+
 
 
 _connections = {}
@@ -11,12 +13,17 @@ _presence_lock = Lock()
 
 @lru_cache(maxsize=4)
 def get_redis_client(url):
-    return redis.Redis.from_url(
+    pool = SharedRedisPool.from_url(
         url,
         decode_responses=True,
+        max_connections=8,
+        timeout=5,
         socket_connect_timeout=5,
         socket_timeout=5,
+        health_check_interval=30,
     )
+
+    return redis.Redis(connection_pool=pool)
 
 
 def get_presence_keys(user_id):

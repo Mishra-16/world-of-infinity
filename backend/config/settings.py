@@ -99,6 +99,14 @@ CACHES = {
         "BACKEND": "django.core.cache.backends.redis.RedisCache",
         "LOCATION": REDIS_URL,
         "KEY_PREFIX": "infinity",
+        "OPTIONS": {
+            "pool_class": "config.redis_pool.SharedRedisPool",
+            "max_connections": 12,
+            "timeout": 5,
+            "socket_timeout": 15,
+            "socket_connect_timeout": 5,
+            "health_check_interval": 30,
+        },
     }
 } if REDIS_URL else {
     "default": {
@@ -113,6 +121,7 @@ CHANNEL_LAYERS = {
             "hosts": [
                 {
                     "address": REDIS_URL,
+                    "max_connections": 12,
                     "socket_timeout": 15,
                     "socket_connect_timeout": 5,
                 }

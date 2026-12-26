@@ -29,6 +29,8 @@ function App() {
   const [session, setSession] = useState(null)
 
   const logoutInProgress = useRef(false)
+  const [restoreError, setRestoreError] = useState('')
+const [restoreAttempt, setRestoreAttempt] = useState(0)
 
   const username = session?.user?.username || ''
 
@@ -36,65 +38,99 @@ function App() {
 
   // Restore the authenticated session
 
-  useEffect(() => {
-    let cancelled = false
+useEffect(() => {
+  let cancelled = false
+  let retryTimer
 
-    function handleSessionExpired() {
-      clearSession()
+  function handleSessionExpired() {
+    clearTimeout(retryTimer)
+    clearSession()
+    setSession(null)
+    setScreen('auth')
+  }
 
-      setSession(null)
+  window.addEventListener(
+    'infinity:session-expired',
+    handleSessionExpired
+  )
 
-      setScreen('auth')
+  async function restoreSession(attempt = 0) {
+    if (cancelled) return
+
+    const storedSession = getSession()
+
+    if (!storedSession) return
+
+    try {
+      const user = await authAPI.getCurrentUser()
+
+      if (cancelled) return
+
+      const latestSession = getSession()
+
+      if (!latestSession) {
+        handleSessionExpired()
+        return
+      }
+
+      const restoredSession = {
+        ...latestSession,
+        user,
+      }
+
+      saveSession(restoredSession)
+
+      setSession(restoredSession)
+      setRestoreError('')
+      setScreen('dashboard')
+
+    } catch (error) {
+      if (cancelled) return
+
+      if (!getSession()) {
+        handleSessionExpired()
+        return
+      }
+
+      const temporaryFailure =
+        !error.status ||
+        error.status === 408 ||
+        error.status === 429 ||
+        error.status >= 500
+
+      if (temporaryFailure && attempt < 3) {
+        const delay = error.status === 429
+          ? 60000
+          : 1500 * (2 ** attempt)
+
+        retryTimer = setTimeout(
+          () => restoreSession(attempt + 1),
+          delay
+        )
+
+        return
+      }
+
+      setRestoreError(
+        'Unable to restore your session. Please retry.'
+      )
     }
+  }
 
-    window.addEventListener(
+  setRestoreError('')
+  restoreSession()
+
+  return () => {
+    cancelled = true
+    clearTimeout(retryTimer)
+
+    window.removeEventListener(
       'infinity:session-expired',
       handleSessionExpired
     )
+  }
 
-    async function restoreSession() {
-      const storedSession = getSession()
-
-      if (!storedSession) return
-
-      try {
-        const user = await authAPI.getCurrentUser()
-
-        if (cancelled) return
-
-        const latestSession = getSession()
-
-        if (!latestSession) return
-
-        const restoredSession = {
-          ...latestSession,
-          user,
-        }
-
-        saveSession(restoredSession)
-
-        setSession(restoredSession)
-
-        setScreen('dashboard')
-
-      } catch {
-        if (!cancelled) {
-          handleSessionExpired()
-        }
-      }
-    }
-
-    restoreSession()
-
-    return () => {
-      cancelled = true
-
-      window.removeEventListener(
-        'infinity:session-expired',
-        handleSessionExpired
-      )
-    }
-  }, [])
+}, [restoreAttempt])
 
   // Login
 
@@ -206,7 +242,23 @@ function App() {
             color: '#5eead4',
           }}
         >
-          Restoring your session...
+          <div style={{ textAlign: 'center' }}>
+            <p>
+              {restoreError || 'Restoring your session...'}
+            </p>
+
+            {restoreError && (
+              <button
+                type="button"
+                onClick={() => {
+                  setRestoreError('')
+                  setRestoreAttempt(value => value + 1)
+                }}
+              >
+                Retry connection
+              </button>
+            )}
+          </div>
         </div>
       )}
 
