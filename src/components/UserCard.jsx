@@ -1,6 +1,7 @@
 import Icon from './Icon'
 
 function UserCard({
+  userId,
   displayName,
   username,
   avatarUrl = '',
@@ -8,31 +9,31 @@ function UserCard({
   requestStatus = 'none',
   onAddFriend,
 }) {
-  const initial = displayName?.charAt(0)?.toUpperCase() || '?'
+  const initial =
+    displayName?.charAt(0)?.toUpperCase() || '?'
 
   const isPending = requestStatus === 'pending'
   const isFriend = requestStatus === 'accepted'
 
   function handleAddFriend() {
     if (!isPending && !isFriend) {
-      onAddFriend?.(username)
+      onAddFriend?.(userId)
     }
   }
 
   return (
     <article className="user-card">
 
-      {/* USER AVATAR */}
-
       <div className="user-avatar">
         {avatarUrl ? (
-          <img src={avatarUrl} alt={`${displayName}'s avatar`} />
+          <img
+            src={avatarUrl}
+            alt={`${displayName}'s avatar`}
+          />
         ) : (
           <span>{initial}</span>
         )}
       </div>
-
-      {/* USER INFORMATION */}
 
       <div className="user-info">
 
@@ -48,6 +49,7 @@ function UserCard({
           isOnline === true ? 'online' : 'offline'
         }`}>
           <span className="status-dot" />
+
           {isOnline === true
             ? 'Online'
             : isOnline === false
@@ -56,8 +58,6 @@ function UserCard({
         </span>
 
       </div>
-
-      {/* FRIEND REQUEST ACTION */}
 
       <button
         type="button"
@@ -68,20 +68,26 @@ function UserCard({
         disabled={isPending || isFriend}
       >
         {isPending ? (
+
           <>
             <Icon name="bell" size={16} />
             Pending
           </>
+
         ) : isFriend ? (
+
           <>
             <Icon name="users" size={16} />
             Friends
           </>
+
         ) : (
+
           <>
             <Icon name="plus" size={16} />
             Add Friend
           </>
+
         )}
       </button>
 

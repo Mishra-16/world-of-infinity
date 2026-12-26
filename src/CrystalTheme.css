@@ -1,0 +1,602 @@
+/* ==================================================
+   WORLD OF INFINITY
+   White Crystal & Emerald Gemstone Glass V2
+   ================================================== */
+
+.woi-dashboard {
+  --crystal-cycle: 3.6s;
+}
+
+
+/* ==================================================
+   1. UNIVERSAL CRYSTAL MATERIAL
+   ================================================== */
+
+.woi-dashboard .dashboard-content :is(
+  .woi-g-glass,
+  .woi-friends-card,
+  .woi-friends-pending-card,
+  .woi-friends-button,
+  .woi-conversation,
+  .woi-person-result,
+  .woi-group-row,
+  .woi-group-member,
+  .woi-group-member-option,
+  .woi-groupchat-member,
+  .woi-group-glass-button,
+  .woi-account-option:not(.woi-account-logout),
+  .woi-add-friend,
+  .woi-send-button,
+  .user-card,
+  .group-card,
+  .woi-message-bubble,
+  .woi-chat-composer input,
+  .woi-group-name-input,
+  .woi-chat-search,
+  .woi-friends-search,
+  .find-people-search,
+  .woi-group-search
+) {
+  /* Emerald gemstone palette */
+
+  --crystal-hot: 225 255 242;
+  --crystal-rim: 65 210 157;
+  --crystal-mid: 91 157 134;
+  --crystal-top: 29 65 51;
+  --crystal-bottom: 21 62 46;
+  --crystal-dark: 2 9 6;
+  --crystal-center: 1 5 3;
+
+  --crystal-inner-shadow:
+    inset 0 2px 3px #ffffff24,
+    inset 0 -2px 3px #ffffff18,
+    inset 0 8px 14px rgb(var(--crystal-hot) / 0.09),
+    inset 0 -9px 14px rgb(var(--crystal-rim) / 0.16),
+    inset 5px 0 9px rgb(var(--crystal-mid) / 0.18),
+    inset -5px 0 9px rgb(var(--crystal-mid) / 0.18);
+
+  box-sizing: border-box;
+
+  isolation: isolate;
+
+  border: 1px solid transparent !important;
+
+  background:
+
+    /* Upper crystal reflection */
+
+    radial-gradient(
+      ellipse 35% 53% at 7% -2%,
+      rgb(var(--crystal-hot) / 0.75),
+      rgb(var(--crystal-mid) / 0.25) 27%,
+      transparent 78%
+    ) padding-box,
+
+    /* Lower crystal reflection */
+
+    radial-gradient(
+      ellipse 38% 52% at 93% 103%,
+      rgb(var(--crystal-hot) / 0.65),
+      rgb(var(--crystal-rim) / 0.20) 30%,
+      transparent 78%
+    ) padding-box,
+
+    /* Convex water-glass depth */
+
+    linear-gradient(
+      180deg,
+      rgb(var(--crystal-top)) 0%,
+      rgb(var(--crystal-dark)) 24%,
+      rgb(var(--crystal-center)) 50%,
+      rgb(var(--crystal-dark)) 77%,
+      rgb(var(--crystal-bottom)) 100%
+    ) padding-box,
+
+    /* Polished outer gemstone rim */
+
+    linear-gradient(
+      165deg,
+      rgb(var(--crystal-hot)) 0%,
+      rgb(var(--crystal-mid)) 13%,
+      rgb(var(--crystal-rim) / 0.35) 35%,
+      rgb(var(--crystal-rim) / 0.65) 65%,
+      rgb(var(--crystal-hot)) 94%,
+      rgb(var(--crystal-mid)) 100%
+    ) border-box !important;
+
+  box-shadow:
+    var(--crystal-inner-shadow),
+    0 4px 10px #00000060 !important;
+
+  transition:
+    box-shadow 220ms ease,
+    border-color 220ms ease,
+    filter 220ms ease;
+
+  /* Preserve the Overview constellation positions */
+
+  &:not(.woi-g-stat):not(input) {
+    position: relative;
+  }
+
+
+  /* ==================================================
+     DOUBLE-LAYERED CRYSTAL EDGE
+     ================================================== */
+
+  &:not(input)::before {
+    content: "" !important;
+
+    position: absolute;
+    inset: 2px;
+    z-index: 2;
+
+    padding: 2px;
+    border-radius: inherit;
+
+    background:
+      linear-gradient(
+        165deg,
+        rgb(var(--crystal-hot)) 0%,
+        rgb(var(--crystal-hot) / 0.75) 8%,
+        rgb(var(--crystal-mid) / 0.35) 25%,
+        rgb(var(--crystal-rim) / 0.12) 48%,
+        rgb(var(--crystal-mid) / 0.35) 68%,
+        rgb(var(--crystal-hot) / 0.85) 90%,
+        rgb(var(--crystal-hot)) 100%
+      );
+
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+
+    -webkit-mask-composite: xor;
+
+    mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+
+    mask-composite: exclude;
+
+    pointer-events: none;
+
+    opacity: 0.85;
+
+    animation: none !important;
+
+    transition: opacity 220ms ease;
+  }
+
+
+  /* ==================================================
+     CURVED REFLECTION & WATER-DROPLET DEPTH
+     ================================================== */
+
+  &:not(input)::after {
+    content: "" !important;
+
+    position: absolute;
+    inset: 6px;
+    z-index: 2;
+
+    border-radius: inherit;
+
+    pointer-events: none;
+
+    background:
+
+      /* Animated light sweep */
+
+      linear-gradient(
+        115deg,
+        transparent 35%,
+        rgb(var(--crystal-hot) / 0.05) 42%,
+        rgb(var(--crystal-hot) / 0.28) 49%,
+        transparent 63%
+      ) 135% 0 / 240% 100% no-repeat,
+
+      /* Curved upper reflection */
+
+      radial-gradient(
+        ellipse 33% 42% at 8% -3%,
+        rgb(var(--crystal-hot) / 0.95),
+        rgb(var(--crystal-hot) / 0.25) 25%,
+        transparent 80%
+      ),
+
+      /* Curved lower reflection */
+
+      radial-gradient(
+        ellipse 35% 42% at 94% 103%,
+        rgb(var(--crystal-hot) / 0.90),
+        rgb(var(--crystal-hot) / 0.20) 28%,
+        transparent 80%
+      );
+
+    box-shadow:
+      inset 0 1px 2px rgb(var(--crystal-hot) / 0.40),
+      inset 0 -1px 2px rgb(var(--crystal-hot) / 0.28);
+
+    opacity: 0.55;
+
+    animation: none !important;
+
+    transition:
+      opacity 250ms ease,
+      background-position 650ms ease;
+  }
+
+
+  /* HOVER: Moving reflection */
+
+  @media (hover: hover) {
+
+    &:hover:not(:disabled)::before {
+      opacity: 1;
+    }
+
+    &:hover:not(:disabled)::after {
+      opacity: 1;
+      background-position: -25% 0, center, center;
+    }
+
+  }
+
+
+  /* CLICKED AND FOCUSED */
+
+  &:active:not(:disabled),
+  &:focus-within,
+  &.woi-crystal-flash:not(:disabled) {
+
+    border-color:
+      rgb(var(--crystal-hot) / 0.95) !important;
+
+    box-shadow:
+      var(--crystal-inner-shadow),
+      inset 0 0 0 1px rgb(var(--crystal-hot) / 0.65),
+      0 0 7px rgb(var(--crystal-hot) / 0.18) !important;
+
+    &::after {
+      opacity: 1;
+    }
+  }
+
+
+  /* One-time click reflection */
+
+  &.woi-crystal-flash:not(:disabled)::before {
+    animation: woi-crystal-click 420ms ease-out !important;
+  }
+}
+
+
+/* ==================================================
+   2. WHITE CRYSTAL SEARCH BARS
+   ================================================== */
+
+.woi-dashboard .dashboard-content :is(
+  .woi-chat-search,
+  .woi-friends-search,
+  .find-people-search,
+  .woi-group-search
+) {
+  --crystal-hot: 255 255 255;
+  --crystal-rim: 180 180 180;
+  --crystal-mid: 155 157 160;
+  --crystal-top: 48 49 51;
+  --crystal-bottom: 52 53 55;
+  --crystal-dark: 6 7 8;
+  --crystal-center: 2 2 3;
+
+  border-radius: 999px !important;
+
+  color: white !important;
+}
+
+
+/* Keep actual search inputs transparent */
+
+.woi-dashboard .dashboard-content :is(
+  .woi-chat-search,
+  .woi-friends-search,
+  .find-people-search,
+  .woi-group-search
+) input {
+  background: transparent !important;
+
+  border: none !important;
+  outline: none !important;
+
+  box-shadow: none !important;
+
+  color: white !important;
+
+  caret-color: white;
+}
+
+.woi-dashboard .dashboard-content :is(
+  .woi-chat-search,
+  .woi-friends-search,
+  .find-people-search,
+  .woi-group-search
+) input::placeholder {
+  color: #ffffff99;
+}
+
+.woi-dashboard .dashboard-content :is(
+  .woi-chat-search,
+  .woi-friends-search,
+  .find-people-search,
+  .woi-group-search
+) svg {
+  color: white !important;
+}
+
+
+/* ==================================================
+   3. REMOVE OLD CONFLICTING GLASS SURFACES
+   ================================================== */
+
+.woi-dashboard .woi-g-glass > .woi-g-surface,
+.woi-dashboard .woi-friends-card > .woi-friends-surface {
+  display: none !important;
+}
+
+
+/* ==================================================
+   4. OVERVIEW EMERALD CRYSTAL CARDS
+   ================================================== */
+
+.woi-dashboard .dashboard-content .woi-g-glass {
+  border-radius: 999px !important;
+}
+
+/* Don't move or scale during reflection */
+
+.woi-dashboard .dashboard-content .woi-g-action {
+  filter: none !important;
+  transform: none !important;
+}
+
+.woi-dashboard .dashboard-content .woi-g-action:hover,
+.woi-dashboard .dashboard-content .woi-g-action:active {
+  filter: none !important;
+  transform: none !important;
+}
+
+
+/* ==================================================
+   5. SYNCHRONIZED CONSTELLATION WIRING
+   ================================================== */
+
+.woi-dashboard .woi-g-map .woi-g-wire {
+  fill: none;
+
+  stroke: #83c9af;
+  stroke-width: 1.15;
+
+  opacity: 0.72;
+
+  stroke-linecap: round;
+}
+
+.woi-dashboard .woi-g-map .woi-g-halo,
+.woi-dashboard .woi-g-map .woi-g-pulse {
+  fill: none;
+
+  stroke-linecap: round;
+
+  stroke-dasharray: 7 110;
+
+  stroke-dashoffset: 7;
+
+  opacity: 0;
+
+  animation: none !important;
+}
+
+
+/* Emerald light trail */
+
+.woi-dashboard .woi-g-map .woi-g-halo {
+  stroke: #4effb9;
+  stroke-width: 4;
+
+  filter:
+    drop-shadow(0 0 3px #22ffab)
+    drop-shadow(0 0 6px #00d78c);
+}
+
+
+/* Bright crystal pulse */
+
+.woi-dashboard .woi-g-map .woi-g-pulse {
+  stroke: #effff8;
+  stroke-width: 2.2;
+
+  filter: drop-shadow(0 0 3px #c3ffdf);
+}
+
+
+/* All three paths start simultaneously */
+
+.woi-dashboard .woi-g-map.woi-g-ready
+:is(.woi-g-halo, .woi-g-pulse) {
+
+  animation:
+    woi-crystal-travel
+    var(--crystal-cycle)
+    linear
+    0s
+    infinite !important;
+}
+
+
+/* Disable the previous independent card animation */
+
+.woi-dashboard .woi-g-transfer {
+  display: none !important;
+}
+
+
+/* All three endpoint nodes blink together */
+
+.woi-dashboard .woi-g-map .woi-g-node {
+  fill: #c2ffdf;
+  opacity: 0.35;
+}
+
+.woi-dashboard .woi-g-map.woi-g-ready .woi-g-node {
+  animation:
+    woi-crystal-node-arrival
+    var(--crystal-cycle)
+    linear
+    0s
+    infinite !important;
+}
+
+
+/* All three stat cards shine upon pulse arrival */
+
+.woi-dashboard
+.woi-g-map.woi-g-ready
+.woi-g-stat::after {
+
+  animation:
+    woi-crystal-card-arrival
+    var(--crystal-cycle)
+    linear
+    0s
+    infinite !important;
+}
+
+
+/* ==================================================
+   6. COMMON ANIMATION TIMELINE
+   ================================================== */
+
+@keyframes woi-crystal-travel {
+
+  0% {
+    stroke-dashoffset: 7;
+    opacity: 0;
+  }
+
+  5% {
+    opacity: 1;
+  }
+
+  60% {
+    stroke-dashoffset: -93;
+    opacity: 1;
+  }
+
+  65% {
+    stroke-dashoffset: -100;
+    opacity: 0;
+  }
+
+  100% {
+    stroke-dashoffset: -100;
+    opacity: 0;
+  }
+
+}
+
+
+@keyframes woi-crystal-node-arrival {
+
+  0%, 56%, 82%, 100% {
+    opacity: 0.35;
+    filter: none;
+  }
+
+  63% {
+    opacity: 1;
+
+    filter:
+      drop-shadow(0 0 4px #dcffed)
+      drop-shadow(0 0 7px #4effb9);
+  }
+
+}
+
+
+@keyframes woi-crystal-card-arrival {
+
+  0%, 56%, 82%, 100% {
+    opacity: 0.55;
+    filter: brightness(1);
+  }
+
+  63% {
+    opacity: 1;
+    filter: brightness(1.7);
+  }
+
+  71% {
+    opacity: 0.85;
+    filter: brightness(1.2);
+  }
+
+}
+
+
+@keyframes woi-crystal-click {
+
+  0% {
+    opacity: 1;
+    filter: brightness(2.2);
+  }
+
+  100% {
+    opacity: 0.85;
+    filter: brightness(1);
+  }
+
+}
+
+
+/* ==================================================
+   7. LARGE PANEL CRYSTAL EDGES
+   ================================================== */
+
+.woi-dashboard .dashboard-content :is(
+  .woi-conversations,
+  .woi-chat-window,
+  .woi-group-panel,
+  .woi-friends-pending,
+  .settings-card,
+  .woi-account-hub
+) {
+  outline: 1px solid #80b9a266;
+
+  box-shadow:
+    inset 0 1px 2px #e3fff070,
+    inset 0 -1px 3px #75d6af50,
+    inset 0 0 13px #78e3bc12,
+    0 5px 15px #00000040 !important;
+}
+
+
+/* ==================================================
+   8. ACCESSIBILITY
+   ================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .woi-dashboard *,
+  .woi-dashboard *::before,
+  .woi-dashboard *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .woi-dashboard .woi-g-halo,
+  .woi-dashboard .woi-g-pulse {
+    display: none;
+  }
+
+}

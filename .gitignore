@@ -38,3 +38,6 @@ backend/.venv/
 __pycache__/
 *.pyc
 db.sqlite3
+backend/media/
+/backend/private_chat_media/
+/backend/staticfiles/

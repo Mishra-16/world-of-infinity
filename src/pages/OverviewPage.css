@@ -1,0 +1,2613 @@
+/* ==========================================
+   WORLD OF INFINITY
+   OPTION G — CONNECTION CONSTELLATION
+   ========================================== */
+
+/* Overview-only dashboard layout */
+
+.woi-dashboard:has(.woi-constellation) .dashboard-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  max-width: none;
+  min-height: 0;
+  padding: 0;
+}
+
+.woi-dashboard:has(.woi-constellation) .dashboard-main {
+  overflow: auto;
+}
+
+.woi-dashboard:has(.woi-constellation) .dashboard-header,
+.woi-dashboard:has(.woi-constellation) .dashboard-footer {
+  display: none;
+}
+
+/* Premium mirrored background */
+
+.woi-constellation {
+  position: relative;
+  isolation: isolate;
+
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+
+  width: 100%;
+  min-height: 460px;
+  padding: clamp(22px, 3vw, 48px);
+
+  border-radius: 28px;
+  overflow: hidden;
+
+  background:
+    linear-gradient(
+      180deg,
+      rgba(0, 0, 0, .04),
+      rgba(0, 0, 0, .05)
+    ),
+    url('../assets/overview-constellation-frame.png')
+    center / cover no-repeat;
+
+  background-color: #020403;
+
+  color: #fff;
+
+  box-shadow:
+    inset 0 0 1px rgba(255, 255, 255, .45),
+    inset 0 0 35px rgba(0, 0, 0, .35);
+}
+
+/* Greeting */
+
+.constellation-title {
+  position: relative;
+  z-index: 2;
+
+  margin: 0;
+
+  text-align: center;
+  font-size: clamp(30px, 3.6vw, 60px);
+  font-weight: 650;
+  letter-spacing: -1.8px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+
+  color: #fff;
+
+  text-shadow:
+    0 1px 2px #000,
+    0 0 20px rgba(255, 255, 255, .13);
+}
+
+.constellation-title span {
+  color: #f0fff9;
+}
+
+/* ==========================================
+   CONNECTION NETWORK
+   ========================================== */
+
+.constellation-network {
+  position: relative;
+
+  flex: 1 1 auto;
+
+  width: 100%;
+  min-height: clamp(290px, 40vh, 500px);
+
+  margin: 12px auto 20px;
+}
+
+/* Central infinity jewel */
+
+.constellation-crystal {
+  position: absolute;
+  z-index: 2;
+
+  top: 0;
+  left: 50%;
+
+  width: 25%;
+  height: 43%;
+
+  transform: translateX(-50%);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  pointer-events: none;
+}
+
+.constellation-crystal img {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: contain;
+
+  filter:
+    drop-shadow(0 0 14px rgba(0, 230, 165, .22));
+
+  animation: constellation-crystal-shine 5s ease-in-out infinite;
+}
+
+@keyframes constellation-crystal-shine {
+  0%, 100% {
+    filter:
+      brightness(1)
+      drop-shadow(0 0 10px rgba(0, 220, 150, .18));
+  }
+
+  50% {
+    filter:
+      brightness(1.12)
+      drop-shadow(0 0 20px rgba(0, 255, 183, .35));
+  }
+}
+
+/* ==========================================
+   ANIMATED LIGHT CONNECTIONS
+   ========================================== */
+
+.constellation-connections {
+  position: absolute;
+  z-index: 1;
+
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+
+  overflow: visible;
+  pointer-events: none;
+}
+
+.connection-track,
+.connection-glow,
+.connection-pulse {
+  fill: none;
+  stroke-linecap: round;
+}
+
+/* Permanent silver connection lines */
+
+.connection-track {
+  stroke: rgba(197, 244, 226, .55);
+  stroke-width: 1;
+
+  filter:
+    drop-shadow(0 0 3px rgba(89, 255, 198, .35));
+}
+
+/* Moving emerald light halo */
+
+.connection-glow {
+  stroke: #00eaa4;
+  stroke-width: 4;
+
+  stroke-dasharray: 8 92;
+
+  filter:
+    drop-shadow(0 0 6px #00ffae)
+    drop-shadow(0 0 12px #00d995);
+
+  animation: constellation-light-flow 3.8s linear infinite;
+}
+
+/* Bright light travelling through the connection */
+
+.connection-pulse {
+  stroke: #e1fff5;
+  stroke-width: 2;
+
+  stroke-dasharray: 3 97;
+
+  filter:
+    drop-shadow(0 0 4px #afffe2)
+    drop-shadow(0 0 8px #00ffae);
+
+  animation: constellation-light-flow 3.8s linear infinite;
+}
+
+/* Slightly different pulse timing */
+
+.connection-1 .connection-glow,
+.connection-1 .connection-pulse {
+  animation-delay: -.65s;
+}
+
+.connection-2 .connection-glow,
+.connection-2 .connection-pulse {
+  animation-delay: -1.3s;
+}
+
+@keyframes constellation-light-flow {
+  from {
+    stroke-dashoffset: 100;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ==========================================
+   BLACK MIRROR GLASS MATERIAL
+   ========================================== */
+
+.constellation-glass {
+  position: relative;
+  isolation: isolate;
+
+  overflow: hidden;
+
+  border: 1px solid rgba(215, 240, 232, .65);
+  border-radius: 999px;
+
+  color: #fff;
+
+  background:
+    radial-gradient(
+      ellipse at 14% 0%,
+      rgba(255, 255, 255, .32),
+      transparent 38%
+    ),
+    radial-gradient(
+      ellipse at 82% 100%,
+      rgba(0, 218, 153, .18),
+      transparent 40%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(109, 122, 118, .30) 0%,
+      rgba(10, 15, 14, .91) 24%,
+      rgba(0, 0, 0, .96) 63%,
+      rgba(57, 81, 72, .38) 100%
+    );
+
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+
+  box-shadow:
+    inset 0 1px 3px rgba(255, 255, 255, .9),
+    inset 0 -2px 5px rgba(208, 255, 239, .48),
+    inset 0 0 16px rgba(175, 211, 199, .13),
+    0 8px 20px rgba(0, 0, 0, .55),
+    0 0 13px rgba(0, 205, 145, .12);
+}
+
+/* Moving mirror reflection */
+
+.constellation-glass::before {
+  content: '';
+
+  position: absolute;
+  z-index: 0;
+
+  inset: 0;
+
+  background:
+    linear-gradient(
+      115deg,
+      transparent 30%,
+      rgba(255, 255, 255, .14) 48%,
+      rgba(215, 255, 241, .20) 50%,
+      transparent 68%
+    );
+
+  transform: translateX(-130%);
+
+  pointer-events: none;
+
+  animation: constellation-mirror-shine 7s ease-in-out infinite;
+}
+
+@keyframes constellation-mirror-shine {
+  0%, 40% {
+    transform: translateX(-130%);
+  }
+
+  65%, 100% {
+    transform: translateX(130%);
+  }
+}
+
+/* Silver and emerald edge glints */
+
+.constellation-glass::after {
+  content: '';
+
+  position: absolute;
+  z-index: 0;
+
+  inset: 0;
+
+  border-radius: inherit;
+
+  background:
+    radial-gradient(
+      ellipse 16% 7% at 22% 0%,
+      #fff,
+      rgba(255, 255, 255, .28) 45%,
+      transparent 100%
+    ),
+    radial-gradient(
+      ellipse 18% 9% at 76% 100%,
+      #78ffce,
+      rgba(0, 255, 170, .45) 35%,
+      transparent 100%
+    );
+
+  opacity: .65;
+
+  pointer-events: none;
+
+  animation: constellation-edge-shine 4s ease-in-out infinite;
+}
+
+@keyframes constellation-edge-shine {
+  0%, 100% {
+    opacity: .55;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+.constellation-glass > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* ==========================================
+   STATISTIC CAPSULES
+   ========================================== */
+
+.constellation-stat {
+  position: absolute;
+  z-index: 3;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: clamp(10px, 1.5vw, 24px);
+
+  width: 29%;
+  min-height: clamp(74px, 9vh, 118px);
+
+  padding: 12px 16px;
+}
+
+.constellation-stat--left {
+  left: 16.5%;
+  top: 46%;
+
+  transform: translate(-50%, -50%);
+}
+
+.constellation-stat--right {
+  left: 83.5%;
+  top: 46%;
+
+  transform: translate(-50%, -50%);
+}
+
+.constellation-stat--bottom {
+  left: 50%;
+  top: 80%;
+
+  transform: translate(-50%, -50%);
+}
+
+.constellation-stat svg {
+  flex-shrink: 0;
+
+  color: #f1fff9;
+
+  filter: drop-shadow(0 0 5px rgba(255, 255, 255, .20));
+}
+
+.constellation-stat-text {
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+
+  gap: 4px;
+}
+
+.constellation-stat-text span {
+  font-size: clamp(12px, 1.25vw, 19px);
+  font-weight: 500;
+
+  color: #edf5f1;
+}
+
+.constellation-stat-text strong {
+  font-size: clamp(27px, 2.6vw, 42px);
+  font-weight: 650;
+
+  line-height: 1;
+  color: #fff;
+}
+
+/* ==========================================
+   QUICK ACTIONS
+   ========================================== */
+
+.constellation-actions {
+  position: relative;
+  z-index: 3;
+
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+
+  gap: clamp(12px, 2vw, 26px);
+
+  width: 94%;
+
+  margin: 0 auto 10px;
+}
+
+.constellation-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: clamp(8px, 1.2vw, 18px);
+
+  min-height: clamp(64px, 7.5vh, 94px);
+
+  padding: 12px 18px;
+
+  font-size: clamp(14px, 1.35vw, 21px);
+  font-weight: 500;
+
+  cursor: pointer;
+
+  transition:
+    transform .35s cubic-bezier(.2, .8, .2, 1),
+    box-shadow .35s ease,
+    border-color .35s ease;
+}
+
+.constellation-action svg {
+  flex-shrink: 0;
+}
+
+.constellation-action > svg:last-child {
+  margin-left: auto;
+
+  transition: transform .35s ease;
+}
+
+/* Smooth floating hover */
+
+@media (hover: hover) {
+  .constellation-action:hover {
+    transform: translateY(-5px);
+
+    border-color: rgba(227, 255, 245, .95);
+
+    box-shadow:
+      inset 0 1px 3px #fff,
+      inset 0 -2px 5px rgba(203, 255, 233, .75),
+      0 10px 28px rgba(0, 0, 0, .55),
+      0 0 20px rgba(0, 236, 163, .26);
+  }
+
+  .constellation-action:hover > svg:last-child {
+    transform: translateX(4px);
+  }
+}
+
+/* Button press */
+
+.constellation-action:active {
+  transform: scale(.96);
+
+  box-shadow:
+    inset 0 1px 5px rgba(255, 255, 255, .85),
+    inset 0 -2px 8px rgba(0, 255, 177, .35),
+    0 0 16px rgba(0, 232, 160, .23);
+}
+
+.constellation-action:focus-visible {
+  outline: 2px solid #c3ffeb;
+  outline-offset: 3px;
+}
+
+/* ==========================================
+   RESPONSIVE DESIGN
+   ========================================== */
+
+@media (max-width: 800px) {
+  .woi-constellation {
+    padding: 24px 12px;
+
+    min-height: 0;
+
+    border-radius: 22px;
+
+    background-size: 100% 100%;
+  }
+
+  .constellation-title {
+    font-size: clamp(24px, 5vw, 36px);
+    letter-spacing: -.8px;
+  }
+
+  .constellation-network {
+    min-height: 320px;
+  }
+
+  .constellation-crystal {
+    width: 45%;
+    height: 36%;
+  }
+
+  .constellation-stat {
+    width: 45%;
+
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .constellation-stat--left {
+    left: 24%;
+  }
+
+  .constellation-stat--right {
+    left: 76%;
+  }
+
+  .constellation-stat--bottom {
+    width: 52%;
+  }
+
+  .constellation-stat svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  .constellation-actions {
+    grid-template-columns: 1fr;
+
+    width: 94%;
+    gap: 12px;
+  }
+
+  .constellation-action {
+    min-height: 58px;
+  }
+}
+
+/* Accessibility — reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .constellation-crystal img,
+  .connection-glow,
+  .connection-pulse,
+  .constellation-glass::before,
+  .constellation-glass::after {
+    animation: none;
+  }
+
+  .constellation-action {
+    transition: none;
+  }
+
+  .constellation-action:hover,
+  .constellation-action:active {
+    transform: none;
+  }
+}
+
+/* ========================================
+   WORLD OF INFINITY
+   OPTION G — CRYSTAL CONSTELLATION
+======================================== */
+
+.woi-dashboard:has(.woi-g-overview) .dashboard-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  max-width: none;
+  padding: 0 !important;
+}
+
+.woi-dashboard:has(.woi-g-overview) .dashboard-main {
+  overflow: auto;
+}
+
+.woi-dashboard:has(.woi-g-overview) .dashboard-header,
+.woi-dashboard:has(.woi-g-overview) .dashboard-footer {
+  display: none;
+}
+
+/* MAIN FRAME */
+
+.woi-dashboard .woi-g-overview {
+  position: relative;
+  isolation: isolate;
+  flex: 1 0 0;
+  width: 100%;
+  min-height: 450px;
+  overflow: hidden;
+  border: 0 !important;
+  border-radius: 24px;
+  background: #020403 !important;
+  color: #ffffff;
+  box-shadow: none !important;
+}
+
+.woi-g-frame {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  display: block;
+  object-fit: fill;
+  pointer-events: none;
+}
+
+/* GREETING */
+
+.woi-g-title {
+  position: absolute;
+  z-index: 2;
+  top: 6.5%;
+  left: 4%;
+  right: 4%;
+  margin: 0;
+  text-align: center;
+  line-height: 1.15;
+  font-size: clamp(24px, 3.6vw, 56px);
+  font-weight: 650;
+  letter-spacing: -1px;
+  overflow-wrap: anywhere;
+  color: #ffffff;
+
+  text-shadow:
+    0 0 8px #ffffff22,
+    0 0 25px #ffffff11;
+}
+
+/* CONSTELLATION LAYOUT */
+
+.woi-g-map {
+  position: absolute;
+  z-index: 1;
+  inset: 17% 7% 25%;
+}
+
+.woi-g-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* CONNECTED LIGHT STRANDS */
+
+.woi-g-wire,
+.woi-g-pulse,
+.woi-g-halo {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.woi-g-wire {
+  stroke: #c4f1e4;
+  stroke-width: 1.1;
+  opacity: 0.8;
+
+  filter:
+    drop-shadow(0 0 3px #00e7ac)
+    drop-shadow(0 0 7px #00a875);
+}
+
+.woi-g-pulse,
+.woi-g-halo {
+  stroke-dasharray: 5 95;
+  animation: woi-g-travel 3s linear infinite;
+}
+
+.woi-g-halo {
+  stroke: #00eab1;
+  stroke-width: 4;
+
+  filter:
+    drop-shadow(0 0 5px #00ffb1)
+    drop-shadow(0 0 12px #00b881);
+}
+
+.woi-g-pulse {
+  stroke: #edfff9;
+  stroke-width: 1.8;
+  filter: drop-shadow(0 0 4px #c3ffec);
+}
+
+.woi-g-node {
+  fill: #eafff8;
+
+  filter:
+    drop-shadow(0 0 5px #00ffb1)
+    drop-shadow(0 0 10px #00e6a0);
+}
+
+@keyframes woi-g-travel {
+  from {
+    stroke-dashoffset: 100;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* CENTRAL DIAMOND CRYSTAL */
+
+.woi-g-jewel {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 28%;
+  width: 27%;
+  height: auto;
+  display: block;
+  transform: translate(-50%, -50%);
+
+  filter: drop-shadow(0 0 11px #00c59044);
+
+  animation:
+    woi-g-jewel-shine 5s ease-in-out infinite;
+}
+
+@keyframes woi-g-jewel-shine {
+  0%,
+  100% {
+    filter:
+      brightness(1)
+      drop-shadow(0 0 9px #00c59044);
+  }
+
+  50% {
+    filter:
+      brightness(1.14)
+      drop-shadow(0 0 16px #00e4a366);
+  }
+}
+
+/* REAL CRYSTAL GLASS SURFACES */
+
+.woi-dashboard .woi-g-glass {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 1vw, 16px);
+  box-sizing: border-box;
+  padding: 10px 14px;
+
+  border: 0 !important;
+  border-radius: 999px;
+  background: transparent !important;
+  box-shadow: none !important;
+
+  color: #ffffff;
+  overflow: visible;
+}
+
+.woi-g-surface {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  display: block;
+  object-fit: fill;
+  pointer-events: none;
+  opacity: 1;
+
+  filter:
+    drop-shadow(0 2px 6px #00ec9733);
+}
+
+.woi-g-glass > :not(.woi-g-surface) {
+  position: relative;
+  z-index: 2;
+}
+
+/* MOVING MIRROR REFLECTION */
+
+.woi-g-glass::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 8% 4%;
+  border-radius: 999px;
+  pointer-events: none;
+
+  background: linear-gradient(
+    115deg,
+    transparent 35%,
+    rgba(255, 255, 255, 0.14) 48%,
+    transparent 60%
+  );
+
+  background-size: 240% 100%;
+
+  animation:
+    woi-g-reflection 7s ease-in-out infinite;
+}
+
+@keyframes woi-g-reflection {
+  0%,
+  20% {
+    background-position: 100% 0;
+    opacity: 0;
+  }
+
+  45% {
+    opacity: 1;
+  }
+
+  70%,
+  100% {
+    background-position: 0 0;
+    opacity: 0;
+  }
+}
+
+/* WHITE AND EMERALD SPECULAR SHINE */
+
+.woi-g-glass::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 7% 4%;
+  border-radius: 999px;
+  pointer-events: none;
+
+  background:
+    radial-gradient(
+      ellipse 12% 7% at 14% 0%,
+      #ffffff,
+      transparent
+    ),
+    radial-gradient(
+      ellipse 17% 8% at 22% 100%,
+      #66ffd0bb,
+      transparent
+    ),
+    radial-gradient(
+      ellipse 12% 7% at 88% 100%,
+      #ffffff,
+      transparent
+    );
+
+  animation:
+    woi-g-glint 4s ease-in-out infinite;
+}
+
+@keyframes woi-g-glint {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+/* STATISTICS CAPSULES */
+
+.woi-dashboard .woi-g-stat {
+  position: absolute;
+  z-index: 3;
+  width: 29%;
+  aspect-ratio: 3.1 / 1;
+  transform: translate(-50%, -50%);
+}
+
+.woi-g-left {
+  left: 16.5%;
+  top: 43%;
+}
+
+.woi-g-right {
+  left: 83.5%;
+  top: 43%;
+}
+
+.woi-g-bottom {
+  left: 50%;
+  top: 77%;
+}
+
+.woi-g-stat svg {
+  flex-shrink: 0;
+  width: clamp(20px, 2.6vw, 38px);
+  height: auto;
+}
+
+.woi-g-stat-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.woi-g-stat-text span {
+  font-size: clamp(12px, 1.35vw, 19px);
+  line-height: 1.15;
+}
+
+.woi-g-stat-text strong {
+  font-size: clamp(22px, 2.6vw, 38px);
+  line-height: 1;
+  font-weight: 650;
+
+  text-shadow: 0 0 8px #ffffff22;
+}
+
+/* ACTION BUTTONS */
+
+.woi-g-actions {
+  position: absolute;
+  z-index: 2;
+  left: 8%;
+  right: 8%;
+  bottom: 6.5%;
+
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2%;
+}
+
+.woi-dashboard .woi-g-action {
+  width: 100%;
+  aspect-ratio: 4.15 / 1;
+  min-width: 0;
+  cursor: pointer;
+
+  font-size: clamp(12px, 1.35vw, 19px);
+  font-weight: 550;
+
+  transition:
+    transform 0.28s ease,
+    filter 0.28s ease;
+
+  filter:
+    drop-shadow(0 8px 6px #00c89144);
+}
+
+.woi-g-action span {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+
+.woi-g-action svg {
+  flex-shrink: 0;
+  width: clamp(16px, 2vw, 29px);
+  height: auto;
+}
+
+@media (hover: hover) {
+  .woi-dashboard .woi-g-action:hover {
+    transform: translateY(-4px);
+
+    filter:
+      brightness(1.13)
+      drop-shadow(0 7px 9px #00e6a64d);
+  }
+}
+
+.woi-dashboard .woi-g-action:active {
+  transform: scale(0.96);
+}
+
+.woi-g-action:focus-visible {
+  outline: 2px solid #b6ffe8;
+  outline-offset: 3px;
+}
+
+/* MOBILE RESPONSIVENESS */
+
+@media (max-width: 800px) {
+  .woi-dashboard .woi-g-overview {
+    display: flex;
+    flex-direction: column;
+    padding: 22px 10px;
+    min-height: 0;
+  }
+
+  .woi-g-title {
+    position: relative;
+    inset: auto;
+  }
+
+  .woi-g-map {
+    position: relative;
+    inset: auto;
+    height: 310px;
+    flex: none;
+    margin: 12px 0;
+  }
+
+  .woi-g-jewel {
+    width: 43%;
+    top: 23%;
+  }
+
+  .woi-dashboard .woi-g-stat {
+    width: 46%;
+    aspect-ratio: 2.2;
+    min-height: 76px;
+    padding: 10px 7px;
+  }
+
+  .woi-g-left {
+    left: 24%;
+    top: 45%;
+  }
+
+  .woi-g-right {
+    left: 76%;
+    top: 45%;
+  }
+
+  .woi-dashboard .woi-g-bottom {
+    width: 51%;
+    top: 79%;
+  }
+
+  .woi-g-actions {
+    position: relative;
+    inset: auto;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .woi-dashboard .woi-g-action {
+    aspect-ratio: auto;
+    min-height: 60px;
+  }
+}
+
+/* ACCESSIBILITY */
+
+@media (prefers-reduced-motion: reduce) {
+  .woi-g-jewel,
+  .woi-g-pulse,
+  .woi-g-halo,
+  .woi-g-glass::before,
+  .woi-g-glass::after {
+    animation: none;
+  }
+
+  .woi-dashboard .woi-g-action {
+    transition: none;
+    transform: none !important;
+  }
+}
+
+/* =========================================
+   WORLD OF INFINITY
+   OPTION G — SYNCHRONIZED CRYSTAL ENERGY
+========================================= */
+
+/* FULL-SCREEN BACKGROUND */
+
+.woi-dashboard:has(.woi-g-overview) {
+  background:
+    #020403
+    url("../assets/overview-constellation-frame.png")
+    center center / 100% 100% no-repeat !important;
+
+  min-height: 100dvh;
+}
+
+.woi-dashboard:has(.woi-g-overview) .dashboard-main {
+  background: transparent !important;
+  overflow: auto;
+}
+
+.woi-dashboard:has(.woi-g-overview) .dashboard-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  max-width: none;
+  padding: 0 !important;
+  background: transparent !important;
+}
+
+.woi-dashboard:has(.woi-g-overview) .dashboard-header,
+.woi-dashboard:has(.woi-g-overview) .dashboard-footer {
+  display: none;
+}
+
+/* MAIN OVERVIEW */
+
+.woi-dashboard .woi-g-overview {
+  position: relative;
+  isolation: isolate;
+  flex: 1 0 0;
+
+  width: 100%;
+  min-height: 450px;
+
+  overflow: hidden;
+  border: 0 !important;
+  border-radius: 0;
+
+  background: transparent !important;
+  box-shadow: none !important;
+
+  color: #ffffff;
+
+  font-family:
+    Inter,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+
+  --woi-cycle: 5s;
+}
+
+/* GREETING */
+
+.woi-g-title {
+  position: absolute;
+  z-index: 2;
+  top: 6.5%;
+  left: 4%;
+  right: 4%;
+
+  margin: 0;
+  text-align: center;
+
+  font-size: clamp(24px, 3.4vw, 54px);
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+
+  overflow-wrap: anywhere;
+
+  color: #ffffff;
+
+  text-shadow:
+    0 0 8px #ffffff18,
+    0 0 24px #ffffff0d;
+}
+
+/* CONSTELLATION AREA */
+
+.woi-g-map {
+  position: absolute;
+  z-index: 1;
+  inset: 17% 7% 25%;
+}
+
+.woi-g-lines {
+  position: absolute;
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+
+  overflow: visible;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* CONNECTION CABLES */
+
+.woi-g-wire,
+.woi-g-pulse,
+.woi-g-halo {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.woi-g-wire {
+  stroke: #a6d7c8;
+  stroke-width: 1;
+  opacity: 0.75;
+
+  filter:
+    drop-shadow(0 0 3px #00c995)
+    drop-shadow(0 0 7px #008b62);
+}
+
+/* TRAVELLING ENERGY */
+
+.woi-g-pulse,
+.woi-g-halo {
+  stroke-dasharray: 7 200;
+  stroke-dashoffset: 7;
+  opacity: 0;
+
+  animation:
+    woi-g-energy-flow
+    var(--woi-cycle)
+    linear
+    var(--woi-delay)
+    infinite;
+}
+
+.woi-g-halo {
+  stroke: #00ffb7;
+  stroke-width: 4;
+
+  filter:
+    drop-shadow(0 0 5px #00ffb7)
+    drop-shadow(0 0 12px #00d890);
+}
+
+.woi-g-pulse {
+  stroke: #edfff8;
+  stroke-width: 1.8;
+
+  filter: drop-shadow(0 0 4px #e0fff2);
+}
+
+@keyframes woi-g-energy-flow {
+  0% {
+    stroke-dashoffset: 7;
+    opacity: 0;
+  }
+
+  4% {
+    opacity: 1;
+  }
+
+  50% {
+    stroke-dashoffset: -93;
+    opacity: 1;
+  }
+
+  54% {
+    stroke-dashoffset: -100;
+    opacity: 0;
+  }
+
+  100% {
+    stroke-dashoffset: -100;
+    opacity: 0;
+  }
+}
+
+/* CONNECTION ARRIVAL POINT */
+
+.woi-g-node {
+  fill: #eafff8;
+  opacity: 0;
+
+  filter:
+    drop-shadow(0 0 5px #00ffb1)
+    drop-shadow(0 0 12px #00e6a0);
+
+  animation:
+    woi-g-arrival
+    var(--woi-cycle)
+    ease-in-out
+    var(--woi-delay)
+    infinite;
+}
+
+@keyframes woi-g-arrival {
+  0%,
+  49% {
+    opacity: 0;
+  }
+
+  53% {
+    opacity: 1;
+  }
+
+  65%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* CENTRAL INFINITY CRYSTAL */
+
+.woi-g-jewel {
+  position: absolute;
+  z-index: 2;
+
+  left: 50%;
+  top: 28%;
+
+  width: 27%;
+  height: auto;
+
+  display: block;
+  transform: translate(-50%, -50%);
+
+  filter:
+    drop-shadow(0 0 11px #00c59044);
+}
+
+/* DARK MIRROR GLASS CAPSULES */
+
+.woi-dashboard .woi-g-glass {
+  position: relative;
+  isolation: isolate;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  box-sizing: border-box;
+
+  border: 0 !important;
+  border-radius: 999px;
+  background: transparent !important;
+  box-shadow: none !important;
+
+  color: #ffffff;
+  font-family: inherit;
+
+  overflow: visible;
+}
+
+.woi-g-surface {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+
+  max-width: none;
+  max-height: none;
+
+  display: block;
+  object-fit: fill;
+  pointer-events: none;
+
+  filter:
+    brightness(1)
+    drop-shadow(0 2px 6px #00ec9722);
+}
+
+/* STATISTICS POSITIONS */
+
+.woi-dashboard .woi-g-stat {
+  position: absolute;
+  z-index: 3;
+
+  width: 29%;
+  aspect-ratio: 3.1 / 1;
+
+  padding: 12px;
+
+  transform: translate(-50%, -50%);
+}
+
+.woi-g-left {
+  left: 16.5%;
+  top: 43%;
+
+  --from-x: 100%;
+  --from-y: 0%;
+  --to-x: -100%;
+  --to-y: 0%;
+  --light-angle: 90deg;
+}
+
+.woi-g-right {
+  left: 83.5%;
+  top: 43%;
+
+  --from-x: -100%;
+  --from-y: 0%;
+  --to-x: 100%;
+  --to-y: 0%;
+  --light-angle: 90deg;
+}
+
+.woi-g-bottom {
+  left: 50%;
+  top: 77%;
+
+  --from-x: 0%;
+  --from-y: -100%;
+  --to-x: 0%;
+  --to-y: 100%;
+  --light-angle: 180deg;
+}
+
+/* LIGHT ENTERS AND PASSES THROUGH GLASS */
+
+.woi-g-transfer {
+  position: absolute;
+  z-index: 1;
+
+  inset: 6% 4%;
+  border-radius: 999px;
+
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.woi-g-transfer::before {
+  content: "";
+
+  position: absolute;
+  inset: 0;
+
+  opacity: 0;
+
+  background: linear-gradient(
+    var(--light-angle),
+    transparent 28%,
+    #00bb7922 38%,
+    #00eeb655 46%,
+    #e6fff4aa 50%,
+    #00dba044 54%,
+    transparent 72%
+  );
+
+  transform: translate(
+    var(--from-x),
+    var(--from-y)
+  );
+}
+
+.woi-g-ready .woi-g-transfer::before {
+  animation:
+    woi-g-glass-transfer
+    var(--woi-cycle)
+    ease-in-out
+    var(--woi-delay)
+    infinite;
+}
+
+@keyframes woi-g-glass-transfer {
+  0%,
+  49% {
+    opacity: 0;
+
+    transform: translate(
+      var(--from-x),
+      var(--from-y)
+    );
+  }
+
+  54% {
+    opacity: 0.85;
+  }
+
+  65% {
+    opacity: 1;
+  }
+
+  81%,
+  100% {
+    opacity: 0;
+
+    transform: translate(
+      var(--to-x),
+      var(--to-y)
+    );
+  }
+}
+
+/* CAPSULE BRIGHTNESS AFTER ENERGY ARRIVAL */
+
+.woi-g-ready .woi-g-stat .woi-g-surface {
+  animation:
+    woi-g-capsule-activation
+    var(--woi-cycle)
+    ease-in-out
+    var(--woi-delay)
+    infinite;
+}
+
+@keyframes woi-g-capsule-activation {
+  0%,
+  49% {
+    filter:
+      brightness(1)
+      drop-shadow(0 2px 6px #00ec9722);
+  }
+
+  61% {
+    filter:
+      brightness(1.24)
+      drop-shadow(0 0 7px #00e6a066)
+      drop-shadow(0 0 15px #00bf8033);
+  }
+
+  85%,
+  100% {
+    filter:
+      brightness(1)
+      drop-shadow(0 2px 6px #00ec9722);
+  }
+}
+
+/* PROFESSIONAL STATISTICS ALIGNMENT */
+
+.woi-g-stat-body {
+  position: relative;
+  z-index: 2;
+
+  display: grid;
+
+  grid-template-columns:
+    clamp(22px, 2.6vw, 38px)
+    minmax(0, 1fr);
+
+  align-items: center;
+  column-gap: clamp(9px, 1.2vw, 18px);
+
+  width: 76%;
+  max-width: 270px;
+}
+
+.woi-g-stat-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.woi-g-stat-icon svg {
+  width: 100%;
+  height: auto;
+  flex-shrink: 0;
+}
+
+.woi-g-stat-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+
+  min-width: 0;
+  gap: 6px;
+}
+
+.woi-g-stat-text span {
+  color: #e5eeea;
+
+  font-size: clamp(13px, 1.35vw, 21px);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+
+.woi-g-stat-text strong {
+  color: #ffffff;
+
+  font-size: clamp(23px, 2.5vw, 40px);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+
+  font-variant-numeric: tabular-nums;
+}
+
+/* BOTTOM ACTION BUTTONS */
+
+.woi-g-actions {
+  position: absolute;
+  z-index: 2;
+
+  left: 8%;
+  right: 8%;
+  bottom: 6.5%;
+
+  display: grid;
+
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2%;
+}
+
+.woi-dashboard .woi-g-action {
+  display: grid;
+
+  grid-template-columns: minmax(0, 1fr) auto;
+
+  align-items: center;
+  column-gap: 10px;
+
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 4.15 / 1;
+
+  padding: 0 11% !important;
+
+  cursor: pointer;
+
+  font-size: clamp(13px, 1.35vw, 21px);
+  font-weight: 550;
+  letter-spacing: -0.015em;
+
+  transition:
+    transform 0.3s ease,
+    filter 0.3s ease;
+}
+
+.woi-g-action-main {
+  position: relative;
+  z-index: 2;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: clamp(8px, 1vw, 15px);
+  min-width: 0;
+}
+
+.woi-g-action-main svg {
+  width: clamp(20px, 2.1vw, 31px);
+  height: auto;
+
+  flex-shrink: 0;
+}
+
+.woi-g-action-main > span {
+  flex: 0 1 auto;
+  text-align: left;
+  line-height: 1.25;
+}
+
+.woi-g-action-arrow {
+  position: relative;
+  z-index: 2;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  color: #ffffff;
+}
+
+.woi-g-action-arrow svg {
+  width: clamp(15px, 1.5vw, 23px);
+  height: auto;
+}
+
+/* SMOOTH HOVER AND CLICK */
+
+@media (hover: hover) {
+  .woi-dashboard .woi-g-action:hover {
+    transform: translateY(-3px);
+
+    filter:
+      brightness(1.13)
+      drop-shadow(0 6px 10px #00e6a044);
+  }
+}
+
+.woi-dashboard .woi-g-action:active {
+  transform: scale(0.97);
+}
+
+.woi-g-action:focus-visible {
+  outline: 2px solid #b6ffe8;
+  outline-offset: 3px;
+}
+
+/* MOBILE RESPONSIVENESS */
+
+@media (max-width: 800px) {
+  .woi-dashboard .woi-g-overview {
+    display: flex;
+    flex-direction: column;
+
+    padding: 22px 10px;
+    min-height: 0;
+  }
+
+  .woi-g-title {
+    position: relative;
+    inset: auto;
+  }
+
+  .woi-g-map {
+    position: relative;
+    inset: auto;
+
+    height: 310px;
+    flex: none;
+
+    margin: 12px 0;
+  }
+
+  .woi-g-jewel {
+    width: 43%;
+    top: 23%;
+  }
+
+  .woi-dashboard .woi-g-stat {
+    width: 46%;
+    aspect-ratio: 2.2 / 1;
+
+    min-height: 76px;
+    padding: 10px 7px;
+  }
+
+  .woi-g-left {
+    left: 24%;
+    top: 45%;
+  }
+
+  .woi-g-right {
+    left: 76%;
+    top: 45%;
+  }
+
+  .woi-dashboard .woi-g-bottom {
+    width: 51%;
+    top: 79%;
+  }
+
+  .woi-g-stat-body {
+    width: 92%;
+    grid-template-columns: 22px minmax(0, 1fr);
+    gap: 7px;
+  }
+
+  .woi-g-stat-text span {
+    font-size: 12px;
+  }
+
+  .woi-g-stat-text strong {
+    font-size: 22px;
+  }
+
+  .woi-g-actions {
+    position: relative;
+    inset: auto;
+
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .woi-dashboard .woi-g-action {
+    aspect-ratio: auto;
+    min-height: 60px;
+  }
+}
+
+/* REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+  .woi-g-halo,
+  .woi-g-pulse,
+  .woi-g-node,
+  .woi-g-transfer::before,
+  .woi-g-ready .woi-g-stat .woi-g-surface {
+    animation: none;
+  }
+
+  .woi-g-halo,
+  .woi-g-pulse,
+  .woi-g-node {
+    opacity: 0;
+  }
+
+  .woi-dashboard .woi-g-action {
+    transition: none;
+    transform: none !important;
+  }
+}
+
+/* =============================================
+   WORLD OF INFINITY
+   OVERVIEW — ORIGINAL EMERALD CRYSTAL
+   ============================================= */
+
+.woi-dashboard,
+.woi-g-overview {
+
+  --emerald-normal: url("data:image/webp;base64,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");
+
+  --emerald-hover: url("data:image/webp;base64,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");
+
+  --emerald-focus: url("data:image/webp;base64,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");
+
+  --overview-cycle: 3.6s;
+}
+
+
+/* =============================================
+   REMOVE OLD GLASS SURFACE
+   ============================================= */
+
+.woi-dashboard .woi-g-overview .woi-g-surface {
+
+  display: none !important;
+}
+
+
+/* =============================================
+   EMERALD CARD BASE
+   ============================================= */
+
+.woi-dashboard .woi-g-overview .woi-g-glass {
+
+  isolation: isolate;
+
+  border: none !important;
+  border-radius: 999px !important;
+
+  background: transparent !important;
+
+  box-shadow: none !important;
+
+  filter: none !important;
+  backdrop-filter: none !important;
+}
+
+
+.woi-dashboard .woi-g-overview .woi-g-stat {
+
+  --emerald-cap: 16%;
+}
+
+
+.woi-dashboard .woi-g-overview .woi-g-action {
+
+  --emerald-cap: 12%;
+
+  transform: none !important;
+
+  animation: none !important;
+}
+
+
+/* =============================================
+   ORIGINAL GEMSTONE TEXTURE LAYERS
+   ============================================= */
+
+.woi-dashboard .woi-g-overview .woi-g-glass::before,
+.woi-dashboard .woi-g-overview .woi-g-glass::after {
+
+  content: "" !important;
+
+  position: absolute;
+  inset: 0;
+
+  z-index: -1;
+
+  border: 1px solid transparent !important;
+
+  border-image-slice: 0 35 fill !important;
+
+  border-image-width: 0 var(--emerald-cap) !important;
+
+  border-image-repeat: stretch !important;
+
+  border-radius: 999px;
+
+  clip-path: inset(0 round 999px);
+
+  background: transparent !important;
+
+  box-shadow: none !important;
+
+  mask: none !important;
+  -webkit-mask: none !important;
+
+  pointer-events: none;
+
+  animation: none !important;
+}
+
+
+/* NORMAL */
+
+.woi-dashboard .woi-g-overview .woi-g-glass::before {
+
+  border-image-source: var(--emerald-normal) !important;
+
+  opacity: 1;
+
+  transition: filter 250ms ease;
+}
+
+
+/* REFLECTION LAYER */
+
+.woi-dashboard .woi-g-overview .woi-g-glass::after {
+
+  border-image-source: var(--emerald-hover) !important;
+
+  opacity: 0;
+
+  transition: opacity 250ms ease;
+}
+
+
+/* =============================================
+   HOVER REFLECTION
+   ============================================= */
+
+@media (hover: hover) {
+
+  .woi-dashboard .woi-g-overview
+  .woi-g-action:hover::after {
+
+    opacity: 1;
+
+    border-image-source:
+      var(--emerald-hover) !important;
+  }
+
+  .woi-dashboard .woi-g-overview
+  .woi-g-stat:hover::before {
+
+    border-image-source:
+      var(--emerald-hover) !important;
+  }
+}
+
+
+/* =============================================
+   PROFESSIONAL CLICKED STATE
+   ============================================= */
+
+.woi-dashboard .woi-g-overview .woi-g-action:hover,
+.woi-dashboard .woi-g-overview .woi-g-action:active {
+
+  transform: none !important;
+
+  scale: 1 !important;
+
+  filter: none !important;
+
+  box-shadow: none !important;
+}
+
+
+.woi-dashboard .woi-g-overview
+.woi-g-action:is(:active, :focus-visible)::after {
+
+  border-image-source:
+    var(--emerald-focus) !important;
+
+  opacity: 1;
+
+  filter: brightness(0.88);
+
+  animation: none !important;
+}
+
+
+/* =============================================
+   CONSTELLATION WIRE CONNECTIONS
+   ============================================= */
+
+.woi-dashboard .woi-g-overview .woi-g-wire {
+
+  stroke: #73bba2;
+
+  stroke-width: 1.15;
+
+  opacity: 0.7;
+
+  fill: none;
+
+  stroke-linecap: round;
+}
+
+
+/* MOVING LIGHT PULSE */
+
+.woi-dashboard .woi-g-overview :is(
+  .woi-g-halo,
+  .woi-g-pulse
+) {
+
+  fill: none;
+
+  stroke-dasharray: 7 110;
+
+  stroke-dashoffset: 7;
+
+  stroke-linecap: round;
+
+  opacity: 0;
+
+  animation: none !important;
+}
+
+
+.woi-dashboard .woi-g-overview .woi-g-halo {
+
+  stroke: #76efbc;
+
+  stroke-width: 4;
+
+  filter: drop-shadow(0 0 3px #38dd9e);
+}
+
+
+.woi-dashboard .woi-g-overview .woi-g-pulse {
+
+  stroke: #e8fff4;
+
+  stroke-width: 2;
+
+  filter: drop-shadow(0 0 2px #9fffd4);
+}
+
+
+/* =============================================
+   ALL THREE WIRES — SAME STARTING TIME
+   ============================================= */
+
+.woi-dashboard .woi-g-overview
+.woi-g-map.woi-g-ready :is(
+  .woi-g-halo,
+  .woi-g-pulse
+) {
+
+  animation:
+    woi-overview-synchronized-travel
+    var(--overview-cycle)
+    linear
+    0s
+    infinite !important;
+}
+
+
+/* Remove previous independent reflection */
+
+.woi-dashboard .woi-g-overview .woi-g-transfer {
+
+  display: none !important;
+}
+
+
+/* =============================================
+   ENDPOINT REFLECTION
+   ============================================= */
+
+.woi-dashboard .woi-g-overview .woi-g-node {
+
+  fill: #b4ffdc;
+
+  opacity: 0.3;
+}
+
+
+.woi-dashboard .woi-g-overview
+.woi-g-map.woi-g-ready .woi-g-node {
+
+  animation:
+    woi-overview-node-arrival
+    var(--overview-cycle)
+    linear
+    0s
+    infinite !important;
+}
+
+
+/* =============================================
+   ALL THREE CARDS SHINE TOGETHER
+   ============================================= */
+
+.woi-dashboard .woi-g-overview
+.woi-g-map.woi-g-ready .woi-g-stat::after {
+
+  border-image-source:
+    var(--emerald-focus) !important;
+
+  filter: brightness(0.9);
+
+  animation:
+    woi-overview-card-arrival
+    var(--overview-cycle)
+    linear
+    0s
+    infinite !important;
+}
+
+
+/* =============================================
+   COMMON SYNCHRONIZED TIMELINE
+   ============================================= */
+
+@keyframes woi-overview-synchronized-travel {
+
+  0% {
+    stroke-dashoffset: 7;
+    opacity: 0;
+  }
+
+  5% {
+    opacity: 1;
+  }
+
+  60% {
+    stroke-dashoffset: -93;
+    opacity: 1;
+  }
+
+  65% {
+    stroke-dashoffset: -100;
+    opacity: 0;
+  }
+
+  100% {
+    stroke-dashoffset: -100;
+    opacity: 0;
+  }
+}
+
+
+@keyframes woi-overview-node-arrival {
+
+  0%, 56%, 80%, 100% {
+    opacity: 0.3;
+  }
+
+  63% {
+    opacity: 1;
+  }
+
+}
+
+
+@keyframes woi-overview-card-arrival {
+
+  0%, 56%, 82%, 100% {
+    opacity: 0;
+  }
+
+  63% {
+    opacity: 1;
+  }
+
+  71% {
+    opacity: 0.65;
+  }
+
+}
+
+
+/* =============================================
+   RESPONSIVE CRYSTAL EDGES
+   ============================================= */
+
+@media (max-width: 800px) {
+
+  .woi-dashboard .woi-g-overview .woi-g-stat {
+
+    --emerald-cap: 22%;
+  }
+
+  .woi-dashboard .woi-g-overview .woi-g-action {
+
+    --emerald-cap: 30px;
+  }
+
+}
+
+
+/* =============================================
+   REDUCED MOTION
+   ============================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .woi-dashboard .woi-g-overview :is(
+    .woi-g-halo,
+    .woi-g-pulse,
+    .woi-g-node
+  ) {
+
+    animation: none !important;
+  }
+
+  .woi-dashboard .woi-g-overview
+  .woi-g-glass::after {
+
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .woi-dashboard .woi-g-overview :is(
+    .woi-g-halo,
+    .woi-g-pulse
+  ) {
+
+    display: none;
+  }
+
+}
+
+/* =============================================
+   OVERVIEW — SYNCHRONIZED PREMIUM REFLECTION
+   ============================================= */
+
+
+/* INFINITY LOGO — COMPLETELY STATIC */
+
+.woi-dashboard .woi-g-overview .woi-g-jewel {
+
+  animation: none !important;
+  transition: none !important;
+
+  filter: drop-shadow(0 0 9px #00c59044) !important;
+}
+
+
+/* ORIGINAL WIRE CONNECTIONS */
+
+.woi-dashboard .woi-g-overview
+.woi-g-map.woi-g-ready :is(
+  .woi-g-halo,
+  .woi-g-pulse
+) {
+
+  stroke-dasharray: 7 110;
+
+  animation:
+    woi-premium-wire-travel
+    var(--overview-cycle)
+    linear
+    0s
+    infinite !important;
+}
+
+
+/* SOFT ENDPOINT REFLECTION */
+
+.woi-dashboard .woi-g-overview
+.woi-g-map.woi-g-ready .woi-g-node {
+
+  filter: none !important;
+
+  animation:
+    woi-premium-node-reflection
+    var(--overview-cycle)
+    linear
+    0s
+    infinite !important;
+}
+
+
+/* SYNCHRONIZED CARD REFLECTION */
+
+.woi-dashboard .woi-g-overview
+.woi-g-map.woi-g-ready .woi-g-stat::after {
+
+  border-image-source:
+    var(--emerald-hover) !important;
+
+  filter: none !important;
+
+  box-shadow: none !important;
+
+  animation:
+    woi-premium-card-reflection
+    var(--overview-cycle)
+    linear
+    0s
+    infinite !important;
+}
+
+
+/* LIGHT TRAVEL — COMMON TIMING */
+
+@keyframes woi-premium-wire-travel {
+
+  0% {
+    stroke-dashoffset: 7;
+    opacity: 0;
+  }
+
+  5% {
+    opacity: 1;
+  }
+
+  60% {
+    stroke-dashoffset: -93;
+    opacity: 1;
+  }
+
+  65% {
+    stroke-dashoffset: -100;
+    opacity: 0;
+  }
+
+  100% {
+    stroke-dashoffset: -100;
+    opacity: 0;
+  }
+}
+
+
+/* ENDPOINT — SOFT ARRIVAL */
+
+@keyframes woi-premium-node-reflection {
+
+  0%, 60% {
+    opacity: 0.3;
+  }
+
+  69% {
+    opacity: 0.85;
+  }
+
+  88%, 100% {
+    opacity: 0.3;
+  }
+}
+
+
+/* PREMIUM CRYSTAL SHINE — NO HARD BLINK */
+
+@keyframes woi-premium-card-reflection {
+
+  0%, 60% {
+    opacity: 0;
+  }
+
+  69% {
+    opacity: 0.8;
+  }
+
+  74% {
+    opacity: 0.65;
+  }
+
+  88%, 100% {
+    opacity: 0;
+  }
+}
+
+
+/* ACCESSIBILITY */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .woi-dashboard .woi-g-overview
+  .woi-g-map.woi-g-ready :is(
+    .woi-g-pulse,
+    .woi-g-halo,
+    .woi-g-node
+  ),
+
+  .woi-dashboard .woi-g-overview
+  .woi-g-map.woi-g-ready .woi-g-stat::after {
+
+    animation: none !important;
+  }
+}
+
+/* =============================================
+   OVERVIEW — MASTER SYNCHRONIZED ANIMATION
+   ============================================= */
+
+@property --infinity-energy {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --infinity-offset {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 7;
+}
+
+@property --infinity-trail {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+
+/* ONE MASTER ANIMATION */
+
+.woi-dashboard .woi-g-overview
+.woi-g-map.woi-g-ready {
+
+  animation:
+    infinity-master-cycle
+    3.6s
+    linear
+    infinite !important;
+}
+
+
+/* ALL THREE WIRES */
+
+.woi-dashboard .woi-g-overview
+.woi-g-map.woi-g-ready :is(
+  .woi-g-pulse,
+  .woi-g-halo
+) {
+
+  animation: none !important;
+
+  stroke-dasharray: 7 110 !important;
+
+  stroke-dashoffset:
+    var(--infinity-offset) !important;
+
+  opacity:
+    var(--infinity-trail) !important;
+}
+
+
+/* PREMIUM WIRE GLOW */
+
+.woi-dashboard .woi-g-overview .woi-g-halo {
+
+  display: initial !important;
+
+  stroke: #38ffad;
+
+  stroke-width: 4.5;
+
+  stroke-opacity: 0.65;
+
+  filter:
+    drop-shadow(0 0 3px #4dffb5)
+    drop-shadow(0 0 8px #00dc9270) !important;
+}
+
+
+/* EXTERNAL CARD GLOW */
+
+.woi-dashboard .woi-g-overview
+.woi-g-map.woi-g-ready .woi-g-stat {
+
+  animation: none !important;
+
+  box-shadow:
+
+    0 0 10px 1px
+    rgb(
+      80 255 176 /
+      calc(0.12 + var(--infinity-energy) * 0.63)
+    ),
+
+    0 0 24px 3px
+    rgb(
+      0 210 140 /
+      calc(0.06 + var(--infinity-energy) * 0.35)
+    )
+
+    !important;
+}
+
+
+/* INTERNAL REFLECTION — SAME ENERGY VALUE */
+
+.woi-dashboard .woi-g-overview
+.woi-g-map.woi-g-ready .woi-g-stat::after {
+
+  animation: none !important;
+
+  opacity:
+    var(--infinity-energy) !important;
+
+  transition: none !important;
+
+  filter: none !important;
+}
+
+
+/* SYNCHRONIZED CONNECTION POINT */
+
+.woi-dashboard .woi-g-overview
+.woi-g-map.woi-g-ready .woi-g-node {
+
+  animation: none !important;
+
+  opacity:
+    calc(0.45 + var(--infinity-energy) * 0.55)
+    !important;
+}
+
+
+/* SINGLE COMMON TIMELINE */
+
+@keyframes infinity-master-cycle {
+
+  0% {
+
+    --infinity-offset: 7;
+    --infinity-trail: 0;
+    --infinity-energy: 0;
+  }
+
+  8% {
+
+    --infinity-offset: -6.33;
+    --infinity-trail: 0.95;
+    --infinity-energy: 0;
+  }
+
+  60% {
+
+    --infinity-offset: -93;
+    --infinity-trail: 0.95;
+    --infinity-energy: 0;
+  }
+
+  65% {
+
+    --infinity-offset: -100;
+    --infinity-trail: 0;
+    --infinity-energy: 0.65;
+  }
+
+  68% {
+
+    --infinity-offset: -100;
+    --infinity-trail: 0;
+    --infinity-energy: 1;
+  }
+
+  78% {
+
+    --infinity-offset: -100;
+    --infinity-trail: 0;
+    --infinity-energy: 0.55;
+  }
+
+  92%, 100% {
+
+    --infinity-offset: -100;
+    --infinity-trail: 0;
+    --infinity-energy: 0;
+  }
+}
+
+
+/* STATIC INFINITY LOGO */
+
+.woi-dashboard .woi-g-overview .woi-g-jewel {
+
+  animation: none !important;
+}
+
+
+/* REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .woi-dashboard .woi-g-overview
+  .woi-g-map.woi-g-ready {
+
+    animation: none !important;
+
+    --infinity-energy: 0;
+    --infinity-trail: 0;
+  }
+}

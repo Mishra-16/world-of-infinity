@@ -1,6 +1,7 @@
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.db.models import Q
+from django.db.models.functions import Lower
 
 
 class User(AbstractUser):
@@ -16,7 +17,20 @@ class User(AbstractUser):
         blank=True
     )
 
+    about = models.CharField(
+        max_length=160,
+        blank=True,
+        default=""
+    )
+    
+    profile_picture = models.ImageField(
+    upload_to="profile_pictures/",
+    blank=True,
+    default=""
+)
+
     is_owner = models.BooleanField(default=False)
+    show_online_status = models.BooleanField(default=True)
 
     REQUIRED_FIELDS = ["email"]
 
@@ -26,7 +40,12 @@ class User(AbstractUser):
                 fields=["is_owner"],
                 condition=Q(is_owner=True),
                 name="only_one_application_owner"
-            )
+            ),
+
+            models.UniqueConstraint(
+                Lower("username"),
+                name="unique_username_case_insensitive"
+            ),
         ]
 
     def save(self, *args, **kwargs):

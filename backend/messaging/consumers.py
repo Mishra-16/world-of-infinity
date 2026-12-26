@@ -257,14 +257,19 @@ class ChatConsumer(AsyncJsonWebsocketConsumer):
 
     @database_sync_to_async
     def acknowledge_delivery(self, message_id):
+
         from django.db import transaction
 
         with transaction.atomic():
+
             message = PersonalMessage.objects.filter(
                 pk=message_id,
                 receiver_id=self.user.pk,
                 sender__is_active=True,
                 receiver__is_active=True,
+                deleted_for_everyone_at__isnull=True,
+            ).exclude(
+                hidden_for=self.user
             ).select_related(
                 "sender", "receiver"
             ).first()
@@ -273,7 +278,8 @@ class ChatConsumer(AsyncJsonWebsocketConsumer):
                 return False
 
             if not are_friends(
-                message.sender, message.receiver
+                message.sender,
+                message.receiver
             ):
                 return False
 
@@ -282,11 +288,15 @@ class ChatConsumer(AsyncJsonWebsocketConsumer):
                 receiver_id=self.user.pk,
                 delivered_at__isnull=True,
                 is_read=False,
+                deleted_for_everyone_at__isnull=True,
+            ).exclude(
+                hidden_for=self.user
             ).update(
                 delivered_at=timezone.now()
             )
 
             if updated:
+
                 broadcast_personal_receipt(
                     message.pk,
                     message.sender_id,
@@ -337,7 +347,10 @@ class ChatConsumer(AsyncJsonWebsocketConsumer):
             return None
 
         return dict(
-            PersonalMessageSerializer(message).data
+            PersonalMessageSerializer(
+                message,
+                context={"viewer": self.user}
+            ).data
         )
 
     async def personal_message(self, event):
@@ -373,7 +386,10 @@ class ChatConsumer(AsyncJsonWebsocketConsumer):
             return None
 
         return dict(
-            GroupMessageSerializer(message).data
+            GroupMessageSerializer(
+                message,
+                context={"viewer": self.user}
+            ).data
         )
 
     async def group_message(self, event):
@@ -394,12 +410,48 @@ class ChatConsumer(AsyncJsonWebsocketConsumer):
                 "message": message,
             })
 
+    async def message_action(self, event):
+        if self.user is None:
+            return
+
+        if time.time() >= self.token_expiry:
+            await self.close(code=4401)
+            return
+
+        kind = event.get("kind")
+        message_id = event.get("message_id")
+
+        if kind == "personal":
+
+            message = await self.get_authorized_personal_message(
+                message_id
+            )
+
+        elif kind == "group":
+
+            message = await self.get_authorized_group_message(
+                message_id
+            )
+
+        else:
+            return
+
+        if message is not None:
+
+            await self.send_json({
+                "type": "message_action",
+                "kind": kind,
+                "message": message,
+            })
+
     @database_sync_to_async
     def get_presence_snapshot(self):
+
         online_ids = get_online_user_ids()
 
         friends = get_friends(self.user).filter(
-            is_active=True
+            is_active=True,
+            show_online_status=True
         )
 
         return [
@@ -412,6 +464,7 @@ class ChatConsumer(AsyncJsonWebsocketConsumer):
 
     @database_sync_to_async
     def can_view_presence(self, user_id):
+
         User = get_user_model()
 
         if not User.objects.filter(
@@ -422,7 +475,8 @@ class ChatConsumer(AsyncJsonWebsocketConsumer):
 
         target = User.objects.filter(
             pk=user_id,
-            is_active=True
+            is_active=True,
+            show_online_status=True
         ).first()
 
         if target is None:

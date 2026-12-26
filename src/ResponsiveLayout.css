@@ -1,0 +1,1234 @@
+/* =============================================
+   WORLD OF INFINITY — RESPONSIVE LAYOUT
+   Preserve existing gemstone theme and effects
+   ============================================= */
+
+:root {
+  --woi-page-gutter: clamp(12px, 1.5vw, 24px);
+  --woi-page-gap: clamp(12px, 1.4vw, 22px);
+}
+
+html,
+body,
+#root,
+.app-shell {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.woi-dashboard :is(input, textarea, select, button, img) {
+  max-width: 100%;
+}
+
+/* =============================================
+   GLOBAL DASHBOARD LAYOUT
+   ============================================= */
+
+main.dashboard.woi-dashboard {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+
+  padding: var(--woi-page-gutter);
+
+  padding-top: max(
+    var(--woi-page-gutter),
+    env(safe-area-inset-top)
+  );
+
+  padding-right: max(
+    var(--woi-page-gutter),
+    env(safe-area-inset-right)
+  );
+
+  padding-bottom: max(
+    var(--woi-page-gutter),
+    env(safe-area-inset-bottom)
+  );
+
+  padding-left: max(
+    var(--woi-page-gutter),
+    env(safe-area-inset-left)
+  );
+
+  gap: var(--woi-page-gap);
+}
+
+main.woi-dashboard > .dashboard-main {
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+
+  width: 100%;
+  margin: 0;
+  padding: 0;
+
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+main.woi-dashboard .dashboard-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+
+  min-height: 0;
+  min-width: 0;
+  max-width: none;
+  width: 100%;
+
+  margin: 0;
+  padding: 0;
+}
+
+main.woi-dashboard:has(.woi-g-overview) .dashboard-content {
+  flex: 1 0 auto;
+}
+
+main.woi-dashboard:has(.woi-account-hub) .dashboard-content {
+  justify-content: safe center;
+  padding-block: var(--woi-page-gap);
+}
+
+/* =============================================
+   PERSONAL AND GROUP CHAT LAYOUT
+   ============================================= */
+
+main.woi-dashboard--chats > .dashboard-main,
+main.woi-dashboard:has(.woi-group-chat-page) > .dashboard-main {
+  overflow: hidden;
+}
+
+main.woi-dashboard--chats .dashboard-content,
+main.woi-dashboard:has(.woi-group-chat-page) .dashboard-content {
+  flex: 1 1 0;
+  overflow: hidden;
+  padding: 0;
+}
+
+main.woi-dashboard .woi-chats,
+main.woi-dashboard .woi-group-chat-page {
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+}
+
+body .woi-dashboard .dashboard-content .woi-chats {
+  padding: 0 !important;
+}
+
+main.woi-dashboard .woi-chat-window .woi-chat-header,
+main.woi-dashboard .woi-chat-window .woi-chat-composer,
+main.woi-dashboard .woi-conversations
+  > :is(.woi-chats-title, .woi-chat-search) {
+  flex-shrink: 0;
+}
+
+main.woi-dashboard .woi-chat-wallpaper,
+main.woi-dashboard .woi-chat-history,
+main.woi-dashboard .woi-conversation-scroll,
+main.woi-dashboard .woi-groupchat-member-list {
+  min-height: 0;
+  min-width: 0;
+}
+
+main.woi-dashboard .woi-chat-history,
+main.woi-dashboard .woi-conversation-scroll,
+main.woi-dashboard .woi-groupchat-member-list {
+  overscroll-behavior: contain;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* =============================================
+   NAVIGATION DOCK
+   ============================================= */
+
+main.woi-dashboard .woi-dock-navigation,
+main.woi-dashboard .woi-dock-button,
+main.woi-dashboard .woi-dock-account {
+  min-width: 0;
+}
+
+/* =============================================
+   FRIENDS PAGE
+   ============================================= */
+
+body .woi-dashboard .dashboard-content .woi-friends-page {
+  --friends-padding: var(--ui-panel-padding);
+
+  width: 100%;
+  padding: var(--woi-page-gap) !important;
+}
+
+.woi-dashboard .woi-friends-page .woi-friends-layout {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 2fr)
+    minmax(260px, 1fr);
+
+  align-items: start;
+  width: 100%;
+}
+
+.woi-dashboard .woi-friends-page .woi-friends-directory {
+  width: 100%;
+  min-width: 0;
+  align-items: stretch;
+}
+
+.woi-dashboard .woi-friends-page .woi-friends-card-grid {
+  width: 100%;
+
+  grid-template-columns:
+    repeat(
+      auto-fit,
+      minmax(min(100%, 330px), 1fr)
+    );
+}
+
+body .woi-dashboard .dashboard-content
+  .woi-friends-page .woi-friends-pending {
+  width: 100%;
+  margin: 0 !important;
+}
+
+.woi-dashboard .woi-friends-card-action {
+  flex-shrink: 0;
+}
+
+/* =============================================
+   GROUPS PAGE
+   ============================================= */
+
+body .woi-dashboard .dashboard-content .woi-groups-page {
+  flex: 1 0 auto;
+  padding: var(--woi-page-gap) !important;
+  gap: var(--woi-page-gap);
+}
+
+body .woi-dashboard .dashboard-content
+  .woi-groups-page .woi-groups-heading {
+  margin-bottom: 0 !important;
+}
+
+body .woi-dashboard .dashboard-content
+  :is(.woi-group-detail, .woi-group-list-panel) {
+  min-width: 0;
+}
+
+.woi-dashboard :is(
+  .woi-group-row-info,
+  .woi-group-detail-title,
+  .woi-groupchat-member-info,
+  .settings-profile > div:last-child
+) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* =============================================
+   PROFILE, SETTINGS AND ADMIN
+   ============================================= */
+
+main.woi-dashboard .find-people-page {
+  min-height: 0;
+  width: 100%;
+}
+
+main.woi-dashboard:has(.find-people-page) .dashboard-content {
+  padding: var(--woi-page-gap);
+}
+
+main.woi-dashboard:has(.find-people-page) .dashboard-header,
+main.woi-dashboard:has(.find-people-page) .dashboard-footer {
+  display: none;
+}
+
+.woi-dashboard .settings-card {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.woi-dashboard .settings-card :is(
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea
+) {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+}
+
+.woi-dashboard .settings-card :is(form, div) {
+  min-width: 0;
+}
+
+.woi-dashboard .admin-request-card {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.woi-dashboard .admin-request-actions {
+  flex-wrap: wrap;
+}
+
+/* =============================================
+   TABLETS AND SMALL LAPTOPS
+   ============================================= */
+
+@media (max-width: 1100px) {
+  :root {
+    --woi-page-gutter: 12px;
+    --woi-page-gap: 12px;
+  }
+
+  .woi-dashboard .woi-friends-page .woi-friends-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .woi-dashboard .woi-friends-page .woi-friends-card-grid {
+    grid-template-columns:
+      repeat(
+        auto-fit,
+        minmax(min(100%, 330px), 1fr)
+      );
+  }
+
+  .woi-dashboard .woi-dock-brand img {
+    width: clamp(44px, 5.5vw, 68px);
+  }
+
+  .woi-dashboard .woi-dock-brand {
+    gap: 8px;
+  }
+
+  .woi-dashboard .woi-dock-brand strong,
+  .woi-dashboard .woi-dock-brand span {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* =============================================
+   MOBILE AND PORTRAIT TABLETS
+   ============================================= */
+
+@media (max-width: 800px) {
+  :root {
+    --woi-page-gutter: 8px;
+    --woi-page-gap: 8px;
+  }
+
+  main.woi-dashboard {
+    --ui-outer-padding: 8px;
+    --ui-panel-padding: 10px;
+    --ui-panel-gap: 10px;
+    --ui-content-gap: 10px;
+    --ui-card-gap: 10px;
+    --ui-header-padding: 10px;
+  }
+
+  /* Mobile navigation dock */
+
+  main.woi-dashboard .woi-crystal-dock {
+    height: 64px;
+    padding: 5px 6px;
+    flex-shrink: 0;
+  }
+
+  main.woi-dashboard .woi-dock-button {
+    height: 50px;
+    font-size: 10px;
+    padding: 4px 2px;
+  }
+
+  main.woi-dashboard .woi-profile-button {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+  }
+
+  /* Mobile chat wallpaper */
+
+  .woi-dashboard .woi-chat-window {
+    background-color: #000;
+
+    background-size:
+      100% 100%,
+      100% 100%,
+      100% auto;
+
+    background-position:
+      center,
+      center,
+      center 52%;
+
+    background-repeat: no-repeat;
+  }
+
+  /* Mobile chat containers */
+
+  body .woi-dashboard .dashboard-content
+    .woi-chats .woi-chat-window {
+    padding: 8px !important;
+    gap: 8px !important;
+  }
+
+  body .woi-dashboard .dashboard-content
+    .woi-chats .woi-conversations {
+    padding: 12px !important;
+  }
+
+  body .woi-dashboard .dashboard-content
+    .woi-chats .woi-chat-window .woi-chat-header {
+    padding: 9px 10px !important;
+    min-height: 60px;
+    gap: 9px !important;
+  }
+
+  .woi-dashboard .woi-chat-header .woi-crystal-avatar {
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    font-size: 15px;
+  }
+
+  .woi-dashboard .woi-chat-header .woi-chat-contact h2 {
+    font-size: clamp(15px, 4.1vw, 21px);
+  }
+
+  .woi-dashboard .woi-chat-header .woi-chat-contact > span {
+    font-size: 12px;
+  }
+
+  .woi-dashboard .woi-chat-back {
+    width: 40px;
+    height: 44px;
+    flex: 0 0 40px;
+    padding: 0;
+  }
+
+  /* Mobile message history */
+
+  body .woi-dashboard .dashboard-content
+    .woi-chats .woi-chat-history {
+    padding: 6px 2px !important;
+    gap: 9px !important;
+  }
+
+  /* Responsive message bubbles */
+
+  body .woi-dashboard .dashboard-content
+    .woi-chats .woi-message-bubble {
+    display: block !important;
+
+    width: max-content !important;
+    max-width: 92% !important;
+
+    padding: 9px 12px !important;
+  }
+
+  body .woi-dashboard .dashboard-content
+    .woi-chats .woi-message-bubble > p {
+    display: inline;
+    font-size: 14px;
+    line-height: 1.48;
+  }
+
+  body .woi-dashboard .dashboard-content
+    .woi-chats .woi-message-bubble > .woi-message-time {
+    display: inline-flex !important;
+    margin-left: 8px !important;
+
+    vertical-align: baseline;
+    font-size: 10px;
+  }
+
+  body .woi-dashboard .dashboard-content
+    .woi-groupchat-message-content {
+    max-width: 92% !important;
+  }
+
+  body .woi-dashboard .dashboard-content
+    .woi-groupchat-message--received
+    .woi-groupchat-message-content {
+    max-width: calc(100% - 40px) !important;
+  }
+
+  body .woi-dashboard .dashboard-content
+    .woi-groupchat-message-content .woi-message-bubble {
+    max-width: 100% !important;
+  }
+
+  /* Responsive typing field and send button */
+
+  body .woi-dashboard .dashboard-content
+    .woi-chat-composer .woi-message-textarea {
+    min-height: 46px;
+    max-height: min(140px, 28dvh);
+
+    font-size: 16px;
+    line-height: 21px;
+
+    padding: 11px 15px !important;
+  }
+
+  body .woi-dashboard .dashboard-content
+    .woi-chats .woi-chat-composer {
+    gap: 8px !important;
+  }
+
+  body .woi-dashboard .dashboard-content
+    .woi-chat-composer .woi-send-button {
+    width: 46px !important;
+    height: 46px !important;
+
+    flex: 0 0 46px;
+  }
+
+  /* Mobile group chat */
+
+  body .woi-dashboard .dashboard-content .woi-groupchat-topbar {
+    padding: 0 2px !important;
+    margin: 0 !important;
+    gap: 10px !important;
+  }
+
+  .woi-dashboard .woi-groupchat-topbar h1 {
+    font-size: 22px;
+  }
+
+  .woi-dashboard .woi-group-chat-page {
+    gap: 8px;
+  }
+
+  body .woi-dashboard .dashboard-content
+    .woi-chat-header .woi-groupchat-mobile-only {
+    min-height: 38px;
+    padding: 8px 10px !important;
+
+    font-size: 11px;
+    flex-shrink: 0;
+  }
+
+  /* Mobile groups page */
+
+  body .woi-dashboard .dashboard-content
+    .woi-groups-page .woi-groups-layout {
+    grid-template-columns: minmax(0, 1fr);
+
+    flex: 0 0 auto;
+    min-height: 0;
+  }
+
+  body .woi-dashboard .dashboard-content .woi-group-list-panel {
+    max-height: min(280px, 42dvh);
+  }
+
+  body .woi-dashboard .dashboard-content .woi-group-detail {
+    min-height: 0;
+  }
+
+  .woi-dashboard .woi-group-detail-header {
+    flex-wrap: wrap;
+  }
+
+  .woi-dashboard .woi-group-detail-header .woi-group-glass-button {
+    margin-left: auto;
+  }
+
+  .woi-dashboard .woi-group-members-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Mobile friends page */
+
+  body .woi-dashboard .dashboard-content .woi-friends-page {
+    padding: 12px 6px !important;
+  }
+
+  .woi-dashboard .woi-friends-page .woi-friends-card-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  body .woi-dashboard .dashboard-content
+    .woi-friends-page .woi-friends-card {
+    min-height: 80px;
+    padding: 12px !important;
+  }
+
+  body .woi-dashboard .dashboard-content
+    .woi-friends-page .woi-friends-pending {
+    min-height: 0;
+    padding: 14px !important;
+  }
+
+  .woi-dashboard .woi-friends-pending-empty {
+    min-height: 116px;
+  }
+
+  /* Mobile profile and settings */
+
+  main.woi-dashboard:has(.find-people-page) .dashboard-content {
+    padding: 10px 6px;
+  }
+
+  body .woi-dashboard .dashboard-content
+    .find-people-page:has(> .settings-grid),
+
+  body .woi-dashboard .dashboard-content
+    .find-people-page:has(input[type="file"]) {
+    padding: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .woi-dashboard .find-people-page .find-people-heading {
+    margin-bottom: 16px !important;
+    padding: 0 !important;
+  }
+
+  .woi-dashboard .find-people-page .find-people-heading h1 {
+    font-size: clamp(24px, 6.8vw, 32px);
+  }
+
+  body .woi-dashboard .dashboard-content
+    .settings-grid > .settings-card,
+
+  body .woi-dashboard .dashboard-content
+    .find-people-page:has(input[type="file"]) .settings-card {
+    padding: 16px !important;
+    min-width: 0;
+  }
+
+  .woi-dashboard .find-people-page:has(input[type="file"]) {
+    --profile-gap: 12px;
+    --profile-padding: 16px;
+  }
+
+  .woi-dashboard .find-people-page:has(input[type="file"])
+    .settings-profile {
+    gap: 12px !important;
+    margin-bottom: 4px !important;
+  }
+
+  .woi-dashboard .find-people-page:has(input[type="file"])
+    .settings-profile .avatar {
+    width: 72px !important;
+    height: 72px !important;
+    flex-basis: 72px !important;
+  }
+
+  .woi-dashboard .find-people-page:has(input[type="file"])
+    .settings-card > :is(form, div):has(> label) {
+    padding-block: 8px !important;
+  }
+
+  .woi-dashboard .find-people-page .settings-detail {
+    flex-wrap: wrap;
+  }
+
+  /* Mobile account page */
+
+  body .woi-dashboard .dashboard-content .woi-account-hub {
+    width: min(100%, 480px) !important;
+    margin: 0 auto !important;
+  }
+
+  main.woi-dashboard:has(.woi-account-hub) .dashboard-content {
+    justify-content: safe flex-start;
+    padding: 12px 6px;
+  }
+
+  /* Mobile overview */
+
+  main.woi-dashboard:has(.woi-g-overview) .dashboard-content {
+    flex: 1 0 auto;
+  }
+
+  .woi-dashboard .woi-g-overview {
+    flex: 1 0 auto;
+    min-height: 100%;
+
+    padding: 18px 8px 16px;
+    overflow: visible;
+  }
+
+  .woi-dashboard .woi-g-title {
+    font-size: clamp(23px, 5.4vw, 38px);
+  }
+
+  .woi-dashboard .woi-g-map {
+    height: clamp(258px, 40dvh, 360px);
+    margin: 14px 0 6px;
+  }
+
+  .woi-dashboard .woi-g-overview .woi-g-stat {
+    min-height: 72px;
+    max-width: 220px;
+  }
+
+  .woi-dashboard .woi-g-overview .woi-g-action {
+    min-height: 52px;
+    height: auto;
+  }
+
+  .woi-dashboard .woi-g-jewel {
+    width: min(44%, 230px);
+  }
+
+  .woi-dashboard .woi-g-actions {
+    width: 100%;
+    max-width: 520px;
+    margin-inline: auto;
+  }
+
+  /* Mobile login, signup and welcome */
+
+  .woi-auth,
+  .woi-welcome {
+    min-height: 100svh;
+    padding-inline: max(12px, env(safe-area-inset-left));
+  }
+
+  .woi-auth .woi-auth-artwork img {
+    max-height: clamp(120px, 27svh, 240px);
+    object-fit: contain;
+  }
+
+  .woi-auth .woi-auth-card,
+  .woi-auth.woi-auth--signup .woi-auth-card {
+    padding: clamp(18px, 5vw, 26px);
+  }
+
+  .woi-auth .woi-auth-brand,
+  .woi-welcome .woi-welcome-brand {
+    flex-wrap: wrap;
+  }
+
+  .woi-welcome .woi-welcome-artwork {
+    height: clamp(180px, 34svh, 330px);
+  }
+}
+
+/* =============================================
+   COMPACT MOBILE DEVICES
+   ============================================= */
+
+@media (max-width: 420px) {
+  .woi-dashboard .woi-g-stat-body {
+    grid-template-columns: 18px minmax(0, 1fr);
+
+    width: 94%;
+    gap: 5px;
+  }
+
+  .woi-dashboard .woi-g-stat-text span {
+    font-size: 11px;
+  }
+
+  .woi-dashboard .woi-g-stat-text strong {
+    font-size: 21px;
+  }
+
+  .woi-dashboard .woi-g-jewel {
+    top: 20%;
+  }
+
+  body .woi-dashboard .dashboard-content
+    .woi-friends-page .woi-friends-card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 10px !important;
+  }
+
+  .woi-dashboard .woi-friends-page .woi-friends-card-action {
+    grid-column: 2;
+
+    justify-content: flex-end;
+    margin: 0;
+    padding: 0 !important;
+  }
+
+  .woi-dashboard .woi-friends-card-action .woi-friends-button {
+    min-height: 40px;
+  }
+
+  .woi-dashboard .woi-groupchat-layout .woi-chat-header {
+    gap: 7px !important;
+  }
+
+  .woi-dashboard .woi-groupchat-topbar-divider {
+    display: none;
+  }
+
+  .woi-dashboard .woi-groupchat-topbar .woi-group-glass-button {
+    font-size: 12px;
+    white-space: nowrap;
+  }
+}
+
+/* =============================================
+   LANDSCAPE MOBILE DEVICES
+   ============================================= */
+
+@media (max-height: 500px) and (max-width: 950px) {
+  main.dashboard.woi-dashboard {
+    gap: 5px;
+    --woi-page-gutter: 5px;
+  }
+
+  main.woi-dashboard .woi-crystal-dock {
+    height: 52px;
+    padding-block: 3px;
+  }
+
+  main.woi-dashboard .woi-dock-button {
+    height: 44px;
+  }
+
+  body .woi-dashboard .dashboard-content
+    .woi-chat-composer .woi-message-textarea {
+    max-height: 90px;
+  }
+
+  .woi-dashboard .woi-g-overview {
+    min-height: 450px;
+  }
+}
+
+/* =============================================
+   RESPONSIVE INFINITY CHAT BACKGROUND
+   Personal Chats + Group Chats
+   ============================================= */
+
+@media (max-width: 1100px) and (orientation: portrait) {
+
+  body .woi-dashboard .dashboard-content .woi-chat-window {
+
+    isolation: isolate;
+
+    background:
+
+      radial-gradient(
+        ellipse 55% 52% at 50% 0%,
+        rgba(0, 218, 159, 0.42) 0%,
+        rgba(0, 117, 84, 0.18) 32%,
+        transparent 100%
+      ),
+
+      radial-gradient(
+        ellipse 85% 33% at 50% 80%,
+        rgba(0, 164, 112, 0.20),
+        transparent 100%
+      ),
+
+      linear-gradient(
+        180deg,
+        #00140e 0%,
+        #000a06 32%,
+        #000000 62%,
+        #001009 100%
+      );
+
+    background-size: 100% 100%;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+
+  body .woi-dashboard .dashboard-content
+    .woi-chat-window::before {
+
+    content: "" !important;
+
+    position: absolute;
+
+    inset: auto;
+    top: 50%;
+    left: 50%;
+
+    width: 116%;
+    height: auto;
+
+    aspect-ratio: 4 / 3;
+
+    padding: 0;
+    border-radius: 0;
+
+    transform: translate(-50%, -50%);
+
+    z-index: -1;
+    pointer-events: none;
+
+    background:
+      url('./assets/dashboard-crystal-full.png')
+      center / contain no-repeat;
+
+    -webkit-mask: linear-gradient(
+      to bottom,
+      transparent,
+      #000 22%,
+      #000 78%,
+      transparent
+    );
+
+    mask: linear-gradient(
+      to bottom,
+      transparent,
+      #000 22%,
+      #000 78%,
+      transparent
+    );
+
+    -webkit-mask-composite: source-over;
+    mask-composite: add;
+
+    mix-blend-mode: screen;
+  }
+}
+
+/* ==========================================
+   FULL-SCREEN PORTRAIT CHAT WALLPAPER
+   ========================================== */
+
+@media (max-width: 1100px) and (orientation: portrait) {
+
+  body .woi-dashboard .dashboard-content .woi-chat-window {
+
+    background:
+      #000
+      url('./assets/dashboard-crystal-mobile.png')
+      center center / cover no-repeat;
+
+  }
+
+  body .woi-dashboard .dashboard-content
+    .woi-chat-window::before {
+
+    content: none !important;
+
+  }
+}
+
+@media (max-width: 600px) and (orientation: portrait) {
+
+  body .woi-dashboard .dashboard-content .woi-chat-window {
+
+    background-position: center top;
+
+  }
+}
+
+/* Chat history scrolling */
+body .woi-dashboard .dashboard-content .woi-chat-history {
+  scroll-behavior: auto !important;
+  overflow-anchor: none;
+}
+
+/* Send button shining effect */
+@media (hover: hover) {
+  body .woi-dashboard .dashboard-content
+  .woi-chat-composer .woi-send-button:hover {
+    box-shadow:
+      0 0 12px #00ffc078,
+      0 0 22px #00e8a138 !important;
+  }
+
+  body .woi-dashboard .dashboard-content
+  .woi-chat-composer .woi-send-button:hover::after {
+    opacity: 1 !important;
+    filter: brightness(1.25) saturate(1.15) !important;
+  }
+
+  body .woi-dashboard .dashboard-content
+  .woi-chat-composer .woi-send-button:hover svg {
+    color: #e7fff6 !important;
+    filter: drop-shadow(0 0 5px #65ffd0);
+  }
+}
+
+/* Touch and keyboard shining effect */
+body .woi-dashboard .dashboard-content
+.woi-chat-composer .woi-send-button:focus-visible,
+
+body .woi-dashboard .dashboard-content
+.woi-chat-composer .woi-send-button:not(:disabled):active {
+  box-shadow:
+    0 0 15px #00ffc0aa,
+    0 0 24px #00e8a144 !important;
+}
+
+body .woi-dashboard .dashboard-content
+.woi-chat-composer .woi-send-button:focus-visible::after,
+
+body .woi-dashboard .dashboard-content
+.woi-chat-composer .woi-send-button:not(:disabled):active::after {
+  opacity: 1 !important;
+  filter: brightness(1.3) !important;
+}
+
+/* Portrait tablet background */
+@media (min-width: 601px)
+and (max-width: 800px)
+and (orientation: portrait) {
+  body .woi-dashboard .dashboard-content .woi-chat-window {
+    background: #000
+      url('./assets/dashboard-crystal-tablet.png')
+      center center / cover no-repeat;
+  }
+}
+
+/* Landscape mobile background */
+@media (max-width: 800px)
+and (orientation: landscape) {
+  body .woi-dashboard .dashboard-content .woi-chat-window {
+    background: #000
+      url('./assets/dashboard-crystal-full.png')
+      center center / cover no-repeat;
+  }
+}
+
+/* GROUP CHAT — ALL DEVICE NAVIGATION */
+
+body .woi-dashboard .dashboard-content
+.woi-groupchat-topbar {
+  display: none !important;
+}
+
+body .woi-dashboard .dashboard-content
+.woi-groupchat-layout .woi-chat-header
+.woi-groupchat-back {
+  display: grid !important;
+  place-items: center;
+  width: 40px;
+  height: 44px;
+  flex: 0 0 40px;
+  padding: 0 !important;
+  border: 0;
+  background: transparent;
+  color: #ffffff;
+  cursor: pointer;
+  transform: none;
+}
+
+.woi-groupchat-back svg {
+  transform: rotate(180deg);
+}
+
+
+/* ADD MEMBERS — SPACING AND ALIGNMENT */
+
+body .woi-dashboard .dashboard-content
+.woi-groupchat-sidebar {
+  gap: 10px !important;
+}
+
+body .woi-dashboard .dashboard-content
+.woi-groupchat-sidebar
+.woi-groupchat-members-heading {
+  margin: 0 !important;
+  padding: 4px 0 !important;
+}
+
+body .woi-dashboard .dashboard-content
+.woi-groupchat-sidebar
+.woi-groupchat-add-form {
+  gap: 10px;
+  padding: 0 0 12px !important;
+  margin: 0 !important;
+}
+
+
+/* CUSTOM ALIGNED DROPDOWN ARROW */
+
+.woi-group-member-select {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+body .woi-dashboard .dashboard-content
+.woi-group-member-select
+.woi-group-name-input {
+  appearance: none;
+  -webkit-appearance: none;
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 42px 10px 15px !important;
+  margin: 0 !important;
+  font-size: 16px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.woi-group-member-select::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 18px;
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid #c0f8e4;
+  border-bottom: 2px solid #c0f8e4;
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+
+.woi-groupchat-add-actions {
+  align-items: center;
+  gap: 8px;
+}
+
+
+/* GROUPS — DEFAULT DISCOVERY PANEL */
+
+.woi-group-discovery {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 220px;
+  gap: 12px;
+  padding: clamp(20px, 3vw, 40px);
+}
+
+.woi-group-discovery > svg {
+  flex-shrink: 0;
+  color: #a6e9d5;
+}
+
+.woi-group-discovery h2 {
+  font-size: clamp(22px, 2.5vw, 32px);
+}
+
+.woi-group-discovery p {
+  max-width: 380px;
+  font-size: clamp(14px, 1.2vw, 16px);
+  line-height: 1.6;
+}
+
+
+/* MOBILE AND COMPACT TABLET OPTIMIZATION */
+
+@media (max-width: 800px) {
+
+  body .woi-dashboard .dashboard-content
+  .woi-groupchat-layout .woi-chat-header
+  .woi-groupchat-back {
+    width: 32px;
+    flex-basis: 32px;
+  }
+
+  .woi-dashboard .woi-groupchat-layout
+  .woi-chat-contact h2 {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .woi-group-discovery {
+    min-height: 190px;
+    padding: 22px 14px;
+  }
+
+}
+
+/* ==========================================
+   WHITE CRYSTAL MESSAGE INPUT
+   PERSONAL + GROUP CHAT
+   ========================================== */
+
+body .woi-dashboard .dashboard-content
+.woi-chat-composer .woi-message-textarea {
+
+  border-image-source:
+    var(--search-normal) !important;
+
+  border-image-slice:
+    17 34 17 34 fill !important;
+
+  border-image-width:
+    16px 24px !important;
+
+  border-image-repeat: stretch !important;
+
+  background: #050505 !important;
+
+  color: #ffffff !important;
+  caret-color: #ffffff;
+
+  filter: none !important;
+  outline: none !important;
+}
+
+
+/* MESSAGE PLACEHOLDER */
+
+body .woi-dashboard .dashboard-content
+.woi-chat-composer .woi-message-textarea::placeholder {
+
+  color: #e3e3e3 !important;
+  opacity: 0.85;
+}
+
+
+/* WHITE CRYSTAL HOVER SHINE */
+
+@media (hover: hover) {
+
+  body .woi-dashboard .dashboard-content
+  .woi-chat-composer .woi-message-textarea:hover:not(:focus) {
+
+    border-image-source:
+      var(--search-hover) !important;
+
+    filter: brightness(1.15) !important;
+  }
+}
+
+
+/* WHITE CRYSTAL FOCUS SHINE */
+
+body .woi-dashboard .dashboard-content
+.woi-chat-composer .woi-message-textarea:focus {
+
+  border-image-source:
+    var(--search-focus) !important;
+
+  filter: brightness(1.12) !important;
+  outline: none !important;
+}
+
+
+/* ==========================================
+   HIDE VISIBLE SCROLLBARS
+   KEEP SCROLLING FUNCTIONAL
+   ========================================== */
+
+body .woi-dashboard .dashboard-content :is(
+  .woi-chat-history,
+  .woi-conversation-scroll,
+  .woi-groupchat-member-list,
+  .woi-message-textarea,
+  .woi-emoji-grid,
+  .woi-emoji-categories
+) {
+
+  scrollbar-width: none !important;
+  -ms-overflow-style: none;
+}
+
+
+body .woi-dashboard .dashboard-content :is(
+  .woi-chat-history,
+  .woi-conversation-scroll,
+  .woi-groupchat-member-list,
+  .woi-message-textarea,
+  .woi-emoji-grid,
+  .woi-emoji-categories
+)::-webkit-scrollbar {
+
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}

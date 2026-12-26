@@ -1,5 +1,11 @@
 import secrets
 
+from io import BytesIO
+from uuid import uuid4
+
+from PIL import Image, ImageOps
+
+from django.core.files.base import ContentFile
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
@@ -20,9 +26,166 @@ class UserSerializer(serializers.ModelSerializer):
             "username",
             "email",
             "display_name",
+            "about",
             "is_owner",
+            "profile_picture",
         ]
         read_only_fields = fields
+
+
+class ProfileUpdateSerializer(serializers.ModelSerializer):
+
+    username = serializers.CharField(
+        required=False,
+        max_length=150,
+        trim_whitespace=True
+    )
+
+    display_name = serializers.CharField(
+        required=False,
+        max_length=100,
+        allow_blank=True,
+        trim_whitespace=True
+    )
+
+    about = serializers.CharField(
+        required=False,
+        max_length=160,
+        allow_blank=True,
+        trim_whitespace=True
+    )
+
+    class Meta:
+        model = User
+        fields = [
+            "username",
+            "display_name",
+            "about",
+        ]
+
+    def validate_username(self, value):
+
+        # Allow the existing username to remain unchanged.
+        if value == self.instance.username:
+            return value
+
+        if not 3 <= len(value) <= 20:
+            raise serializers.ValidationError(
+                "Username must contain 3 to 20 characters."
+            )
+
+        if not all(
+            char.isascii() and (
+                char.isalnum() or char == "_"
+            )
+            for char in value
+        ):
+            raise serializers.ValidationError(
+                "Use only letters, numbers and underscores."
+            )
+
+        if User.objects.filter(
+            username__iexact=value
+        ).exclude(
+            pk=self.instance.pk
+        ).exists():
+            raise serializers.ValidationError(
+                "Username already exists."
+            )
+
+        return value
+
+    def update(self, instance, validated_data):
+
+        changed_fields = []
+
+        for field in ("username", "display_name", "about"):
+
+            if field in validated_data:
+
+                value = validated_data[field]
+
+                if getattr(instance, field) != value:
+
+                    setattr(instance, field, value)
+                    changed_fields.append(field)
+
+        if changed_fields:
+
+            instance.save(
+                update_fields=changed_fields
+            )
+
+        return instance
+
+
+class ProfilePictureSerializer(serializers.Serializer):
+
+    profile_picture = serializers.FileField(
+        allow_empty_file=False
+    )
+
+    def validate_profile_picture(self, value):
+
+        if value.size > 5 * 1024 * 1024:
+            raise serializers.ValidationError(
+                "Image must be smaller than or equal to 5 MB."
+            )
+
+        try:
+            value.seek(0)
+
+            with Image.open(value) as image:
+
+                if image.format not in {
+                    "JPEG", "PNG", "WEBP"
+                }:
+                    raise serializers.ValidationError(
+                        "Only JPEG, PNG and WebP are supported."
+                    )
+
+                if image.width > 4096 or image.height > 4096:
+                    raise serializers.ValidationError(
+                        "Maximum image dimensions are 4096 × 4096."
+                    )
+
+                if getattr(image, "is_animated", False):
+                    raise serializers.ValidationError(
+                        "Animated images are not supported."
+                    )
+
+                image = ImageOps.exif_transpose(image)
+
+                image.thumbnail(
+                    (1024, 1024),
+                    Image.Resampling.LANCZOS
+                )
+
+                clean_image = Image.new(
+                    "RGBA",
+                    image.size
+                )
+
+                clean_image.paste(
+                    image.convert("RGBA")
+                )
+
+                output = BytesIO()
+
+                clean_image.save(
+                    output,
+                    format="PNG"
+                )
+
+        except (OSError, ValueError, Image.DecompressionBombError):
+            raise serializers.ValidationError(
+                "Invalid or damaged image file."
+            )
+
+        return ContentFile(
+            output.getvalue(),
+            name=f"{uuid4().hex}.png"
+        )
 
 
 class RegisterSerializer(serializers.ModelSerializer):
@@ -74,7 +237,9 @@ class RegisterSerializer(serializers.ModelSerializer):
             )
 
         if not all(
-            char.isascii() and (char.isalnum() or char == "_")
+            char.isascii() and (
+                char.isalnum() or char == "_"
+            )
             for char in value
         ):
             raise serializers.ValidationError(
@@ -106,11 +271,13 @@ class RegisterSerializer(serializers.ModelSerializer):
     def generate_username(self):
 
         while True:
+
             username = f"user_{secrets.token_hex(7)}"
 
             if not User.objects.filter(
                 username__iexact=username
             ).exists():
+
                 return username
 
     def validate(self, attrs):
@@ -132,6 +299,7 @@ class RegisterSerializer(serializers.ModelSerializer):
             if "@" in identifier:
 
                 try:
+
                     email = serializers.EmailField(
                         max_length=254
                     ).run_validation(identifier)
@@ -139,6 +307,7 @@ class RegisterSerializer(serializers.ModelSerializer):
                     attrs["email"] = self.validate_email(email)
 
                 except serializers.ValidationError as error:
+
                     raise serializers.ValidationError({
                         "identifier": error.detail
                     })
@@ -148,6 +317,7 @@ class RegisterSerializer(serializers.ModelSerializer):
             else:
 
                 if len(identifier) > 20:
+
                     raise serializers.ValidationError({
                         "identifier": (
                             "Username must contain 3–20 characters."
@@ -155,11 +325,13 @@ class RegisterSerializer(serializers.ModelSerializer):
                     })
 
                 try:
+
                     attrs["username"] = self.validate_username(
                         identifier
                     )
 
                 except serializers.ValidationError as error:
+
                     raise serializers.ValidationError({
                         "identifier": error.detail
                     })
@@ -182,6 +354,7 @@ class RegisterSerializer(serializers.ModelSerializer):
         password = attrs["password"]
 
         if password != attrs["confirm_password"]:
+
             raise serializers.ValidationError({
                 "confirm_password": "Passwords do not match."
             })
@@ -195,6 +368,7 @@ class RegisterSerializer(serializers.ModelSerializer):
                 for c in password
             )
         ):
+
             raise serializers.ValidationError({
                 "password": (
                     "Include uppercase, lowercase, "
@@ -208,9 +382,11 @@ class RegisterSerializer(serializers.ModelSerializer):
         )
 
         try:
+
             validate_password(password, user=user)
 
         except DjangoValidationError as error:
+
             raise serializers.ValidationError({
                 "password": error.messages
             })
@@ -233,13 +409,18 @@ class LoginSerializer(TokenObtainPairSerializer):
 
     def validate(self, attrs):
 
-        identifier = attrs.get("username", "").strip()
+        identifier = attrs.get(
+            "username", ""
+        ).strip()
 
         if "@" in identifier:
+
             user = User.objects.filter(
                 email__iexact=identifier
             ).first()
+
         else:
+
             user = User.objects.filter(
                 username__iexact=identifier
             ).first()
@@ -249,6 +430,9 @@ class LoginSerializer(TokenObtainPairSerializer):
 
         data = super().validate(attrs)
 
-        data["user"] = UserSerializer(self.user).data
+        data["user"] = UserSerializer(
+            self.user,
+            context=self.context
+        ).data
 
         return data

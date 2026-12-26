@@ -14,6 +14,7 @@ class PublicUserSerializer(serializers.ModelSerializer):
             "id",
             "username",
             "display_name",
+            "profile_picture",
         ]
         read_only_fields = fields
 

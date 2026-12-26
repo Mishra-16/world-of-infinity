@@ -1,0 +1,1258 @@
+/* =========================================
+   WORLD OF INFINITY
+   FRIENDS — REFINED E + F EDITION
+========================================= */
+
+/* FULL-SCREEN ARCHITECTURAL BACKGROUND */
+
+.woi-dashboard:has(.woi-friends-page) {
+  background:
+    linear-gradient(
+      90deg,
+      #0000000a,
+      #00000015 50%,
+      #0000000a
+    ),
+    url("../assets/friends-ribbed-background.png")
+    center center / 100% 100% no-repeat !important;
+
+  background-color: #020604 !important;
+  min-height: 100dvh;
+}
+
+.woi-dashboard:has(.woi-friends-page) .dashboard-main {
+  background: transparent !important;
+  overflow: auto;
+}
+
+.woi-dashboard:has(.woi-friends-page) .dashboard-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+
+  min-height: 0;
+  max-width: none;
+
+  padding: 0 !important;
+  background: transparent !important;
+}
+
+.woi-dashboard:has(.woi-friends-page) .dashboard-header,
+.woi-dashboard:has(.woi-friends-page) .dashboard-footer {
+  display: none;
+}
+
+/* MAIN PAGE */
+
+.woi-dashboard .woi-friends-page {
+  position: relative;
+
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+
+  padding:
+    clamp(24px, 3vw, 46px)
+    clamp(22px, 3.2vw, 52px);
+
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+
+  color: #ffffff;
+
+  font-family:
+    Inter,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+
+  --woi-search-height: clamp(48px, 4vw, 58px);
+}
+
+/* PROFESSIONAL PAGE HEADING */
+
+.woi-friends-heading {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+
+  gap: 13px;
+
+  margin-bottom: clamp(20px, 2vw, 30px);
+}
+
+.woi-friends-heading h1 {
+  margin: 0;
+  padding: 0;
+
+  text-align: left;
+
+  font-size: clamp(30px, 2.7vw, 44px);
+  font-weight: 620;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+
+  color: #ffffff;
+
+  text-shadow:
+    0 1px 2px #00000055,
+    0 0 12px #ffffff12;
+}
+
+.woi-friends-heading svg {
+  width: clamp(27px, 2.5vw, 37px);
+  height: auto;
+
+  flex-shrink: 0;
+  color: #ffffff;
+}
+
+/* MAIN CONTENT ALIGNMENT */
+
+.woi-friends-layout {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 2.1fr)
+    minmax(0, 1fr);
+
+  align-items: start;
+
+  gap: clamp(18px, 1.8vw, 30px);
+}
+
+.woi-friends-directory {
+  min-width: 0;
+}
+
+/* REALISTIC MIRROR SEARCH BAR */
+
+.woi-dashboard .woi-friends-search {
+  position: relative;
+  isolation: isolate;
+
+  display: flex;
+  align-items: center;
+
+  gap: 13px;
+
+  width: 100%;
+  height: var(--woi-search-height);
+
+  box-sizing: border-box;
+  padding: 0 20px;
+
+  border: 1px solid #bacdc4;
+  border-radius: 999px;
+
+  background:
+    radial-gradient(
+      ellipse 16% 6% at 40% 0%,
+      #ffffff,
+      #d9fff488 25%,
+      transparent 100%
+    ),
+    radial-gradient(
+      ellipse 15% 7% at 86% 100%,
+      #c7ffe3aa,
+      #7dffba22 45%,
+      transparent 100%
+    ),
+    linear-gradient(
+      180deg,
+      #a8bcb644 0%,
+      #3b4c4466 12%,
+      #08130ef5 38%,
+      #030906f5 65%,
+      #43584a66 100%
+    );
+
+  box-shadow:
+    inset 0 2px 6px #ffffff44,
+    inset 0 -2px 7px #ffffff25,
+    0 0 2px #ffffff4d,
+    0 4px 16px #00000055;
+
+  backdrop-filter: blur(12px);
+
+  transition:
+    box-shadow 0.3s ease,
+    border-color 0.3s ease;
+}
+
+.woi-dashboard .woi-friends-search:focus-within {
+  border-color: #eafff5;
+
+  box-shadow:
+    inset 0 2px 8px #ffffff66,
+    inset 0 -2px 8px #b8ffdb44,
+    0 0 5px #ffffff88,
+    0 0 15px #00e6a066,
+    0 0 30px #00d68f33;
+}
+
+.woi-friends-search > svg {
+  width: 22px;
+  height: 22px;
+
+  flex-shrink: 0;
+  color: #ffffff;
+}
+
+.woi-dashboard .woi-friends-search input {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+
+  padding: 0 !important;
+  margin: 0;
+
+  border: none !important;
+  outline: none !important;
+
+  box-shadow: none !important;
+  background: transparent !important;
+
+  color: #f5faf7;
+
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.4;
+
+  text-align: left;
+}
+
+.woi-friends-search input::placeholder {
+  color: #d5dfda;
+
+  font-weight: 400;
+}
+
+.woi-friends-search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.woi-dashboard .woi-friends-clear {
+  padding: 6px;
+
+  border: none !important;
+  background: transparent !important;
+
+  color: #d8e9df;
+
+  font-family: inherit;
+  font-size: 13px;
+
+  cursor: pointer;
+}
+
+/* FRIENDS SECTION HEADING */
+
+.woi-friends-list-header {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+
+  margin: 20px 0 12px;
+}
+
+.woi-friends-list-header h2 {
+  margin: 0;
+
+  color: #ffffff;
+
+  font-size: clamp(18px, 1.45vw, 23px);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.3;
+
+  text-align: left;
+}
+
+/* TWO-COLUMN FRIEND CARD GRID */
+
+.woi-friends-card-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+
+  align-items: stretch;
+
+  gap: clamp(12px, 1.2vw, 20px);
+}
+
+/* GLASS IMAGE LAYERS */
+
+.woi-friends-surface {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+
+  max-width: none;
+  max-height: none;
+
+  display: block;
+
+  object-fit: fill;
+
+  pointer-events: none;
+  user-select: none;
+
+  transition: filter 0.3s ease;
+}
+
+/* INDIVIDUAL FRIEND CARDS */
+
+.woi-dashboard .woi-friends-card {
+  position: relative;
+  isolation: isolate;
+
+  display: grid;
+  grid-template-columns:
+    auto
+    minmax(0, 1fr)
+    auto;
+
+  align-items: center;
+
+  gap: clamp(9px, 0.9vw, 14px);
+
+  width: 100%;
+  min-width: 0;
+
+  min-height: clamp(108px, 9.7vw, 148px);
+
+  box-sizing: border-box;
+
+  padding:
+    18px
+    clamp(14px, 1.3vw, 21px);
+
+  border: none !important;
+  border-radius: 22px;
+
+  box-shadow: none !important;
+  background: transparent !important;
+
+  transition: transform 0.3s ease;
+}
+
+/* COMPENSATE FOR TRANSPARENT IMAGE MARGINS */
+
+.woi-friends-card > .woi-friends-surface {
+  inset: -5% -1%;
+
+  width: 102%;
+  height: 110%;
+}
+
+.woi-friends-card > :not(.woi-friends-surface) {
+  position: relative;
+  z-index: 2;
+}
+
+@media (hover: hover) {
+  .woi-friends-card:hover {
+    transform: translateY(-3px);
+  }
+
+  .woi-friends-card:hover .woi-friends-surface {
+    filter:
+      brightness(1.17)
+      drop-shadow(0 0 8px #00d79544);
+  }
+}
+
+/* REFINED GLASS AVATAR */
+
+.woi-friends-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: clamp(42px, 4vw, 64px);
+  aspect-ratio: 1;
+
+  flex-shrink: 0;
+
+  border: 1px solid #d1e8dc66;
+  border-radius: 50%;
+
+  background:
+    radial-gradient(
+      circle at 28% 12%,
+      #8dd9bd55,
+      transparent 45%
+    ),
+    linear-gradient(
+      150deg,
+      #2e6450,
+      #0b2c20 52%,
+      #03120c
+    );
+
+  box-shadow:
+    inset 0 1px 5px #ffffff30,
+    inset 0 -3px 7px #00c78518,
+    0 4px 9px #00000040;
+
+  color: #ffffff;
+
+  font-size: clamp(17px, 1.6vw, 23px);
+  font-weight: 550;
+}
+
+/* PERFECT TEXT ALIGNMENT */
+
+.woi-friends-user-info {
+  display: flex;
+  flex-direction: column;
+
+  align-items: flex-start;
+  justify-content: center;
+
+  gap: 5px;
+
+  min-width: 0;
+  text-align: left;
+}
+
+.woi-friends-user-info strong {
+  display: block;
+  width: 100%;
+
+  margin: 0;
+  padding: 0;
+
+  font-family: inherit;
+  font-size: clamp(15px, 1.2vw, 19px);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+
+  color: #ffffff;
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.woi-friends-user-info small {
+  max-width: 100%;
+
+  font-size: 11px;
+  font-weight: 400;
+
+  color: #afc1b8;
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* PRESENCE STATUS */
+
+.woi-friends-presence {
+  display: flex;
+  align-items: center;
+
+  gap: 7px;
+
+  color: #d1ded7;
+
+  font-size: clamp(12px, 1vw, 14px);
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+.woi-friends-dot {
+  display: block;
+
+  width: 9px;
+  height: 9px;
+
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.woi-friends-dot.online {
+  background: #00e975;
+  box-shadow: 0 0 7px #00e97555;
+}
+
+.woi-friends-dot.offline {
+  background: #a7b1ac;
+}
+
+.woi-friends-dot.unknown {
+  background: #d4ad65;
+}
+
+/* START CHAT CONTROL */
+
+.woi-friends-card-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding-left: clamp(8px, 0.9vw, 14px);
+
+  border-left: 1px solid #ffffff20;
+}
+
+.woi-dashboard .woi-friends-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 7px;
+
+  min-height: 37px;
+
+  padding: 8px 12px;
+
+  border: 1px solid #d4ded8aa;
+  border-radius: 999px;
+
+  background:
+    radial-gradient(
+      ellipse 32% 8% at 35% 0%,
+      #ffffff60,
+      transparent
+    ),
+    linear-gradient(
+      180deg,
+      #ffffff24 0%,
+      #15261e 20%,
+      #030b07 55%,
+      #203f2e 100%
+    ) !important;
+
+  box-shadow:
+    inset 0 1px 3px #ffffff35,
+    inset 0 -2px 5px #ffffff15,
+    0 2px 6px #0000005c;
+
+  color: #ffffff;
+
+  font-family: inherit;
+  font-size: clamp(11px, 0.95vw, 14px);
+  font-weight: 500;
+  white-space: nowrap;
+  line-height: 1.2;
+
+  cursor: pointer;
+
+  transition:
+    background 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease,
+    transform 0.25s ease;
+}
+
+.woi-friends-button svg {
+  width: 17px;
+  height: 17px;
+
+  flex-shrink: 0;
+}
+
+@media (hover: hover) {
+  .woi-dashboard .woi-friends-button:hover:not(:disabled) {
+    border-color: #aaffd8;
+
+    background:
+      linear-gradient(
+        180deg,
+        #2a7154,
+        #063120 48%,
+        #194b33
+      ) !important;
+
+    box-shadow:
+      inset 0 1px 5px #ffffff44,
+      inset 0 -2px 7px #00ffa333,
+      0 0 12px #00d78e33;
+
+    transform: translateY(-1px);
+  }
+}
+
+.woi-dashboard .woi-friends-button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.woi-dashboard .woi-friends-button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* PENDING REQUESTS PANEL */
+
+.woi-dashboard .woi-friends-pending {
+  position: relative;
+  isolation: isolate;
+
+  width: 100%;
+  min-width: 0;
+
+  min-height: clamp(285px, 26vw, 390px);
+
+  margin-top: calc(var(--woi-search-height) - 3px);
+
+  box-sizing: border-box;
+
+  padding:
+    clamp(28px, 2.4vw, 36px)
+    clamp(23px, 2.15vw, 34px);
+
+  border: none !important;
+  border-radius: 28px;
+
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* COMPACT SIZE WHEN THERE ARE NO REQUESTS */
+
+.woi-dashboard .woi-friends-pending:has(
+  .woi-friends-pending-empty
+) {
+  min-height: 255px;
+}
+
+.woi-friends-pending > .woi-friends-surface {
+  inset: -3% -3%;
+
+  width: 106%;
+  height: 106%;
+}
+
+.woi-friends-pending-content {
+  position: relative;
+  z-index: 2;
+
+  width: 100%;
+  min-width: 0;
+}
+
+.woi-friends-pending-heading {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+
+  gap: 12px;
+
+  margin-bottom: 20px;
+
+  text-align: left;
+}
+
+.woi-friends-pending-heading svg {
+  width: 24px;
+  height: 24px;
+
+  flex-shrink: 0;
+  color: #ffffff;
+}
+
+.woi-friends-pending-heading h2 {
+  margin: 0;
+
+  font-family: inherit;
+
+  font-size: clamp(17px, 1.5vw, 23px);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.3;
+
+  color: #ffffff;
+}
+
+/* PENDING REQUEST ROWS */
+
+.woi-friends-pending-list {
+  display: flex;
+  flex-direction: column;
+
+  gap: 12px;
+}
+
+.woi-friends-pending-card {
+  display: flex;
+  align-items: center;
+
+  gap: 13px;
+
+  min-width: 0;
+
+  padding: 14px;
+
+  border: 1px solid #c8ded45c;
+  border-radius: 18px;
+
+  background:
+    radial-gradient(
+      ellipse at 80% 0%,
+      #ffffff12,
+      transparent 60%
+    ),
+    linear-gradient(
+      145deg,
+      #304d3e66,
+      #06170fee 45%,
+      #25453877
+    );
+
+  box-shadow:
+    inset 0 1px 4px #ffffff18,
+    inset 0 -2px 5px #ffffff0d,
+    0 3px 8px #00000030;
+
+  transition:
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+@media (hover: hover) {
+  .woi-friends-pending-card:hover {
+    border-color: #c1efda99;
+
+    box-shadow:
+      inset 0 1px 6px #ffffff25,
+      0 0 8px #00c57d20;
+  }
+}
+
+.woi-friends-pending-card .woi-friends-avatar {
+  width: clamp(40px, 3.8vw, 60px);
+}
+
+.woi-friends-pending-status {
+  color: #d4e0d9;
+
+  font-size: clamp(12px, 1vw, 15px);
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+/* EMPTY STATES */
+
+.woi-friends-empty {
+  display: flex;
+  flex-direction: column;
+
+  align-items: center;
+  justify-content: center;
+
+  gap: 12px;
+
+  min-height: 155px;
+  padding: 24px;
+
+  border: 1px solid #ffffff20;
+  border-radius: 20px;
+
+  background: #020b07bb;
+  backdrop-filter: blur(10px);
+
+  text-align: center;
+  color: #bfcec5;
+}
+
+.woi-friends-empty h3 {
+  margin: 0;
+
+  color: #ffffff;
+  font-size: 17px;
+  font-weight: 550;
+}
+
+.woi-friends-empty p {
+  margin: 0;
+
+  color: #bfcec5;
+  font-size: 14px;
+}
+
+.woi-friends-pending-empty {
+  display: flex;
+  flex-direction: column;
+
+  align-items: center;
+  justify-content: center;
+
+  gap: 12px;
+
+  min-height: 140px;
+
+  color: #acbeb4;
+  text-align: center;
+}
+
+.woi-friends-pending-empty p {
+  margin: 0;
+
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.woi-friends-pending-empty svg {
+  opacity: 0.8;
+}
+
+/* KEYBOARD ACCESSIBILITY */
+
+.woi-friends-button:focus-visible,
+.woi-friends-clear:focus-visible {
+  outline: 2px solid #e1fff0;
+  outline-offset: 3px;
+}
+
+/* TABLET RESPONSIVENESS */
+
+@media (max-width: 1100px) {
+  .woi-friends-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .woi-dashboard .woi-friends-pending {
+    margin-top: 0;
+    min-height: 250px;
+  }
+
+  .woi-friends-avatar {
+    width: 52px;
+  }
+
+  .woi-friends-user-info strong {
+    font-size: 16px;
+  }
+}
+
+/* MOBILE RESPONSIVENESS */
+
+@media (max-width: 560px) {
+  .woi-dashboard .woi-friends-page {
+    padding: 20px 12px;
+  }
+
+  .woi-friends-heading h1 {
+    font-size: 29px;
+  }
+
+  .woi-friends-card-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .woi-dashboard .woi-friends-card {
+    min-height: 108px;
+    padding: 15px 12px;
+  }
+
+  .woi-friends-avatar {
+    width: 44px;
+  }
+
+  .woi-friends-card-action {
+    padding-left: 7px;
+  }
+
+  .woi-dashboard .woi-friends-button {
+    padding: 8px;
+    font-size: 11px;
+  }
+
+  .woi-friends-button svg {
+    width: 15px;
+    height: 15px;
+  }
+}
+
+/* REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+  .woi-friends-card,
+  .woi-friends-surface,
+  .woi-friends-button,
+  .woi-friends-search,
+  .woi-friends-pending-card {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+/* =============================================
+   WORLD OF INFINITY
+   FRIENDS — PREMIUM EMERALD CRYSTAL
+   ============================================= */
+
+
+/* FRIEND CARDS AND PENDING REQUEST CARDS */
+
+.woi-dashboard .woi-friends-page :is(
+  .woi-friends-card,
+  .woi-friends-pending-card
+) {
+
+  position: relative;
+
+  isolation: isolate;
+
+  border-radius: 26px !important;
+
+  background: transparent !important;
+
+  border: none !important;
+
+  box-shadow: none !important;
+
+  transform: none !important;
+
+  animation: none !important;
+
+  transition: none !important;
+}
+
+
+/* REMOVE DUPLICATE SURFACE IMAGE */
+
+.woi-dashboard .woi-friends-page
+.woi-friends-card > .woi-friends-surface {
+
+  display: none !important;
+}
+
+
+/* RECTANGULAR GEMSTONE MATERIAL */
+
+.woi-dashboard .woi-friends-page :is(
+  .woi-friends-card,
+  .woi-friends-pending-card
+)::before {
+
+  content: "" !important;
+
+  position: absolute;
+
+  inset: -5px -3px;
+
+  z-index: -1;
+
+  border: 1px solid transparent !important;
+
+  border-image-source:
+    url("../assets/friends-glass-card.png") !important;
+
+  border-image-slice:
+    175 160 155 160 fill !important;
+
+  border-image-width:
+    25px 23px 25px 23px !important;
+
+  border-image-repeat: stretch !important;
+
+  background: transparent !important;
+
+  box-shadow: none !important;
+
+  pointer-events: none;
+
+  animation: none !important;
+}
+
+
+/* PROFESSIONAL CARD REFLECTION */
+
+.woi-dashboard .woi-friends-page :is(
+  .woi-friends-card,
+  .woi-friends-pending-card
+)::after {
+
+  content: "" !important;
+
+  position: absolute;
+
+  inset: 5px;
+
+  z-index: -1;
+
+  border-radius: 22px;
+
+  background:
+
+    radial-gradient(
+      ellipse 30% 45% at 5% 0%,
+      #c6ffdf45,
+      transparent 80%
+    ),
+
+    radial-gradient(
+      ellipse 30% 45% at 95% 100%,
+      #71ffc745,
+      transparent 80%
+    ) !important;
+
+  opacity: 0;
+
+  pointer-events: none;
+
+  animation: none !important;
+
+  transition: opacity 280ms ease;
+}
+
+
+@media (hover: hover) {
+
+  .woi-dashboard .woi-friends-page :is(
+    .woi-friends-card,
+    .woi-friends-pending-card
+  ):hover::after {
+
+    opacity: 1;
+  }
+
+}
+
+
+/* =============================================
+   PENDING REQUESTS — LARGE GLASS PANEL
+   ============================================= */
+
+.woi-dashboard .woi-friends-page
+.woi-friends-pending {
+
+  position: relative;
+
+  isolation: isolate;
+
+  border-radius: 30px !important;
+
+  border: none !important;
+
+  background: transparent !important;
+
+  box-shadow: none !important;
+}
+
+
+.woi-dashboard .woi-friends-page
+.woi-friends-pending > .woi-friends-surface {
+
+  display: none !important;
+}
+
+
+.woi-dashboard .woi-friends-page
+.woi-friends-pending::before {
+
+  content: "" !important;
+
+  position: absolute;
+
+  inset: -5px;
+
+  z-index: -1;
+
+  border: 1px solid transparent !important;
+
+  border-image-source:
+    url("../assets/friends-glass-panel.png") !important;
+
+  border-image-slice:
+    180 180 180 180 fill !important;
+
+  border-image-width:
+    30px !important;
+
+  border-image-repeat: stretch !important;
+
+  background: transparent !important;
+
+  box-shadow: none !important;
+
+  pointer-events: none;
+
+  animation: none !important;
+}
+
+
+.woi-dashboard .woi-friends-page
+.woi-friends-pending::after {
+
+  content: none !important;
+}
+
+
+/* =============================================
+   EMERALD ACTION BUTTONS
+   ============================================= */
+
+.woi-dashboard .woi-friends-page
+.woi-friends-button {
+
+  position: relative;
+
+  isolation: isolate;
+
+  border-radius: 999px !important;
+
+  background: transparent !important;
+
+  border: none !important;
+
+  box-shadow: none !important;
+
+  transform: none !important;
+
+  filter: none !important;
+
+  animation: none !important;
+}
+
+
+/* NORMAL AND HOVER TEXTURE LAYERS */
+
+.woi-dashboard .woi-friends-page
+.woi-friends-button::before,
+
+.woi-dashboard .woi-friends-page
+.woi-friends-button::after {
+
+  content: "" !important;
+
+  position: absolute;
+
+  inset: 0;
+
+  z-index: -1;
+
+  border: 1px solid transparent !important;
+
+  border-image-slice: 0 35 fill !important;
+
+  border-image-width: 0 20px !important;
+
+  border-image-repeat: stretch !important;
+
+  border-radius: inherit;
+
+  clip-path: inset(0 round 999px);
+
+  background: transparent !important;
+
+  box-shadow: none !important;
+
+  pointer-events: none;
+
+  animation: none !important;
+}
+
+
+/* NORMAL BUTTON */
+
+.woi-dashboard .woi-friends-page
+.woi-friends-button::before {
+
+  border-image-source:
+    var(--emerald-normal) !important;
+
+  opacity: 1;
+}
+
+
+/* HOVER LAYER */
+
+.woi-dashboard .woi-friends-page
+.woi-friends-button::after {
+
+  border-image-source:
+    var(--emerald-hover) !important;
+
+  opacity: 0;
+
+  transition: opacity 220ms ease;
+}
+
+
+@media (hover: hover) {
+
+  .woi-dashboard .woi-friends-page
+  .woi-friends-button:hover:not(:disabled)::after {
+
+    opacity: 1;
+  }
+
+}
+
+
+/* CLICKED BUTTON */
+
+.woi-dashboard .woi-friends-page
+.woi-friends-button:is(
+  :active,
+  :focus-visible
+):not(:disabled)::after {
+
+  border-image-source:
+    var(--emerald-focus) !important;
+
+  opacity: 1;
+
+  filter: brightness(0.88);
+}
+
+
+/* NO BOUNCE OR EXCESSIVE GLOW */
+
+.woi-dashboard .woi-friends-page
+.woi-friends-button:is(:hover, :active) {
+
+  transform: none !important;
+
+  scale: 1 !important;
+
+  box-shadow: none !important;
+
+  animation: none !important;
+}
+
+
+/* DISABLED BUTTONS */
+
+.woi-dashboard .woi-friends-page
+.woi-friends-button:disabled {
+
+  opacity: 0.55;
+
+  cursor: not-allowed;
+}
+
+
+/* REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .woi-dashboard .woi-friends-page
+  .woi-friends-button::after,
+
+  .woi-dashboard .woi-friends-page
+  .woi-friends-card::after,
+
+  .woi-dashboard .woi-friends-page
+  .woi-friends-pending-card::after {
+
+    transition: none !important;
+
+    animation: none !important;
+  }
+
+}

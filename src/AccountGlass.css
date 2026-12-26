@@ -1,0 +1,334 @@
+/* World of Infinity â€” shared Account, Profile and Settings material.
+   Import AFTER GemstoneCards.css and ResponsiveLayout.css.
+   This file is intentionally scoped to these three pages. */
+
+/* 1. Page-specific wallpaper assets */
+main.dashboard.woi-dashboard:has(.woi-account-hub) {
+  --woi-bg-desktop: url("./assets/account-backgrounds/account-desktop.png");
+  --woi-bg-tablet: url("./assets/account-backgrounds/account-tablet.png");
+  --woi-bg-mobile: url("./assets/account-backgrounds/account-mobile.png");
+}
+
+main.dashboard.woi-dashboard:has(.woi-profile-page) {
+  --woi-bg-desktop: url("./assets/account-backgrounds/profile-desktop.png");
+  --woi-bg-tablet: url("./assets/account-backgrounds/profile-tablet.png");
+  --woi-bg-mobile: url("./assets/account-backgrounds/profile-mobile.png");
+}
+
+main.dashboard.woi-dashboard:has(.find-people-page > .settings-grid) {
+  --woi-bg-desktop: url("./assets/account-backgrounds/settings-desktop.png");
+  --woi-bg-tablet: url("./assets/account-backgrounds/settings-tablet.png");
+  --woi-bg-mobile: url("./assets/account-backgrounds/settings-mobile.png");
+}
+
+/* 2. The shared emerald glass material */
+main.dashboard.woi-dashboard:has(
+  :is(.woi-account-hub, .woi-profile-page, .find-people-page > .settings-grid)
+) {
+  --woi-bg-active: var(--woi-bg-desktop);
+  --woi-glass-ink: #f0fff9;
+  --woi-glass-muted: #b6d9ca;
+  --woi-glass-accent: #a0ffd8;
+  --woi-glass-edge: rgba(175, 255, 225, .65);
+
+  /* Translucent tint with specular highlights at opposite curved edges. */
+  --woi-glass-surface:
+    radial-gradient(ellipse at 7% -18%, rgba(216, 255, 244, .32), transparent 45%),
+    radial-gradient(ellipse at 99% 116%, rgba(37, 255, 175, .24), transparent 42%),
+    linear-gradient(155deg, rgba(35, 105, 81, .52),
+      rgba(3, 27, 20, .60) 38%, rgba(3, 21, 15, .65) 72%,
+      rgba(26, 104, 73, .42));
+
+  --woi-glass-rim:
+    inset 0 1px 1px rgba(237, 255, 249, .94),
+    inset 1px 0 2px rgba(198, 255, 232, .55),
+    inset -1px -1px 2px rgba(137, 255, 205, .65),
+    inset 0 4px 9px rgba(178, 255, 226, .24),
+    inset 0 -5px 12px rgba(39, 234, 160, .24),
+    inset 0 0 24px rgba(18, 101, 73, .19),
+    0 10px 30px rgba(0, 0, 0, .38),
+    0 0 10px rgba(45, 230, 161, .12);
+
+  --woi-control-surface:
+    radial-gradient(ellipse at 12% 0%, rgba(218, 255, 244, .28), transparent 56%),
+    linear-gradient(180deg, rgba(59, 147, 113, .46),
+      rgba(5, 37, 27, .67) 45%, rgba(10, 60, 43, .73) 83%,
+      rgba(47, 166, 118, .37));
+
+  --woi-control-rim:
+    inset 0 1px 2px rgba(226, 255, 244, .76),
+    inset 1px 0 3px rgba(175, 255, 218, .35),
+    inset 0 -3px 7px rgba(51, 248, 176, .30),
+    0 3px 9px rgba(0, 0, 0, .30);
+
+  background-color: #03120c !important;
+  background-image: linear-gradient(rgba(0, 11, 6, .10),
+    rgba(0, 11, 6, .19)), var(--woi-bg-active) !important;
+  background-position: center !important;
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+  color: var(--woi-glass-ink);
+}
+
+/* Use portrait artwork on portrait tablets/phones; landscape artwork on
+   wide screens, including a tablet rotated horizontally. */
+@media (min-width: 601px) and (max-width: 1100px) and (orientation: portrait) {
+  main.dashboard.woi-dashboard:has(
+    :is(.woi-account-hub, .woi-profile-page, .find-people-page > .settings-grid)
+  ) { --woi-bg-active: var(--woi-bg-tablet); }
+}
+
+@media (max-width: 600px) and (orientation: portrait) {
+  main.dashboard.woi-dashboard:has(
+    :is(.woi-account-hub, .woi-profile-page, .find-people-page > .settings-grid)
+  ) { --woi-bg-active: var(--woi-bg-mobile); }
+}
+
+/* The dashboard's own layers must not cover the selected wallpaper. */
+main.dashboard.woi-dashboard:has(
+  :is(.woi-account-hub, .woi-profile-page, .find-people-page > .settings-grid)
+) > .dashboard-main,
+main.dashboard.woi-dashboard:has(
+  :is(.woi-account-hub, .woi-profile-page, .find-people-page > .settings-grid)
+) .dashboard-content {
+  background: transparent !important;
+}
+
+/* 3. The actual card surfaces. No overflow:hidden: menus and editors
+   need room to expand. Existing card layout and spacing stay intact. */
+body .woi-dashboard .dashboard-content :is(
+  .woi-account-hub,
+  .woi-profile-glass-card,
+  .find-people-page > .settings-grid > .settings-card,
+  .woi-liquid-card
+) {
+  position: relative;
+  isolation: isolate;
+  color: var(--woi-glass-ink);
+  border-radius: 28px !important;
+  border: 1px solid var(--woi-glass-edge) !important;
+  background: var(--woi-glass-surface) !important;
+  box-shadow: var(--woi-glass-rim) !important;
+  -webkit-backdrop-filter: blur(15px) saturate(1.36);
+  backdrop-filter: blur(15px) saturate(1.36);
+}
+
+/* Only replace the old pre-rendered gemstone overlays on these cards;
+   leave the rest of the website's gemstone treatment untouched. */
+body .woi-dashboard .dashboard-content :is(
+  .woi-account-hub,
+  .find-people-page > .settings-grid > .settings-card,
+  .woi-account-option:not(.woi-account-logout)
+)::before,
+body .woi-dashboard .dashboard-content :is(
+  .woi-account-hub,
+  .find-people-page > .settings-grid > .settings-card,
+  .woi-account-option:not(.woi-account-logout)
+)::after {
+  content: none !important;
+}
+
+/* 4. Buttons, pencils and profile menus */
+body .woi-dashboard .dashboard-content :is(
+  .woi-account-option:not(.woi-account-logout),
+  .woi-profile-pencil,
+  .woi-profile-button:not(.woi-profile-danger-button),
+  .woi-liquid-control
+) {
+  border: 1px solid rgba(181, 255, 227, .52) !important;
+  background: var(--woi-control-surface) !important;
+  box-shadow: var(--woi-control-rim) !important;
+  color: var(--woi-glass-ink) !important;
+  transition: filter .18s ease, border-color .18s ease;
+}
+
+body .woi-dashboard .dashboard-content :is(
+  .woi-account-option:not(.woi-account-logout),
+  .woi-profile-pencil,
+  .woi-profile-button:not(.woi-profile-danger-button),
+  .woi-liquid-control
+):enabled:hover {
+  border-color: #caffeb !important;
+  filter: brightness(1.14) !important;
+}
+
+body .woi-dashboard .dashboard-content :is(
+  .woi-account-option:not(.woi-account-logout),
+  .woi-profile-pencil,
+  .woi-profile-button,
+  .woi-liquid-control
+):focus-visible {
+  outline: 2px solid #cbffeb !important;
+  outline-offset: 3px;
+}
+
+body .woi-dashboard .dashboard-content :is(
+  .woi-profile-photo-menu, .woi-profile-dialog, .woi-logout-dialog
+) {
+  border: 1px solid rgba(193, 255, 232, .72) !important;
+  background:
+    radial-gradient(ellipse at 7% -15%, rgba(204, 255, 237, .31), transparent 55%),
+    linear-gradient(155deg, rgba(22, 79, 57, .84),
+      rgba(3, 27, 20, .91) 55%, rgba(17, 73, 52, .86)) !important;
+  box-shadow: var(--woi-glass-rim), 0 18px 48px rgba(0, 0, 0, .62) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.35);
+  backdrop-filter: blur(18px) saturate(1.35);
+}
+
+/* 5. Destructive actions remain distinguishable and red. */
+body .woi-dashboard .dashboard-content :is(
+  .woi-account-option.woi-account-logout,
+  .woi-profile-danger-button,
+  .woi-logout-actions .woi-confirm-logout
+) {
+  color: #ffced6 !important;
+  border: 1px solid rgba(255, 153, 173, .56) !important;
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(255, 188, 197, .22), transparent 55%),
+    linear-gradient(160deg, rgba(112, 44, 57, .67),
+      rgba(50, 13, 24, .76) 63%, rgba(103, 29, 48, .63)) !important;
+  box-shadow: inset 0 1px 3px rgba(255, 221, 228, .48),
+    inset 0 -3px 8px rgba(255, 79, 115, .20), 0 4px 12px rgba(0, 0, 0, .28) !important;
+}
+
+/* 6. Small-screen radius and reduced motion */
+@media (max-width: 600px) {
+  body .woi-dashboard .dashboard-content :is(
+    .woi-account-hub, .woi-profile-glass-card,
+    .find-people-page > .settings-grid > .settings-card, .woi-liquid-card
+  ) { border-radius: 23px !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body .woi-dashboard .dashboard-content :is(
+    .woi-account-option, .woi-profile-pencil,
+    .woi-profile-button, .woi-liquid-control
+  ) { transition: none !important; animation: none !important; }
+}
+
+/* ACCOUNT SECTION — FINAL GLASS LAYOUT */
+
+.woi-dashboard .woi-preferences-nav {
+  display: none !important;
+}
+
+
+/* RESPONSIVE BACKGROUND */
+
+body main.woi-dashboard:has(
+  :is(.woi-account-v3, .woi-profile-v3, .woi-settings-v3)
+) {
+  background-image: var(--woi-bg-active) !important;
+  background-size: 100% 100% !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+}
+
+
+/* PAGE SCROLLING */
+
+body main.woi-dashboard:has(
+  :is(.woi-account-v3, .woi-profile-v3, .woi-settings-v3)
+) > .dashboard-main {
+  background: transparent !important;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+body main.woi-dashboard:has(
+  :is(.woi-account-v3, .woi-profile-v3, .woi-settings-v3)
+) .dashboard-content {
+  background: transparent !important;
+  justify-content: flex-start !important;
+  flex: 1 0 auto;
+  padding: 0 !important;
+}
+
+body main.woi-dashboard .dashboard-content :is(
+  .woi-account-v3,
+  .woi-profile-v3,
+  .woi-settings-v3,
+  .woi-settings-v3-content
+) {
+  background: transparent !important;
+}
+
+
+/* PROPER PAGE SPACING */
+
+body main.woi-dashboard .dashboard-content :is(
+  .woi-account-v3-content,
+  .woi-profile-v3-content,
+  .woi-settings-v3 .find-people-page.woi-settings-v3-content
+) {
+  padding: clamp(16px, 3vw, 36px)
+    clamp(8px, 2vw, 24px) 24px !important;
+}
+
+
+/* EXACT SETTINGS GLASS MATERIAL */
+
+body main.dashboard.woi-dashboard .dashboard-content :is(
+  .woi-account-v3 .woi-account-hub,
+  .woi-account-v3 .woi-account-v3-action:not(.woi-account-v3-logout),
+  .woi-profile-v3 .woi-profile-glass-card,
+  .woi-settings-v3 .settings-grid > .settings-card
+) {
+  background: var(--woi-control-surface) !important;
+  box-shadow: var(--woi-control-rim) !important;
+  border: 1px solid rgba(181, 255, 227, .52) !important;
+  border-radius: 24px !important;
+
+  backdrop-filter: blur(15px) saturate(1.36);
+  -webkit-backdrop-filter: blur(15px) saturate(1.36);
+}
+
+
+/* RED GLASS LOGOUT CARD */
+
+body main.dashboard.woi-dashboard .dashboard-content
+.woi-account-v3 button.woi-account-v3-logout {
+  background:
+    radial-gradient(
+      ellipse at 12% 0%,
+      rgba(255, 218, 226, .28),
+      transparent 56%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(147, 59, 78, .46),
+      rgba(37, 5, 15, .67) 45%,
+      rgba(60, 10, 24, .73) 83%,
+      rgba(166, 47, 77, .37)
+    ) !important;
+
+  box-shadow:
+    inset 0 1px 2px rgba(255, 226, 232, .76),
+    inset 1px 0 3px rgba(255, 175, 190, .35),
+    inset 0 -3px 7px rgba(248, 51, 104, .30),
+    0 3px 9px rgba(0, 0, 0, .30) !important;
+
+  border: 1px solid rgba(255, 181, 195, .52) !important;
+  border-radius: 24px !important;
+}
+
+
+/* MOBILE RESPONSIVENESS */
+
+@media (max-width: 600px) {
+
+  body main.woi-dashboard:has(
+    :is(.woi-account-v3, .woi-profile-v3, .woi-settings-v3)
+  ) {
+    background-image: var(--woi-bg-mobile) !important;
+  }
+
+  body main.woi-dashboard .dashboard-content :is(
+    .woi-account-v3-content,
+    .woi-profile-v3-content,
+    .woi-settings-v3 .find-people-page.woi-settings-v3-content
+  ) {
+    padding: 16px 5px 22px !important;
+  }
+}

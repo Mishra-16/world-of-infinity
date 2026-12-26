@@ -1,0 +1,253 @@
+
+/* Shared media and action menu */
+body .woi-message-action-menu.woi-action-menu {
+  width:min(286px,calc(100vw - 20px));
+  padding:8px; gap:6px; border-radius:21px;
+  color:#edf9f5; border:1px solid #dcfff04a;
+  background:radial-gradient(ellipse at 8% -15%,#6ad6b429,transparent 55%),
+    linear-gradient(155deg,#0a211eed,#05110ff5);
+  backdrop-filter:blur(28px) saturate(110%);
+  -webkit-backdrop-filter:blur(28px) saturate(110%);
+  box-shadow:inset 0 1px 1px #edfff955,inset 0 -1px 2px #49deb72b,0 16px 48px #0008;
+  overscroll-behavior:contain;
+}
+body .woi-action-menu .woi-quick-reactions {
+  display:grid; grid-template-columns:repeat(7,minmax(0,1fr));
+  gap:0; padding:3px; border-radius:14px;
+  border:1px solid #dcfff01c;
+  background:linear-gradient(#ffffff08,#0003),#0209078c;
+  box-shadow:inset 0 1px 4px #0005;
+}
+body .woi-action-menu .woi-quick-reactions button {
+  display:grid; place-items:center; height:36px; min-width:0; padding:0;
+  font-size:19px; line-height:1; border-radius:50%; box-sizing:border-box;
+}
+body .woi-action-menu .woi-action-list {gap:1px}
+body .woi-action-menu .woi-action-list > .woi-action-option {
+  display:grid; grid-template-columns:20px minmax(0,1fr);
+  align-items:center; justify-items:start; gap:12px; box-sizing:border-box;
+  font-size:14px; font-weight:500; line-height:20px; letter-spacing:.01em;
+  min-height:39px; padding:8px 12px; border-radius:11px;
+}
+body .woi-action-menu .woi-action-option svg {
+  width:18px; height:18px; justify-self:center; color:#bbdbd1;
+}
+body .woi-action-menu .woi-action-list .is-danger {margin-top:4px;color:#ffabae}
+body .woi-action-menu .is-danger svg {color:inherit}
+body .woi-action-menu button:is(:hover,:focus-visible,[aria-pressed="true"]) {
+  background:linear-gradient(110deg,#65f8cb29,#5ae4c012);
+  box-shadow:inset 0 1px 1px #ffffff19;
+  border-color:#adffe32e;
+}
+body .woi-action-menu .is-danger:is(:hover,:focus-visible) {
+  background:#ff6d791c; border-color:#ff86913b; color:#ffc3c7;
+}
+body .woi-action-menu button:focus-visible {outline:2px solid #86f2cd;outline-offset:-2px}
+@media(pointer:coarse) {
+  body .woi-action-menu .woi-action-list > .woi-action-option {min-height:44px}
+}
+
+/* Scope to media, leaving replies without attachments alone. */
+body .woi-dashboard .dashboard-content .woi-chat-window
+.woi-chat-history .woi-message-bubble:has(.mvThumb) {
+  display:grid!important; grid-template-columns:minmax(0,1fr)!important;
+  box-sizing:border-box!important; gap:7px!important; padding:8px!important;
+  width:min(344px,100%)!important; max-width:min(84%,344px)!important;
+  min-width:0!important; border-radius:19px!important;
+  background:linear-gradient(135deg,#153c33ee,#071b17f5 80%)!important;
+}
+body .woi-dashboard .dashboard-content .woi-chat-window
+.woi-message-bubble:has(.mvThumb) > :is(.woi-quote-card,.mvThumb,p,.woi-message-time) {
+  grid-column:1/-1!important; min-width:0!important; box-sizing:border-box;
+}
+body .woi-chat-history .woi-message-bubble .mvThumb {
+  position:relative; display:grid; place-items:center;
+  width:100%!important; border-radius:13px; overflow:hidden;
+  background:#030907; line-height:0;
+}
+body .woi-chat-history .mvThumb > :not(button):not(dialog) {
+  width:100%!important; max-width:100%!important; min-width:0; margin:0!important;
+}
+body .woi-chat-history .mvThumb :is(img,video) {
+  display:block; width:100%!important; max-width:100%!important;
+  height:auto!important; max-height:min(42dvh,340px)!important;
+  object-fit:contain!important; margin:auto!important;
+}
+body .woi-chat-history .mvThumb > button[aria-label="Open media viewer"] {
+  width:34px; height:34px; top:8px; right:8px; border:1px solid #ffffff50;
+  background:#03100ecc; color:white; padding:0;
+}
+body .woi-dashboard .dashboard-content .woi-chat-window
+.woi-chat-history .woi-message-bubble:has(.mvThumb) > p {
+  width:100%!important; text-align:left; padding:2px 6px 0!important;
+  line-height:1.45!important; font-size:15px; overflow-wrap:anywhere;
+}
+body .woi-chat-history .woi-message-bubble:has(.mvThumb) > p:empty {display:none!important}
+body .woi-dashboard .dashboard-content .woi-chat-window
+.woi-chat-history .woi-message-bubble:has(.mvThumb) > .woi-message-time {
+  justify-self:end!important; justify-content:flex-end!important; align-items:center;
+  gap:6px; padding:0 4px 1px; font-size:11px!important; font-variant-numeric:tabular-nums;
+}
+
+/* Editor shell and header */
+body :is(dialog,[role="dialog"],.lensCard,.lensDialog,.lensModal):has(.ed > .edTools) {
+  box-sizing:border-box!important; width:min(674px,calc(100vw - 24px))!important;
+  max-width:calc(100vw - 24px)!important; max-height:calc(100dvh - 24px)!important;
+  overflow-y:auto!important; overscroll-behavior:contain; scrollbar-width:thin;
+  padding:clamp(12px,2vw,18px)!important;
+  border:1px solid #cdf9ef50!important; border-radius:24px!important;
+  background:radial-gradient(ellipse at top left,#38675e4a,transparent 45%),
+    linear-gradient(155deg,#0a201ef7,#040e0df7)!important;
+  color:#f2fffc; box-shadow:inset 0 1px 2px #eafff95c,inset 0 -1px 2px #81ffd527,0 22px 74px #0009!important;
+  -webkit-backdrop-filter:blur(26px); backdrop-filter:blur(26px);
+}
+body dialog:has(.ed)::backdrop {background:#010708ac;backdrop-filter:blur(12px)}
+body :has(> .ed) > :is(header,.lensHead,.lensHeader,.lensTop) {
+  display:flex!important; align-items:center!important; gap:10px!important;
+  min-height:36px; margin:0 0 12px!important; padding:0!important;
+}
+body :has(> .ed) > :is(header,.lensHead,.lensHeader,.lensTop) > :is(h2,h3,strong,b) {
+  margin:0; flex:1; font:600 17px/1.3 system-ui; text-align:left;
+}
+body :has(> .ed) > :is(header,.lensHead,.lensHeader,.lensTop) > small {
+  margin-left:auto; font-size:12px; color:#b3cec6; font-variant-numeric:tabular-nums;
+}
+body :has(> .ed) > :is(header,.lensHead,.lensHeader,.lensTop) > button {
+  order:3; width:34px!important; height:34px!important; padding:0!important;
+  display:grid; place-items:center; background:#ffffff0d!important;
+  border:1px solid #dffff52e!important; border-radius:50%!important;
+}
+body .ed:has(> .edTools) {
+  display:flex!important; flex-direction:column; gap:12px!important;
+  width:100%; min-width:0; box-sizing:border-box;
+}
+body .ed > .edTools {
+  display:grid!important; grid-template-columns:repeat(11,minmax(0,1fr))!important;
+  align-items:center; gap:3px!important; height:auto!important; min-height:0!important;
+  box-sizing:border-box; width:100%!important; padding:5px!important; margin:0!important;
+  border-radius:16px!important; border:1px solid #dffff528!important;
+  border-image:none!important; clip-path:none!important;
+  background:linear-gradient(#ffffff07,#0002),#020907cd!important;
+  box-shadow:inset 0 1px 2px #ffffff17,0 1px 0 #ffffff0a!important;
+}
+body .ed > .edTools::before, body .ed > .edTools::after {content:none!important}
+body .ed .edTools > button {
+  display:grid!important; place-items:center; width:100%!important; height:38px!important;
+  min-width:0!important; margin:0!important; padding:0!important; box-sizing:border-box;
+  color:#d7ece6!important; border:1px solid transparent!important; border-radius:10px!important;
+  background:transparent!important; box-shadow:none!important; cursor:pointer;
+}
+body .ed .edTools > button svg {display:block; width:19px; height:19px; pointer-events:none}
+body .ed .edTools > button:disabled {opacity:.32!important;cursor:default}
+body .ed .edTools > button:not(:disabled):is(:hover,:focus-visible,[aria-pressed=true]),
+body .ed .edOpts > button[aria-pressed=true] {
+  background:#65f7ce1c!important; border-color:#aeffe042!important; color:#9bffdc!important;
+  box-shadow:inset 0 1px 2px #dcfff828!important;
+}
+body .ed > .edStage {
+  display:grid!important; place-items:center!important; width:100%!important; min-width:0;
+  min-height:0!important; height:auto!important; padding:0!important; margin:0!important;
+  background:#020706!important; border:0!important; border-radius:15px!important;
+  box-shadow:0 0 0 1px #ffffff1c; overflow:hidden;
+}
+body .ed > .edStage > canvas {
+  display:block!important; width:auto!important; height:auto!important; max-width:100%!important;
+  max-height:min(51dvh,450px)!important; margin:auto!important; padding:0!important;
+  border:0!important; aspect-ratio:auto!important; touch-action:none;
+}
+body .ed > .edOpts {display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:0}
+body .ed .edOpts input:is([type=range],[placeholder]) {flex:1; min-width:64px; accent-color:#5aebbb}
+body .ed > .lensFoot {
+  display:grid!important; grid-template-columns:minmax(0,1fr) 44px!important;
+  align-items:center!important; gap:10px!important; padding:0!important; margin:0!important;
+  width:100%; box-sizing:border-box;
+}
+body .ed .lensFoot textarea {
+  width:100%!important; min-width:0!important; height:44px!important; min-height:44px!important;
+  margin:0!important; padding:11px 16px!important; font:400 15px/20px system-ui!important;
+  border-radius:22px!important; box-sizing:border-box; resize:none;
+  color:#f1fffa; overflow-y:auto;
+}
+body .ed .lensFoot textarea:focus {outline:1px solid #73f8d3;outline-offset:1px}
+body .ed .lensFoot button.lensAction {
+  display:grid!important; place-items:center; padding:0!important; margin:0!important;
+  width:44px!important; height:44px!important; border-radius:50%!important;
+  background:linear-gradient(145deg,#368a77,#09634e)!important;
+  box-shadow:inset 0 1px 3px #ffffff80,inset 0 -2px 5px #57ffc83d!important;
+  border:1px solid #91f8d374!important; color:white;
+}
+body .ed .lensFoot button.lensAction svg {width:20px;height:20px}
+body .ed .lensFoot button.lensAction:not(:disabled):hover {filter:brightness(1.18)}
+@media(max-width:560px) {
+  body .ed > .edTools {grid-template-columns:repeat(6,minmax(0,1fr))!important}
+  body .ed > .edStage > canvas {max-height:40dvh!important}
+  body .ed .lensFoot textarea {font-size:16px!important}
+}
+
+/* FIX — FULL PHOTO AND VIDEO PREVIEW */
+
+body .ed > .edStage {
+  position: relative !important;
+
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+
+  width: 100% !important;
+
+  height: clamp(220px, 45dvh, 420px) !important;
+  min-height: 220px !important;
+
+  flex-shrink: 0 !important;
+
+  box-sizing: border-box !important;
+
+  padding: 0 !important;
+  margin: 0 !important;
+
+  overflow: hidden !important;
+
+  border-radius: 16px !important;
+
+  background: rgba(0, 8, 7, 0.85) !important;
+
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+
+  box-shadow:
+    inset 0 2px 8px rgba(0, 0, 0, 0.35),
+    0 1px 2px rgba(255, 255, 255, 0.08) !important;
+}
+
+/* Preserve original image proportions */
+
+body .ed > .edStage > canvas {
+  position: static !important;
+
+  display: block !important;
+
+  width: auto !important;
+  height: auto !important;
+
+  max-width: 100% !important;
+  max-height: 100% !important;
+
+  min-width: 0 !important;
+  min-height: 0 !important;
+
+  object-fit: contain !important;
+
+  margin: auto !important;
+
+  border: none !important;
+
+  border-radius: 10px !important;
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+  body .ed > .edStage {
+    height: clamp(180px, 38dvh, 320px) !important;
+    min-height: 180px !important;
+  }
+}

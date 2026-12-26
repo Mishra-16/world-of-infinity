@@ -1,5 +1,43 @@
 import { useState } from 'react'
 import Icon from '../components/Icon'
+import './GroupsPage.css'
+import AvatarContent from '../components/AvatarContent'
+
+function getInitials(name = '') {
+  const words = String(name)
+    .trim()
+    .split(/[\s_-]+/)
+    .filter(Boolean)
+
+  if (!words.length) return '?'
+
+  if (words.length === 1) {
+    return words[0].slice(0, 2).toUpperCase()
+  }
+
+  return words
+    .slice(0, 2)
+    .map((word) => word[0])
+    .join('')
+    .toUpperCase()
+}
+
+function GroupAvatar({ name, large = false, user }) {
+  return (
+    <span
+      className={`woi-group-avatar ${
+        large ? 'woi-group-avatar--large' : ''
+      }`}
+      aria-hidden="true"
+      style={{ position: 'relative' }}
+    >
+      <AvatarContent
+        user={user}
+        fallback={getInitials(name)}
+      />
+    </span>
+  )
+}
 
 function GroupsPage({
   approvedFriends = [],
@@ -7,76 +45,94 @@ function GroupsPage({
   onCreateGroup,
   onOpenGroup,
 }) {
+  const [previewGroupId, setPreviewGroupId] = useState(null)
   const [groupName, setGroupName] = useState('')
   const [selectedMembers, setSelectedMembers] = useState([])
   const [showCreateForm, setShowCreateForm] = useState(false)
   const [error, setError] = useState('')
   const [isCreating, setIsCreating] = useState(false)
 
-  // Select or remove a group member
-  function handleSelectMember(username) {
+  const selectedGroup =
+  groups.find((group) => group.id === previewGroupId) ||
+  null
+
+  // Member details contain permanent user IDs
+  const members = selectedGroup?.memberDetails || []
+
+  function handleSelectMember(memberId) {
     setSelectedMembers((previous) =>
-      previous.includes(username)
-        ? previous.filter((member) => member !== username)
-        : [...previous, username]
+      previous.includes(memberId)
+        ? previous.filter((id) => id !== memberId)
+        : [...previous, memberId]
     )
 
     setError('')
   }
 
-// Create a new group
-async function handleCreateGroup(e) {
-  e.preventDefault()
-
-  if (isCreating) return
-
-  const cleanName = groupName.trim()
-
-  if (cleanName.length < 3 || cleanName.length > 50) {
-    setError('Group name must contain 3 to 50 characters.')
-    return
+  function handleSelectGroup(groupId) {
+    setPreviewGroupId(groupId)
+    setShowCreateForm(false)
   }
 
-  if (
-    groups.some(
-      (group) =>
-        group.name.toLowerCase() === cleanName.toLowerCase()
-    )
-  ) {
-    setError('A group with this name already exists.')
-    return
-  }
+  async function handleCreateGroup(e) {
+    e.preventDefault()
 
-  if (selectedMembers.length === 0) {
-    setError('Select at least one approved friend.')
-    return
-  }
+    if (isCreating) return
 
-  setIsCreating(true)
-  setError('')
+    const cleanName = groupName.trim()
 
-  try {
-    const success = await onCreateGroup(
-      cleanName,
-      selectedMembers
-    )
-
-    if (!success) {
-      setError('Unable to create group. Please try again.')
+    if (cleanName.length < 3 || cleanName.length > 50) {
+      setError('Group name must contain 3 to 50 characters.')
       return
     }
 
-    setGroupName('')
-    setSelectedMembers([])
-    setShowCreateForm(false)
-  } catch {
-    setError('Unable to create group. Please try again.')
-  } finally {
-    setIsCreating(false)
-  }
-}
+    if (
+      groups.some(
+        (group) =>
+          group.name.toLowerCase() === cleanName.toLowerCase()
+      )
+    ) {
+      setError('A group with this name already exists.')
+      return
+    }
 
-  // Reset group creation form
+    // Validate selected members using permanent IDs
+    const validMembers = selectedMembers.filter((memberId) =>
+      approvedFriends.some(
+        (friend) => friend.id === memberId
+      )
+    )
+
+    if (!validMembers.length) {
+      setError('Select at least one approved friend.')
+      return
+    }
+
+    setIsCreating(true)
+    setError('')
+
+    try {
+      const success = await onCreateGroup(
+        cleanName,
+        validMembers
+      )
+
+      if (!success) {
+        setError('Unable to create group. Please try again.')
+        return
+      }
+
+      setGroupName('')
+      setSelectedMembers([])
+      setShowCreateForm(false)
+      setPreviewGroupId(null)
+    } catch {
+      setError('Unable to create group. Please try again.')
+    } finally {
+      setIsCreating(false)
+    }
+  }
+
   function handleCancel() {
     setGroupName('')
     setSelectedMembers([])
@@ -85,238 +141,317 @@ async function handleCreateGroup(e) {
   }
 
   return (
-    <section className="find-people-page">
+    <section className="woi-groups-page">
 
-      <div className="find-people-heading">
+      <header className="woi-groups-heading">
 
-        <span className="section-label">
-          YOUR COMMUNITIES
-        </span>
-
-        <h1>
-          Groups
-          <span className="cyan-dot">.</span>
-        </h1>
-
-        <p>
-          Create communities and connect with your friends.
-        </p>
-
-      </div>
-
-      {/* GROUP HEADER */}
-
-      <div className="find-people-results-header">
-
-        <h2>Your groups</h2>
+        <h1>Groups</h1>
 
         <button
           type="button"
-          className="text-button"
+          className="woi-group-glass-button"
+          aria-expanded={showCreateForm}
           onClick={() => setShowCreateForm(true)}
+          disabled={isCreating}
         >
-          <Icon name="plus" size={18} />
-          Create group
+          <Icon name="users" size={21} />
+          <span>Create group</span>
         </button>
 
-      </div>
+      </header>
 
-      {/* CREATE GROUP FORM */}
+      <div className="woi-groups-layout">
 
-      {showCreateForm && (
-
-        <form
-          className="group-create-form"
-          onSubmit={handleCreateGroup}
+        <aside
+          className="woi-group-panel woi-group-list-panel"
+          aria-label="Your groups"
         >
 
-          <h2>Create a new group</h2>
+          {groups.length > 0 ? (
 
-          <label htmlFor="group-name">
-            Group name
-          </label>
+            <div className="woi-group-list">
 
-          <input
-            id="group-name"
-            type="text"
-            placeholder="Enter group name..."
-            value={groupName}
-            maxLength={50}
-            onChange={(e) => {
-              setGroupName(e.target.value)
-              setError('')
-            }}
-          />
+              {groups.map((group) => {
+                const active =
+                  !showCreateForm &&
+                  selectedGroup?.id === group.id
 
-          <div className="find-people-results-header">
-
-            <h2>Select members</h2>
-
-            <span>
-              {selectedMembers.length} selected
-            </span>
-
-          </div>
-
-          {approvedFriends.length > 0 ? (
-
-            <div className="group-members-list">
-
-              {approvedFriends.map((friend) => (
-
-                <label
-                  key={friend.username}
-                  className="group-member-option"
-                >
-
-                  <input
-                    type="checkbox"
-                    checked={selectedMembers.includes(
-                      friend.username
-                    )}
-                    onChange={() =>
-                      handleSelectMember(friend.username)
+                return (
+                  <button
+                    type="button"
+                    key={group.id}
+                    className={`woi-group-row ${
+                      active ? 'is-selected' : ''
+                    }`}
+                    aria-pressed={active}
+                    disabled={isCreating}
+                    onClick={() =>
+                      handleSelectGroup(group.id)
                     }
-                  />
+                  >
 
-                  <div className="avatar">
-                    {friend.displayName.charAt(0)}
-                  </div>
+                    <GroupAvatar name={group.name} />
 
-                  <div className="conversation-info">
+                    <span className="woi-group-row-info">
 
-                    <strong>{friend.displayName}</strong>
+                      <strong>{group.name}</strong>
 
-                    <span>@{friend.username}</span>
+                      <small>
+                        {group.members.length}{' '}
+                        {group.members.length === 1
+                          ? 'member'
+                          : 'members'}
+                      </small>
 
-                  </div>
+                    </span>
 
-                </label>
+                    <span
+                      className="woi-group-chevron"
+                      aria-hidden="true"
+                    />
 
-              ))}
+                  </button>
+                )
+              })}
 
             </div>
 
           ) : (
 
-            <div className="find-people-empty">
+            <div className="woi-group-empty">
 
-              <Icon name="users" size={28} />
+              <Icon name="users" size={32} />
 
-              <h3>No approved friends</h3>
+              <h3>No groups yet</h3>
+
+              <p>Your groups will appear here.</p>
+
+            </div>
+
+          )}
+
+        </aside>
+
+        <section className="woi-group-panel woi-group-detail">
+
+          {showCreateForm ? (
+
+            <form
+              className="woi-group-create-form"
+              onSubmit={handleCreateGroup}
+            >
+
+              <h2>Create group</h2>
+
+              <label htmlFor="woi-group-name">
+                Group name
+              </label>
+
+              <input
+                id="woi-group-name"
+                className="woi-group-name-input"
+                type="text"
+                placeholder="Enter group name..."
+                value={groupName}
+                maxLength={50}
+                disabled={isCreating}
+                onChange={(e) => {
+                  setGroupName(e.target.value)
+                  setError('')
+                }}
+              />
+
+              <div className="woi-group-form-heading">
+
+                <h3>Select members</h3>
+
+                <span>
+                  {selectedMembers.length} selected
+                </span>
+
+              </div>
+
+              {approvedFriends.length > 0 ? (
+
+                <div className="woi-group-create-members">
+
+                  {approvedFriends.map((friend) => (
+
+                    <label
+                      key={friend.id}
+                      className={`woi-group-member-option ${
+                        selectedMembers.includes(friend.id)
+                          ? 'is-checked'
+                          : ''
+                      }`}
+                    >
+
+                      <input
+                        type="checkbox"
+                        checked={selectedMembers.includes(
+                          friend.id
+                        )}
+                        disabled={isCreating}
+                        onChange={() =>
+                          handleSelectMember(friend.id)
+                        }
+                      />
+
+                      <GroupAvatar
+                        user={friend}
+                        name={friend.displayName || friend.username}
+                      />
+
+                      <span className="woi-group-row-info">
+
+                        <strong>
+                          {friend.displayName || friend.username}
+                        </strong>
+
+                        <small>@{friend.username}</small>
+
+                      </span>
+
+                    </label>
+
+                  ))}
+
+                </div>
+
+              ) : (
+
+                <div className="woi-group-empty">
+                  <Icon name="users" size={30} />
+
+                  <p>
+                    Add approved friends before creating a group.
+                  </p>
+                </div>
+
+              )}
+
+              {error && (
+                <p
+                  className="woi-group-form-error"
+                  role="alert"
+                >
+                  {error}
+                </p>
+              )}
+
+              <div className="woi-group-form-actions">
+
+                <button
+                  type="submit"
+                  className="woi-group-glass-button woi-group-primary"
+                  disabled={
+                    approvedFriends.length === 0 || isCreating
+                  }
+                >
+                  {isCreating ? 'Creating...' : 'Create group'}
+                </button>
+
+                <button
+                  type="button"
+                  className="woi-group-glass-button"
+                  onClick={handleCancel}
+                  disabled={isCreating}
+                >
+                  Cancel
+                </button>
+
+              </div>
+
+            </form>
+
+          ) : selectedGroup ? (
+
+            <>
+
+              <header className="woi-group-detail-header">
+
+                <GroupAvatar
+                  name={selectedGroup.name}
+                  large
+                />
+
+                <div className="woi-group-detail-title">
+
+                  <h2>{selectedGroup.name}</h2>
+
+                  <p>
+                    Created by @{selectedGroup.createdBy}
+                  </p>
+
+                </div>
+
+                <button
+                  type="button"
+                  className="woi-group-glass-button"
+                  onClick={() =>
+                    onOpenGroup(selectedGroup.id)
+                  }
+                >
+                  <Icon name="message" size={21} />
+
+                  <span>Open chat</span>
+                </button>
+
+              </header>
+
+              <div className="woi-group-divider" />
+
+              <h3 className="woi-group-members-heading">
+                Members ({members.length})
+              </h3>
+
+              <div className="woi-group-members-grid">
+
+                {members.map((member) => (
+
+                  <div
+                    key={member.id}
+                    className="woi-group-member"
+                  >
+
+                    <GroupAvatar
+                      user={member}
+                      name={member.displayName || member.username}
+                    />
+
+                    <strong>
+                      {member.displayName || member.username}
+                    </strong>
+
+                  </div>
+
+                ))}
+
+              </div>
+
+            </>
+
+          ) : (
+
+            <div className="woi-group-empty woi-group-discovery">
+
+              <Icon name="users" size={42} />
+
+              <h2>Discover groups</h2>
 
               <p>
-                Add approved friends before creating a group.
+                {groups.length
+                  ? 'Select an existing group to view its members and start chatting, or create a new group using the button above.'
+                  : 'Create a group using the button above and bring your friends together in one conversation.'}
               </p>
 
             </div>
 
           )}
 
-          {error && (
-            <p className="group-form-error" role="alert">
-              {error}
-            </p>
-          )}
+        </section>
 
-          <div className="admin-request-actions">
-
-            <button
-              type="submit"
-              className="admin-approve-button"
-              disabled={approvedFriends.length === 0 || isCreating}
-            >
-              {isCreating ? 'Creating group...' : 'Create group'}
-            </button>
-
-            <button
-              type="button"
-              className="admin-reject-button"
-              onClick={handleCancel}
-              disabled={isCreating}
-            >
-              Cancel
-            </button>
-
-          </div>
-
-        </form>
-
-      )}
-
-      {/* EXISTING GROUPS */}
-
-      {groups.length > 0 ? (
-
-        <div className="groups-grid">
-
-          {groups.map((group) => (
-
-            <article
-              key={group.id}
-              className="group-card"
-            >
-
-              <div className="group-card-icon">
-                <Icon name="users" size={26} />
-              </div>
-
-              <h3>{group.name}</h3>
-
-              <span>
-                {group.members.length}{' '}
-                {group.members.length === 1
-                  ? 'member'
-                  : 'members'}
-              </span>
-
-              <p>Created by @{group.createdBy}</p>
-
-                <button
-                    type="button"
-                    className="group-open-button"
-                    onClick={() => onOpenGroup(group.id)}
-                >
-                    <Icon name="message" size={18} />
-                    Open group
-                    <Icon name="arrow" size={16} />
-                </button>
-
-            </article>
-
-          ))}
-
-        </div>
-
-      ) : (
-
-        !showCreateForm && (
-
-          <div className="find-people-empty">
-
-            <Icon name="hash" size={36} />
-
-            <h3>No groups yet</h3>
-
-            <p>
-              Create your first group and bring your
-              friends together.
-            </p>
-
-            <button
-              type="button"
-              className="text-button"
-              onClick={() => setShowCreateForm(true)}
-            >
-              Create your first group
-              <Icon name="arrow" size={16} />
-            </button>
-
-          </div>
-
-        )
-
-      )}
+      </div>
 
     </section>
   )

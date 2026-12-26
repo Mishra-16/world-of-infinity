@@ -27,9 +27,11 @@ async function refreshAccessToken() {
       `${API_BASE_URL}/auth/token/refresh/`,
       {
         method: 'POST',
+
         headers: {
           'Content-Type': 'application/json',
         },
+
         body: JSON.stringify({
           refresh: session.refresh,
         }),
@@ -37,9 +39,13 @@ async function refreshAccessToken() {
     )
 
     if (!response.ok) {
-      if (response.status === 401 || response.status === 400) {
+      if (
+        response.status === 401 ||
+        response.status === 400
+      ) {
         if (getSession()?.refresh === session.refresh) {
           clearSession()
+
           window.dispatchEvent(
             new Event('infinity:session-expired')
           )
@@ -51,14 +57,16 @@ async function refreshAccessToken() {
 
     const data = await response.json()
 
-    if (getSession()?.refresh !== session.refresh) {
+    const latestSession = getSession()
+
+    if (latestSession?.refresh !== session.refresh) {
       throw new Error('Session has changed.')
     }
 
     const updatedSession = {
-      ...session,
+      ...latestSession,
       access: data.access,
-      refresh: data.refresh || session.refresh,
+      refresh: data.refresh || latestSession.refresh,
     }
 
     saveSession(updatedSession)
@@ -73,6 +81,9 @@ async function refreshAccessToken() {
   }
 }
 
+
+// SHARED API REQUEST
+
 export async function apiRequest(
   endpoint,
   {
@@ -81,14 +92,39 @@ export async function apiRequest(
     token,
     retry = true,
     authenticated = true,
+    responseType = 'json',
+    signal,
   } = {}
 ) {
-  const headers = {
-    'Content-Type': 'application/json',
+  if (
+    responseType === 'blob' &&
+    (
+      !authenticated ||
+      logoutPending ||
+      !getSession()?.user?.id
+    )
+  ) {
+    throw new Error(
+      'An active session is required to access chat media.'
+    )
   }
 
+  signal?.throwIfAborted()
+
+  const isFormData = body instanceof FormData
+
+  const headers = isFormData
+    ? {}
+    : {
+        'Content-Type': 'application/json',
+      }
+
+  const startingSession = authenticated
+    ? getSession()
+    : null
+
   const accessToken = authenticated
-    ? getSession()?.access || token
+    ? startingSession?.access || token
     : null
 
   if (accessToken) {
@@ -100,8 +136,12 @@ export async function apiRequest(
     {
       method,
       headers,
+      signal,
+
       ...(body !== undefined && {
-        body: JSON.stringify(body),
+        body: isFormData
+          ? body
+          : JSON.stringify(body),
       }),
     }
   )
@@ -113,11 +153,27 @@ export async function apiRequest(
     accessToken &&
     getSession()?.refresh
   ) {
-    const latestToken = getSession()?.access
+    const latestSession = getSession()
+
+    if (
+      logoutPending ||
+      latestSession?.user?.id !== startingSession?.user?.id
+    ) {
+      throw new Error('Session has changed.')
+    }
+
+    const latestToken = latestSession?.access
 
     const newToken = latestToken !== accessToken
       ? latestToken
       : await refreshAccessToken()
+
+    if (
+      logoutPending ||
+      getSession()?.user?.id !== startingSession?.user?.id
+    ) {
+      throw new Error('Session has changed.')
+    }
 
     return apiRequest(endpoint, {
       method,
@@ -125,7 +181,24 @@ export async function apiRequest(
       token: newToken,
       retry: false,
       authenticated,
+      responseType,
+      signal,
     })
+  }
+
+  if (responseType === 'blob' && response.ok) {
+    const blob = await response.blob()
+
+    signal?.throwIfAborted()
+
+    if (
+      logoutPending ||
+      getSession()?.user?.id !== startingSession?.user?.id
+    ) {
+      throw new Error('Session has changed.')
+    }
+
+    return blob
   }
 
   const data = await response.json().catch(() => null)
@@ -134,7 +207,11 @@ export async function apiRequest(
     const error = new Error(
       typeof data?.detail === 'string'
         ? data.detail
-        : 'Request failed.'
+        : Array.isArray(data?.detail)
+          ? data.detail
+              .filter(item => typeof item === 'string')
+              .join(' ')
+          : 'Request failed.'
     )
 
     error.status = response.status
@@ -146,7 +223,29 @@ export async function apiRequest(
   return data
 }
 
+
+// AUTHENTICATION AND PROFILE API
+
 export const authAPI = {
+
+  getPresencePrivacy: () =>
+    apiRequest('/auth/privacy/presence/'),
+
+  updatePresencePrivacy: (showOnlineStatus) =>
+    apiRequest('/auth/privacy/presence/', {
+      method: 'PATCH',
+
+      body: {
+        show_online_status: showOnlineStatus,
+      },
+    }),
+
+  changePassword: (data) =>
+    apiRequest('/auth/password/change/', {
+      method: 'POST',
+      body: data,
+    }),
+
   register: (data) =>
     apiRequest('/auth/register/', {
       method: 'POST',
@@ -162,9 +261,33 @@ export const authAPI = {
     }),
 
   getCurrentUser: (token) =>
-    apiRequest('/auth/me/', { token }),
+    apiRequest('/auth/me/', {
+      token,
+    }),
 
-    refreshToken: (refresh) =>
+  updateProfile: (data) =>
+    apiRequest('/auth/me/', {
+      method: 'PATCH',
+      body: data,
+    }),
+
+  uploadProfilePicture: (file) => {
+    const formData = new FormData()
+
+    formData.append('profile_picture', file)
+
+    return apiRequest('/auth/me/profile-picture/', {
+      method: 'POST',
+      body: formData,
+    })
+  },
+
+  removeProfilePicture: () =>
+    apiRequest('/auth/me/profile-picture/', {
+      method: 'DELETE',
+    }),
+
+  refreshToken: (refresh) =>
     apiRequest('/auth/token/refresh/', {
       method: 'POST',
       body: { refresh },
@@ -172,33 +295,42 @@ export const authAPI = {
     }),
 
   logout: async () => {
-  if (logoutPending) return
+    if (logoutPending) return
 
-  logoutPending = true
+    logoutPending = true
 
-  try {
-    if (refreshPromise) {
-      await refreshPromise.catch(() => null)
+    try {
+      if (refreshPromise) {
+        await refreshPromise.catch(() => null)
+      }
+
+      const session = getSession()
+
+      if (!session?.refresh) return
+
+      return await apiRequest('/auth/logout/', {
+        method: 'POST',
+
+        body: {
+          refresh: session.refresh,
+        },
+
+        authenticated: false,
+        retry: false,
+      })
+
+    } finally {
+      clearSession()
+      logoutPending = false
     }
-
-    const session = getSession()
-
-    if (!session?.refresh) return
-
-    return await apiRequest('/auth/logout/', {
-      method: 'POST',
-      body: { refresh: session.refresh },
-      authenticated: false,
-      retry: false,
-    })
-  } finally {
-    clearSession()
-    logoutPending = false
-  }
-},
+  },
 }
 
+
+// FRIENDSHIP API
+
 export const friendshipAPI = {
+
   searchUsers: (query) =>
     apiRequest(
       `/friendships/search/?q=${encodeURIComponent(query.trim())}`
@@ -207,7 +339,10 @@ export const friendshipAPI = {
   sendRequest: (receiverId) =>
     apiRequest('/friendships/request/', {
       method: 'POST',
-      body: { receiver_id: receiverId },
+
+      body: {
+        receiver_id: receiverId,
+      },
     }),
 
   getRequests: () =>
@@ -226,19 +361,96 @@ export const friendshipAPI = {
     }),
 }
 
+
+// CHAT MEDIA VALIDATION
+
+const CHAT_MEDIA_LIMITS = {
+  image: 10 * 1024 * 1024,
+  audio: 10 * 1024 * 1024,
+  video: 25 * 1024 * 1024,
+}
+
+function buildMediaBody(file, kind, content = '') {
+
+  if (!Object.hasOwn(CHAT_MEDIA_LIMITS, kind)) {
+    throw new Error(
+      'Choose a photo, voice recording or video.'
+    )
+  }
+
+  if (!(file instanceof Blob) || file.size <= 0) {
+    throw new Error('Choose a non-empty media file.')
+  }
+
+  const limit = CHAT_MEDIA_LIMITS[kind]
+
+  if (file.size > limit) {
+    throw new Error(
+      `File must be no larger than ${limit / (1024 * 1024)} MB.`
+    )
+  }
+
+  if (
+    typeof content !== 'string' ||
+    content.length > 2000
+  ) {
+    throw new Error(
+      'Message cannot exceed 2000 characters.'
+    )
+  }
+
+  const data = new FormData()
+
+  data.append('content', content)
+
+  data.append('attachment_kind', kind)
+
+  data.append(
+    'attachment',
+    file,
+    file.name || 'attachment'
+  )
+
+  return data
+}
+
+
+// PERSONAL MESSAGING API
+
 export const messagingAPI = {
+
   getConversation: (friendId) =>
     apiRequest(`/messaging/personal/${friendId}/`),
 
   sendMessage: (friendId, content) =>
     apiRequest(`/messaging/personal/${friendId}/`, {
       method: 'POST',
-      body: { content },
+
+      body: {
+        content,
+      },
     }),
 
-    markAsRead: (friendId, messageIds) =>
+  sendAttachment: (
+    friendId,
+    file,
+    kind,
+    content = ''
+  ) =>
+    apiRequest(`/messaging/personal/${friendId}/`, {
+      method: 'POST',
+
+      body: buildMediaBody(
+        file,
+        kind,
+        content
+      ),
+    }),
+
+  markAsRead: (friendId, messageIds) =>
     apiRequest(`/messaging/personal/${friendId}/read/`, {
       method: 'POST',
+
       body: {
         message_ids: messageIds,
       },
@@ -248,13 +460,18 @@ export const messagingAPI = {
     apiRequest('/messaging/unread/'),
 }
 
+
+// GROUP MESSAGING API
+
 export const groupAPI = {
+
   getGroups: () =>
     apiRequest('/messaging/groups/'),
 
   createGroup: (name, memberIds) =>
     apiRequest('/messaging/groups/', {
       method: 'POST',
+
       body: {
         name,
         member_ids: memberIds,
@@ -262,23 +479,88 @@ export const groupAPI = {
     }),
 
   getMessages: (groupId) =>
-    apiRequest(`/messaging/groups/${groupId}/messages/`),
+    apiRequest(
+      `/messaging/groups/${groupId}/messages/`
+    ),
 
   sendMessage: (groupId, content) =>
     apiRequest(`/messaging/groups/${groupId}/messages/`, {
       method: 'POST',
-      body: { content },
+
+      body: {
+        content,
+      },
+    }),
+
+  sendAttachment: (
+    groupId,
+    file,
+    kind,
+    content = ''
+  ) =>
+    apiRequest(`/messaging/groups/${groupId}/messages/`, {
+      method: 'POST',
+
+      body: buildMediaBody(
+        file,
+        kind,
+        content
+      ),
     }),
 
   addMember: (groupId, memberId) =>
     apiRequest(`/messaging/groups/${groupId}/members/`, {
       method: 'POST',
-      body: { member_id: memberId },
+
+      body: {
+        member_id: memberId,
+      },
     }),
 
   removeMember: (groupId, memberId) =>
     apiRequest(
       `/messaging/groups/${groupId}/members/${memberId}/`,
-      { method: 'DELETE' }
+      {
+        method: 'DELETE',
+      }
     ),
+}
+
+
+// MESSAGE ACTIONS API
+
+export const messageActionAPI = {
+
+  update: (kind, messageId, payload) =>
+    apiRequest(
+      `/messaging/actions/${kind}/${messageId}/`,
+      {
+        method: 'POST',
+        body: payload,
+      }
+    ),
+}
+
+
+// PRIVATE MESSAGE ATTACHMENTS API
+
+export const messageAttachmentAPI = {
+
+  get: (kind, messageId, { signal } = {}) => {
+
+    if (
+      !['personal', 'group'].includes(kind) ||
+      !/^[1-9][0-9]*$/.test(String(messageId))
+    ) {
+      throw new Error('Invalid attachment request.')
+    }
+
+    return apiRequest(
+      `/messaging/attachments/${kind}/${messageId}/`,
+      {
+        responseType: 'blob',
+        signal,
+      }
+    )
+  },
 }

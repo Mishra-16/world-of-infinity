@@ -1,0 +1,100 @@
+import { useEffect, useRef, useState } from 'react'
+import { apiRequest } from '../services/api'
+import { splitReply } from './MessageActions'
+import './MessageActions.css'
+
+export function useChatPin(kind, conversationId) {
+  const endpoint = conversationId == null ? null :
+    '/messaging/' + (kind === 'group' ? 'groups' : 'personal') + '/' + conversationId + '/pin/'
+  const [record, setRecord] = useState(null)
+  const [error, setError] = useState('')
+  const requestVersion = useRef(0)
+  const currentEndpoint = useRef(endpoint)
+  const changing = useRef(false)
+
+  useEffect(() => {
+    currentEndpoint.current = endpoint
+    requestVersion.current += 1
+    changing.current = false
+    let alive = true
+    let loading = false
+    async function refresh() {
+      if (!endpoint || changing.current || loading) return
+      loading = true
+      const version = requestVersion.current
+      try {
+        const result = await apiRequest(endpoint)
+        if (alive && version === requestVersion.current) {
+          setRecord({ endpoint, pin: result?.pin || null })
+        }
+      } catch (e) {
+        if (alive && version === requestVersion.current && [401,403,404].includes(e.status)) {
+          setRecord({ endpoint, pin: null })
+        }
+      } finally {
+        loading = false
+      }
+    }
+    refresh()
+    const timer = setInterval(refresh, 4000)
+    return () => {
+      alive = false
+      clearInterval(timer)
+    }
+  }, [endpoint])
+
+  async function update(method, body) {
+    if (!endpoint || changing.current) throw new Error('Please wait for the current pin action.')
+    changing.current = true
+    const version = ++requestVersion.current
+    setError('')
+    try {
+      const result = await apiRequest(endpoint, { method, body })
+      if (currentEndpoint.current === endpoint && version === requestVersion.current) {
+        setRecord({ endpoint, pin: result?.pin || null })
+      }
+    } catch (e) {
+      if (currentEndpoint.current === endpoint && version === requestVersion.current) {
+        setError(e.message || 'Pin action failed.')
+      }
+      throw e
+    } finally {
+      if (version === requestVersion.current) changing.current = false
+    }
+  }
+
+  const pin = record?.endpoint === endpoint ? record.pin : null
+  return {
+    pin, error,
+    setPin: (messageId, duration) => update('POST', { message_id: messageId, duration }),
+    unpin: messageId => update('DELETE', { message_id: messageId }),
+  }
+}
+
+export function PinnedMessageBar({ pinState, messages, userId }) {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const pin = pinState.pin
+  if (!pin) return null
+  const local = messages.find(item => item.id === pin.message_id)
+  if (local?.deletedAt || local?.hidden) return null
+  const parts = splitReply(local?.text || local?.mediaLabel || pin.content)
+  const sender = String(pin.sender_id) === String(userId) ? 'You' : pin.sender
+  return (
+    <div className="woi-pinned-bar">
+      <span className="woi-pin-gem" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="m15 3 6 6-4 1-4 4v4l-2 2-3-5-5-3 2-2h4l4-4z"/><path d="m8 16-5 5"/></svg></span>
+      <div className="woi-pinned-text">
+        <strong>Pinned · {sender}</strong>
+        <span>{parts.body}</span>
+        {error && <small role="alert">{error}</small>}
+      </div>
+      <button type="button" disabled={busy}
+        onClick={async () => {
+          setBusy(true); setError('')
+          try { await pinState.unpin(pin.message_id) }
+          catch (e) { setError(e.message || 'Unable to unpin.') }
+          finally { setBusy(false) }
+        }}>Unpin</button>
+    </div>
+  )
+}

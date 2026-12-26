@@ -1,0 +1,515 @@
+/* =============================================
+   WORLD OF INFINITY
+   ORIGINAL REFERENCE CRYSTAL SEARCH
+   ============================================= */
+
+.woi-dashboard {
+
+  --search-normal: url("data:image/webp;base64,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");
+
+  --search-hover: url("data:image/webp;base64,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");
+
+  --search-focus: url("data:image/webp;base64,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");
+
+  --search-height: 52px;
+
+  --search-cap: 26px;
+}
+
+
+/* =============================================
+   SEARCH CONTAINER
+   ============================================= */
+
+body .woi-dashboard .dashboard-content :is(
+  .woi-chat-search,
+  .woi-friends-search,
+  .find-people-search,
+  .woi-group-search
+) {
+  position: relative;
+  isolation: isolate;
+
+  height: var(--search-height) !important;
+  min-height: var(--search-height) !important;
+
+  box-sizing: border-box;
+
+  border: none !important;
+  border-radius: 999px !important;
+
+  background: transparent !important;
+
+  box-shadow: none !important;
+  filter: none !important;
+  backdrop-filter: none !important;
+
+  overflow: visible !important;
+
+  transition: box-shadow 250ms ease;
+}
+
+
+/* =============================================
+   ACTUAL REFERENCE IMAGE LAYERS
+   ============================================= */
+
+body .woi-dashboard .dashboard-content :is(
+  .woi-chat-search,
+  .woi-friends-search,
+  .find-people-search,
+  .woi-group-search
+)::before,
+
+body .woi-dashboard .dashboard-content :is(
+  .woi-chat-search,
+  .woi-friends-search,
+  .find-people-search,
+  .woi-group-search
+)::after {
+
+  content: "" !important;
+
+  position: absolute;
+  inset: 0;
+
+  z-index: -1;
+
+  border: 1px solid transparent !important;
+
+  border-image-slice: 0 34 fill !important;
+  border-image-width: 0 var(--search-cap) !important;
+  border-image-repeat: stretch !important;
+
+  border-radius: 999px;
+
+  clip-path: inset(0 round 999px);
+
+  background: transparent !important;
+  box-shadow: none !important;
+
+  pointer-events: none;
+
+  mask: none !important;
+  -webkit-mask: none !important;
+
+  filter: none;
+
+  animation: none !important;
+}
+
+
+/* =============================================
+   PHASE 1 — NORMAL
+   ============================================= */
+
+body .woi-dashboard .dashboard-content :is(
+  .woi-chat-search,
+  .woi-friends-search,
+  .find-people-search,
+  .woi-group-search
+)::before {
+
+  border-image-source: var(--search-normal) !important;
+
+  opacity: 1;
+}
+
+
+/* Reflection layer */
+
+body .woi-dashboard .dashboard-content :is(
+  .woi-chat-search,
+  .woi-friends-search,
+  .find-people-search,
+  .woi-group-search
+)::after {
+
+  border-image-source: var(--search-hover) !important;
+
+  opacity: 0;
+
+  transition:
+    opacity 280ms ease,
+    filter 250ms ease;
+}
+
+
+/* =============================================
+   PHASE 2 — HOVER
+   ============================================= */
+
+@media (hover: hover) {
+
+  body .woi-dashboard .dashboard-content :is(
+    .woi-chat-search,
+    .woi-friends-search,
+    .find-people-search,
+    .woi-group-search
+  ):hover::after {
+
+    border-image-source: var(--search-hover) !important;
+
+    opacity: 1;
+  }
+}
+
+
+/* =============================================
+   PHASE 3 — CLICKED / FOCUSED
+   ============================================= */
+
+body .woi-dashboard .dashboard-content :is(
+  .woi-chat-search,
+  .woi-friends-search,
+  .find-people-search,
+  .woi-group-search
+):focus-within::after,
+
+body .woi-dashboard .dashboard-content :is(
+  .woi-chat-search,
+  .woi-friends-search,
+  .find-people-search,
+  .woi-group-search
+):active::after {
+
+  border-image-source: var(--search-focus) !important;
+
+  opacity: 1;
+}
+
+
+body .woi-dashboard .dashboard-content :is(
+  .woi-chat-search,
+  .woi-friends-search,
+  .find-people-search,
+  .woi-group-search
+):focus-within {
+
+  box-shadow:
+    0 0 6px #ffffff45,
+    0 0 14px #ffffff20 !important;
+}
+
+
+body .woi-dashboard .dashboard-content :is(
+  .woi-chat-search,
+  .woi-friends-search,
+  .find-people-search,
+  .woi-group-search
+):active::after {
+
+  filter: brightness(1.35);
+}
+
+
+/* CLICK FLASH ANIMATION */
+
+body .woi-dashboard .dashboard-content :is(
+  .woi-chat-search,
+  .woi-friends-search,
+  .find-people-search,
+  .woi-group-search
+).woi-crystal-flash::after {
+
+  border-image-source: var(--search-focus) !important;
+
+  opacity: 1;
+
+  animation:
+    woi-search-click-flash
+    450ms ease-out !important;
+}
+
+
+@keyframes woi-search-click-flash {
+
+  0% {
+    filter: brightness(1.6);
+  }
+
+  100% {
+    filter: brightness(1);
+  }
+
+}
+
+
+/* =============================================
+   SEARCH INPUT AND ICON
+   ============================================= */
+
+body .woi-dashboard .dashboard-content :is(
+  .woi-chat-search,
+  .woi-friends-search,
+  .find-people-search,
+  .woi-group-search
+) input {
+
+  position: relative;
+
+  z-index: 1;
+
+  background: transparent !important;
+
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+
+  color: #ffffff !important;
+
+  caret-color: #ffffff;
+}
+
+
+body .woi-dashboard .dashboard-content :is(
+  .woi-chat-search,
+  .woi-friends-search,
+  .find-people-search,
+  .woi-group-search
+) input::placeholder {
+
+  color: #e3e3e3 !important;
+
+  opacity: 0.85;
+}
+
+
+body .woi-dashboard .dashboard-content :is(
+  .woi-chat-search,
+  .woi-friends-search,
+  .find-people-search,
+  .woi-group-search
+) svg {
+
+  position: relative;
+
+  z-index: 1;
+
+  color: #ffffff !important;
+
+  filter: none !important;
+}
+
+
+/* =============================================
+   GROUP NAME INPUT
+   ============================================= */
+
+body .woi-dashboard .dashboard-content
+input.woi-group-name-input {
+
+  height: var(--search-height) !important;
+
+  border: 1px solid transparent !important;
+
+  border-radius: 999px !important;
+
+  border-image-source: var(--search-normal) !important;
+  border-image-slice: 0 34 fill !important;
+  border-image-width: 0 var(--search-cap) !important;
+  border-image-repeat: stretch !important;
+
+  background: transparent !important;
+
+  box-shadow: none !important;
+
+  clip-path: inset(0 round 999px);
+
+  color: #ffffff !important;
+
+  outline: none !important;
+
+  padding-inline: 20px;
+
+  transition: filter 250ms ease;
+}
+
+
+body .woi-dashboard .dashboard-content
+input.woi-group-name-input:hover {
+
+  border-image-source: var(--search-hover) !important;
+}
+
+
+body .woi-dashboard .dashboard-content
+input.woi-group-name-input:focus {
+
+  border-image-source: var(--search-focus) !important;
+
+  animation:
+    woi-search-click-flash
+    450ms ease-out !important;
+}
+
+
+body .woi-dashboard .dashboard-content
+input.woi-group-name-input::placeholder {
+
+  color: #e3e3e3 !important;
+
+  opacity: 0.85;
+}
+
+
+/* =============================================
+   REDUCED MOTION
+   ============================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+  body .woi-dashboard .dashboard-content :is(
+    .woi-chat-search,
+    .woi-friends-search,
+    .find-people-search,
+    .woi-group-search,
+    input.woi-group-name-input
+  ),
+
+  body .woi-dashboard .dashboard-content :is(
+    .woi-chat-search,
+    .woi-friends-search,
+    .find-people-search,
+    .woi-group-search
+  )::after {
+
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* =============================================
+   PROFESSIONAL CRYSTAL INTERACTION REFINEMENT
+   ============================================= */
+
+body .woi-dashboard .dashboard-content :is(
+  .woi-chat-search,
+  .woi-friends-search,
+  .find-people-search,
+  .woi-group-search,
+  input.woi-group-name-input
+) {
+  transform: none !important;
+  scale: 1 !important;
+  animation: none !important;
+  box-shadow: none !important;
+}
+
+
+/* Remove bounce and excessive glow on click */
+
+body .woi-dashboard .dashboard-content :is(
+  .woi-chat-search,
+  .woi-friends-search,
+  .find-people-search,
+  .woi-group-search,
+  input.woi-group-name-input
+):is(:active, :focus-within, .woi-crystal-flash) {
+
+  transform: none !important;
+  scale: 1 !important;
+
+  animation: none !important;
+  box-shadow: none !important;
+}
+
+
+/* Smooth reflection transition */
+
+body .woi-dashboard .dashboard-content :is(
+  .woi-chat-search,
+  .woi-friends-search,
+  .find-people-search,
+  .woi-group-search
+)::after {
+
+  animation: none !important;
+
+  transition:
+    opacity 220ms ease,
+    filter 220ms ease !important;
+}
+
+
+/* Refined focused crystal appearance */
+
+body .woi-dashboard .dashboard-content :is(
+  .woi-chat-search,
+  .woi-friends-search,
+  .find-people-search,
+  .woi-group-search
+):is(:active, :focus-within, .woi-crystal-flash)::after {
+
+  animation: none !important;
+  transform: none !important;
+
+  filter: brightness(0.85) !important;
+
+  box-shadow: none !important;
+}
+
+
+/* Group name input refinement */
+
+body .woi-dashboard .dashboard-content
+input.woi-group-name-input:focus {
+
+  animation: none !important;
+  transform: none !important;
+
+  filter: brightness(0.92) !important;
+
+  box-shadow: none !important;
+}
+
+/* Shared crystal search clear button */
+
+body .woi-dashboard .dashboard-content
+:is(
+  .woi-chat-search,
+  .woi-friends-search,
+  .woi-group-search
+) input {
+
+  flex: 1 1 0;
+  width: 0 !important;
+  min-width: 0 !important;
+}
+
+body .woi-dashboard .dashboard-content
+.woi-search-clear {
+
+  position: relative;
+  z-index: 2;
+
+  display: grid;
+  place-items: center;
+
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+
+  margin: 0 !important;
+  padding: 0 !important;
+
+  border: none !important;
+  border-radius: 50%;
+
+  background: transparent !important;
+  box-shadow: none !important;
+
+  color: #d5e5df;
+  cursor: pointer;
+
+  transition: color 180ms ease;
+}
+
+.woi-search-clear:hover {
+  color: #ffffff;
+}
+
+.woi-search-clear:focus-visible {
+  outline: 1px solid #ffffff;
+  outline-offset: 2px;
+}

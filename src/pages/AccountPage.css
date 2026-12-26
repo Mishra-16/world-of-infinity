@@ -1,0 +1,258 @@
+/* Account page V3. Shared glass materials come from AccountGlass.css. */
+
+main.woi-dashboard:has(.woi-account-v3) .dashboard-header,
+main.woi-dashboard:has(.woi-account-v3) .dashboard-footer {
+  display: none !important;
+}
+
+main.dashboard.woi-dashboard:has(.woi-account-v3) > .dashboard-main > .dashboard-content {
+  justify-content: flex-start;
+  padding: 0;
+}
+
+.woi-dashboard .woi-account-v3 {
+  width: 100%;
+  min-width: 0;
+  color: #f2fff9;
+  box-sizing: border-box;
+}
+
+.woi-account-v3-content {
+  width: min(100%, 1160px);
+  margin: 0 auto;
+  padding: clamp(28px, 5vw, 70px) clamp(8px, 2vw, 24px) 30px;
+  box-sizing: border-box;
+}
+
+.woi-account-v3-content > h1 {
+  margin: 0 0 clamp(20px, 3vw, 34px);
+  font-size: clamp(30px, 4vw, 48px);
+  line-height: 1.13;
+  font-weight: 700;
+  letter-spacing: -.9px;
+  color: #f5fff9;
+}
+
+.woi-account-v3-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 44fr) minmax(0, 56fr);
+  gap: clamp(16px, 2.6vw, 32px);
+  align-items: stretch;
+}
+
+/* Keep the legacy account-hub marker for the new responsive wallpaper,
+   but override its original 480px centered single-card layout. */
+body .woi-dashboard .dashboard-content .woi-account-v3 .woi-account-hub.woi-account-v3-identity {
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0;
+  min-height: 360px;
+  margin: 0 !important;
+  padding: clamp(26px, 4vw, 44px) 20px !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.woi-account-v3-avatar {
+  width: clamp(126px, 16vw, 190px);
+  max-width: 100%;
+  font-size: clamp(42px, 6vw, 72px);
+}
+
+.woi-account-v3-name { min-width: 0; width: 100%; }
+.woi-account-v3-name h2 {
+  margin: 0 0 5px;
+  color: #f4fff9;
+  font-size: clamp(23px, 3vw, 33px);
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.woi-account-v3-name p {
+  color: #bdebd8;
+  font-size: clamp(14px, 1.5vw, 17px);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.woi-account-v3-role {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 5px 16px;
+  border: 1px solid #b5ffdc69;
+  border-radius: 999px;
+  background: var(--woi-control-surface);
+  box-shadow: var(--woi-control-rim);
+  color: #e3fff0;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.woi-account-v3-session {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  color: #d9f8e9;
+  font-size: 14px;
+}
+
+.woi-account-v3-session > span {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  background: #4df7a0;
+  border-radius: 50%;
+  box-shadow: 0 0 12px #56ffa77a;
+}
+
+.woi-account-v3-actions {
+  min-width: 0;
+  display: grid;
+  grid-template-rows: 1fr 1fr .9fr;
+  gap: clamp(13px, 1.8vw, 23px);
+}
+
+body .woi-dashboard .dashboard-content .woi-account-v3 button.woi-account-v3-action {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(12px, 2vw, 25px);
+  min-width: 0;
+  min-height: 109px;
+  width: 100%;
+  padding: clamp(18px, 2.5vw, 32px);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  color: #f4fff9;
+  transition: filter .18s ease, border-color .18s ease;
+}
+
+.woi-account-v3-action-icon {
+  display: grid;
+  place-items: center;
+  color: #b6ffe3;
+  min-width: 54px;
+  padding-right: clamp(12px, 1.8vw, 21px);
+  border-right: 1px solid #aaffd82f;
+}
+
+.woi-account-v3-action-copy {
+  min-width: 0;
+  display: grid;
+  gap: 7px;
+}
+
+.woi-account-v3-action-copy strong {
+  font-size: clamp(19px, 2vw, 26px);
+  font-weight: 650;
+  color: #f3fff9;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.woi-account-v3-action-copy > span {
+  color: #bfe4d5;
+  font-size: clamp(13px, 1.4vw, 15px);
+  line-height: 1.45;
+}
+
+.woi-account-v3-action > svg:last-child {
+  flex-shrink: 0;
+  color: #c7ffeb;
+}
+
+body main.dashboard.woi-dashboard .dashboard-content .woi-account-v3 button.woi-account-v3-logout {
+  border: 1px solid #f3a4af91 !important;
+  background: radial-gradient(ellipse at 7% -15%, #ffd0d449, transparent 48%),
+    linear-gradient(155deg, #752b3a8e, #2e0c17b8 48%, #6622378e) !important;
+  box-shadow: inset 0 1px 2px #ffe1e7d9, inset 1px 0 4px #ffb1be68,
+    inset 0 -5px 12px #fd577033, 0 9px 25px #0006 !important;
+}
+
+.woi-account-v3-logout .woi-account-v3-action-icon {
+  color: #ff99aa;
+  border-color: #ffb2bd44;
+}
+.woi-account-v3-logout .woi-account-v3-action-copy strong,
+.woi-account-v3-logout > svg:last-child { color: #fff0f2; }
+
+@media (hover: hover) {
+  .woi-dashboard .woi-account-v3-action:hover {
+    filter: brightness(1.15);
+  }
+}
+
+.woi-dashboard .woi-account-v3-action:focus-visible {
+  outline: 2px solid #dcfff0 !important;
+  outline-offset: 3px;
+}
+
+/* Native modal retains the existing confirmation and logout callback. */
+.woi-account-v3 .woi-logout-dialog {
+  width: min(440px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  box-sizing: border-box;
+  overflow: auto;
+  padding: 26px;
+  color: #f4fff9;
+  border-radius: 24px;
+}
+
+.woi-account-v3 .woi-logout-dialog::backdrop {
+  background: #001009a8;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.woi-account-v3 .woi-logout-dialog h2 { margin: 0 0 14px; }
+.woi-account-v3 .woi-logout-dialog p { margin: 0; color: #cfecde; line-height: 1.55; }
+.woi-account-v3 .woi-logout-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+
+.woi-account-v3 .woi-logout-actions button {
+  flex: 1 1 110px;
+  cursor: pointer;
+  min-height: 44px;
+  padding: 10px 15px;
+  border: 1px solid #a1edca78;
+  border-radius: 15px;
+  background: var(--woi-control-surface);
+  box-shadow: var(--woi-control-rim);
+  color: #f3fff7;
+  font: inherit;
+}
+
+@media (max-width: 760px) {
+  .woi-account-v3-content { padding: 25px 5px 23px; }
+  .woi-account-v3-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  body .woi-dashboard .dashboard-content .woi-account-v3 .woi-account-hub.woi-account-v3-identity {
+    min-height: 0;
+    padding: 23px 15px !important;
+    gap: 12px;
+  }
+  .woi-account-v3-avatar { width: 118px; font-size: 42px; }
+  .woi-account-v3-actions { grid-template-rows: none; gap: 12px; }
+  body .woi-dashboard .dashboard-content .woi-account-v3 button.woi-account-v3-action {
+    min-height: 88px;
+    padding: 16px 15px;
+    gap: 12px;
+  }
+  .woi-account-v3-action-icon { min-width: 41px; padding-right: 10px; }
+  .woi-account-v3-action-icon svg { width: 25px; height: 25px; }
+  .woi-account-v3-action > svg:last-child { width: 19px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .woi-dashboard .woi-account-v3-action { transition: none !important; }
+}

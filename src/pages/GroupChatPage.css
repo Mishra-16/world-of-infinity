@@ -1,0 +1,357 @@
+/* ==========================================
+   WORLD OF INFINITY — GROUP CHAT
+   Shared personal Chats design
+========================================== */
+
+.woi-dashboard:has(.woi-group-chat-page) {
+  background: #000 !important;
+}
+
+.woi-dashboard:has(.woi-group-chat-page) .dashboard-header,
+.woi-dashboard:has(.woi-group-chat-page) .dashboard-footer {
+  display: none !important;
+}
+
+.woi-dashboard:has(.woi-group-chat-page) .dashboard-main {
+  overflow: hidden;
+  min-height: 0;
+  background: transparent !important;
+}
+
+.woi-dashboard:has(.woi-group-chat-page) .dashboard-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0 !important;
+  overflow: hidden;
+  background: transparent !important;
+}
+
+/* GROUP CHAT PAGE */
+
+.woi-group-chat-page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  gap: 14px;
+}
+
+.woi-groupchat-topbar {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-shrink: 0;
+  padding: 4px 6px;
+}
+
+.woi-groupchat-topbar h1 {
+  margin: 0;
+  color: #ffffff;
+  font-size: clamp(22px, 2.5vw, 34px);
+  font-weight: 650;
+}
+
+.woi-groupchat-topbar-divider {
+  width: 1px;
+  height: 30px;
+  background: #ffffff35;
+}
+
+.woi-groupchat-layout {
+  grid-template-columns:
+    minmax(245px, 30fr)
+    minmax(0, 70fr);
+}
+
+/* GROUP MEMBER SIDEBAR */
+
+.woi-groupchat-sidebar {
+  padding: clamp(15px, 1.6vw, 26px);
+}
+
+.woi-groupchat-summary {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  flex-shrink: 0;
+  padding: 8px 0 24px;
+  border-bottom: 1px solid #ffffff26;
+}
+
+.woi-groupchat-summary .woi-crystal-avatar {
+  width: 64px;
+  height: 64px;
+  flex: 0 0 64px;
+  font-size: 24px;
+}
+
+.woi-groupchat-summary-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.woi-groupchat-summary-info h2 {
+  margin: 0 0 8px;
+  font-size: clamp(17px, 1.7vw, 25px);
+  color: #fff;
+  overflow-wrap: anywhere;
+}
+
+.woi-groupchat-summary-info p {
+  margin: 0;
+  font-size: 13px;
+  color: #bdcfc8;
+  overflow-wrap: anywhere;
+}
+
+.woi-groupchat-members-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  flex-shrink: 0;
+  margin: 22px 0 14px;
+}
+
+.woi-groupchat-members-heading h3 {
+  margin: 0;
+  font-size: clamp(16px, 1.5vw, 22px);
+  color: #fff;
+}
+
+.woi-dashboard .woi-groupchat-small-button {
+  min-height: 34px;
+  padding: 7px 13px;
+  font-size: 12px;
+}
+
+/* MEMBER LIST */
+
+.woi-groupchat-member-list {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #255f4d transparent;
+}
+
+.woi-groupchat-member {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+  padding: 13px 0;
+  border-bottom: 1px solid #ffffff13;
+}
+
+.woi-groupchat-member .woi-crystal-avatar {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  font-size: 16px;
+}
+
+.woi-groupchat-member-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.woi-groupchat-member-info strong {
+  color: #f4faf7;
+  font-size: 14px;
+  font-weight: 550;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.woi-groupchat-member-info small {
+  color: #b0c4bc;
+  font-size: 12px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.woi-groupchat-owner {
+  color: #c5e2d7;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+/* ADD MEMBER FORM */
+
+.woi-groupchat-add-form {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid #ffffff26;
+}
+
+.woi-groupchat-add-form select {
+  color-scheme: dark;
+  font-size: 14px;
+}
+
+.woi-groupchat-add-form option {
+  background: #071713;
+  color: #fff;
+}
+
+.woi-groupchat-add-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.woi-groupchat-add-form p,
+.woi-groupchat-status {
+  margin: 0;
+  color: #b8cec5;
+  font-size: 13px;
+}
+
+.woi-groupchat-error {
+  color: #ffaaaa;
+  font-size: 13px;
+  margin: 10px 0;
+}
+
+/* GROUP CHAT HEADER */
+
+.woi-groupchat-layout .woi-chat-contact {
+  flex: 1;
+  min-width: 0;
+}
+
+.woi-groupchat-layout .woi-chat-contact h2 {
+  overflow-wrap: anywhere;
+}
+
+/* GROUP MESSAGES
+   Reuse existing personal Chats bubbles */
+
+.woi-groupchat-message {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  flex-shrink: 0;
+  max-width: 85%;
+  min-width: 0;
+}
+
+.woi-groupchat-message--received {
+  align-self: flex-start;
+}
+
+.woi-groupchat-message--sent {
+  align-self: flex-end;
+}
+
+.woi-groupchat-message .woi-crystal-avatar {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  font-size: 14px;
+}
+
+.woi-groupchat-message-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.woi-groupchat-message--sent
+.woi-groupchat-message-content {
+  align-items: flex-end;
+}
+
+.woi-groupchat-sender {
+  padding-left: 5px;
+  color: #d6f4e9;
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.woi-dashboard
+.woi-groupchat-message-content
+.woi-message-bubble {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* MOBILE MEMBER NAVIGATION */
+
+.woi-dashboard .woi-groupchat-mobile-only {
+  display: none !important;
+}
+
+@media (max-width: 800px) {
+
+  .woi-group-chat-page {
+    gap: 10px;
+  }
+
+  .woi-groupchat-topbar {
+    gap: 12px;
+  }
+
+  .woi-groupchat-topbar h1 {
+    font-size: 22px;
+  }
+
+  .woi-dashboard .woi-groupchat-mobile-only {
+    display: inline-flex !important;
+  }
+
+  .woi-groupchat-layout.is-showing-members
+  .woi-conversations {
+    display: flex;
+  }
+
+  .woi-groupchat-layout.is-showing-members
+  .woi-chat-window {
+    display: none;
+  }
+
+  .woi-groupchat-message {
+    max-width: 95%;
+  }
+
+  .woi-groupchat-message .woi-crystal-avatar {
+    width: 30px;
+    height: 30px;
+    flex: 0 0 30px;
+  }
+
+  .woi-groupchat-sidebar {
+    padding: 16px;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .woi-group-chat-page *,
+  .woi-group-chat-page *::before,
+  .woi-group-chat-page *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+
+}

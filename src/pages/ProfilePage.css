@@ -1,0 +1,406 @@
+/* Profile-only emerald liquid glass; does not alter Settings, chat or Account. */
+main.woi-dashboard:has(.woi-profile-page) .dashboard-header,
+main.woi-dashboard:has(.woi-profile-page) .dashboard-footer { display: none; }
+
+body .woi-dashboard .dashboard-content .woi-profile-page {
+  --profile-ink: #f0fff8;
+  --profile-muted: #b4d9c9;
+  --profile-mint: #91f9cf;
+  --profile-edge: #a8ffdb8c;
+  --profile-rim: inset 0 2px 4px #e1fff1aa, inset 1px 0 8px #71ffc677,
+    inset 0 -3px 10px #26e7a661, 0 12px 32px #001d145e;
+  --profile-button-fill: radial-gradient(ellipse at 15% 0%, #aaffd84f, transparent 55%),
+    linear-gradient(155deg, #31866b5e, #0b48336b 52%, #208f6861);
+  width: min(100%, 790px);
+  min-width: 0;
+  margin: 0 auto;
+  padding: clamp(16px, 3vw, 38px) clamp(8px, 2.2vw, 24px) 36px;
+  box-sizing: border-box;
+  color: var(--profile-ink);
+  text-align: left;
+}
+
+.woi-profile-page *, .woi-profile-dialog * { box-sizing: border-box; }
+.woi-profile-page button { font: inherit; color: inherit; cursor: pointer; }
+.woi-profile-page button:disabled { cursor: not-allowed; opacity: .45; }
+.woi-profile-page button:focus-visible, .woi-profile-dialog button:focus-visible { outline: 2px solid #b9ffdf; outline-offset: 3px; }
+.woi-profile-heading { display: grid; gap: 10px; justify-items: start; margin: 0 0 23px; }
+.woi-profile-heading h1 { color: var(--profile-ink); font-size: clamp(29px, 4vw, 40px); margin: 0; line-height: 1.18; font-weight: 650; letter-spacing: -.8px; }
+.woi-profile-page .woi-profile-back { display: inline-flex; align-items: center; gap: 7px; padding: 4px 0; color: var(--profile-mint); border: 0; background: none; font-size: 14px; }
+.woi-profile-page .woi-profile-back:hover { color: #d0ffe9; }
+
+.woi-profile-glass-card {
+  position: relative;
+  min-width: 0;
+  padding: clamp(20px, 4vw, 36px);
+  border: 1px solid var(--profile-edge);
+  border-radius: 30px;
+  color: var(--profile-ink);
+  background: radial-gradient(ellipse at 0% 0%, #99ffdc36, transparent 49%),
+    radial-gradient(ellipse at 100% 100%, #20b98134, transparent 54%),
+    linear-gradient(151deg, #1a5c43a8, #0a3126b0 50%, #14503b9e);
+  box-shadow: var(--profile-rim), inset 0 0 24px #276e524d, 0 0 15px #3afbb529;
+  backdrop-filter: blur(18px) saturate(1.35);
+  -webkit-backdrop-filter: blur(18px) saturate(1.35);
+  isolation: isolate;
+}
+
+.woi-profile-identity {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 15px;
+  padding: 10px 0 25px;
+}
+
+.woi-profile-photo-area { position: relative; z-index: 4; width: max-content; }
+.woi-profile-page .woi-profile-photo {
+  position: relative; display: grid; place-items: center;
+  width: clamp(116px, 18vw, 148px); height: clamp(116px, 18vw, 148px);
+  padding: 0; border-radius: 50%; border: 2px solid #bcffe1c4;
+  background: radial-gradient(ellipse at 20% 0%, #b0ffdb70, transparent 50%), linear-gradient(145deg,#16664e,#0a3428);
+  box-shadow: 0 0 0 5px #8bffd51e, inset 0 2px 9px #dcfff1ba,
+    inset 0 -4px 12px #3dffc26b, 0 6px 20px #00291d7a, 0 0 20px #64ffbd35;
+  font-size: 46px; color: var(--profile-ink);
+}
+.woi-profile-photo > img {
+  position: absolute; inset: 0; display: block; width: 100%; height: 100%;
+  border-radius: inherit; object-fit: cover; pointer-events: none;
+}
+.woi-profile-initial { font-weight: 650; }
+.woi-profile-camera-overlay {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  border-radius: 50%; color: #fff;
+  background: #073a2b7a;
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  opacity: 0; transition: opacity .16s ease;
+}
+.woi-profile-photo:is(:hover,:focus-visible,[aria-expanded="true"]) .woi-profile-camera-overlay { opacity: 1; }
+.woi-profile-photo-gem {
+  position: absolute; right: -3px; bottom: 1px; width: 36px; height: 36px;
+  display: grid; place-items: center; border: 1px solid #c9ffe5d0; border-radius: 50%;
+  background: linear-gradient(145deg,#96ffd6d0,#18815aa6 48%,#0c6445da);
+  box-shadow: inset 0 2px 5px #e3fff4d0, inset 0 -2px 5px #29ffb472,0 3px 12px #00351f80;
+}
+.woi-profile-photo-menu {
+  position: absolute; z-index: 12; left: 50%; top: calc(100% + 13px); transform: translateX(-50%);
+  width: min(265px, calc(100vw - 48px)); padding: 8px;
+  border-radius: 21px; border: 1px solid #b5ffdfb8;
+  background: radial-gradient(ellipse at 10% 0%,#b3ffe75d,transparent 50%),
+    linear-gradient(145deg,#236c52ea,#0d4637eb 54%,#1b805adf);
+  box-shadow: var(--profile-rim), 0 14px 30px #00170dab;
+  backdrop-filter: blur(20px) saturate(1.5);
+  -webkit-backdrop-filter: blur(20px) saturate(1.5);
+}
+.woi-profile-page .woi-profile-photo-menu button {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 46px;
+  text-align: left; border: 1px solid transparent; border-radius: 13px;
+  background: transparent; padding: 9px 12px; color: #f0fff8; font-size: 15px;
+}
+.woi-profile-photo-menu button svg { flex-shrink: 0; }
+.woi-profile-page .woi-profile-photo-menu button:enabled:is(:hover,:focus-visible) {
+  border-color: #afffd89c; background: var(--profile-button-fill); box-shadow: inset 0 1px 4px #c5ffe18a;
+}
+.woi-profile-menu-separator { height: 1px; margin: 5px 7px; background: #b1ffdc37; }
+.woi-profile-page .woi-profile-photo-menu .woi-profile-danger { color: #ffaab6; }
+.woi-profile-page .woi-profile-photo-menu .woi-profile-danger:enabled:is(:hover,:focus-visible) {
+  color: #fff0f2; border-color: #ffadb5;
+  background: linear-gradient(150deg,#dc6d826b,#862638b8 55%,#c550635e);
+  box-shadow: inset 0 2px 5px #ffced5a3,0 0 12px #ff5b7842;
+}
+.woi-profile-file-input[hidden] { display: none !important; }
+.woi-profile-identity-text { min-width: 0; width: 100%; }
+.woi-profile-identity h2 { margin: 0 0 4px; color: #f1fff9; font-size: clamp(20px, 3vw, 25px); font-weight: 650; overflow-wrap: anywhere; }
+.woi-profile-identity-text > span { color: var(--profile-muted); font-size: 14px; overflow-wrap: anywhere; }
+
+.woi-profile-fields { display: grid; gap: 13px; }
+.woi-profile-field {
+  min-width: 0; position: relative; display: flex; flex-direction: column;
+  gap: 3px; padding: 12px 16px;
+  border: 1px solid #a0ffda55; border-radius: 18px;
+  background: radial-gradient(ellipse at 7% 0%,#b1ffe329,transparent 46%), linear-gradient(148deg,#2a82632b,#0c3d2b52 54%,#2b98713d);
+  box-shadow: inset 0 1px 3px #d4ffe76b, inset 0 -2px 7px #37ffb340;
+}
+.woi-profile-field.is-editing { border-color: #aaffdba6; box-shadow: inset 0 2px 4px #c7ffe791, inset 0 -2px 7px #3bffc55a, 0 0 16px #42ffab24; }
+.woi-profile-field-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 36px; }
+.woi-profile-field-heading label { font-size: 13px; font-weight: 650; letter-spacing: .1px; color: #adf4d1; }
+.woi-profile-page .woi-profile-pencil {
+  display: grid; place-items: center; flex: 0 0 36px; height: 36px; width: 36px;
+  border: 1px solid #b4ffdb68; border-radius: 12px; padding: 0;
+  background: var(--profile-button-fill);
+  color: #d2ffed;
+  box-shadow: inset 0 1px 3px #d2ffed7a,inset 0 -2px 4px #44ffc04a;
+}
+.woi-profile-page .woi-profile-pencil:enabled:is(:hover,:focus-visible) { border-color: #c9ffdf; box-shadow: inset 0 1px 4px #d5ffefbb, 0 0 13px #7cffc88a; }
+.woi-profile-value { margin: 0; padding-bottom: 4px; color: #f2fff9; font-size: 16px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.woi-profile-value.is-placeholder { color: #b6d6c8; font-size: 14px; }
+.woi-profile-editor { display: grid; gap: 10px; min-width: 0; margin-top: 3px; }
+.woi-profile-page .woi-profile-editor :is(input,textarea) {
+  width: 100%; min-width: 0; max-width: 100%; border-radius: 15px; padding: 11px 13px; min-height: 46px;
+  border: 1px solid #afffd98c; background: linear-gradient(155deg,#246a514f,#0636259c 55%,#1e81564f);
+  box-shadow: inset 0 1px 5px #9fe9ca59,inset 0 -2px 5px #3ce8a64d;
+  color: #f0fff8; font: inherit; line-height: 1.5; outline: none;
+}
+.woi-profile-page .woi-profile-editor textarea { min-height: 96px; max-height: 210px; resize: vertical; }
+.woi-profile-page .woi-profile-editor :is(input,textarea):focus {
+  border-color: #d2ffe8; box-shadow: inset 0 1px 4px #d1ffe7a3, inset 0 -2px 6px #45ffb77a,0 0 12px #50ffa94d;
+}
+.woi-profile-page .woi-profile-editor :is(input,textarea)::placeholder { color: #b4d9c9; opacity: .8; }
+.woi-profile-note, .woi-profile-counter { color: #c1e6d4; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; margin: 0; }
+.woi-profile-counter { text-align: right; }
+.woi-profile-edit-actions { display: flex; align-items: stretch; justify-content: flex-end; gap: 9px; flex-wrap: wrap; }
+.woi-profile-page .woi-profile-button {
+  min-height: 43px; min-width: 100px; padding: 10px 16px;
+  border: 1px solid #afffd99c; border-radius: 999px; font-size: 14px;
+  color: #effff7; background: var(--profile-button-fill);
+  box-shadow: inset 0 2px 4px #ceffea9c,inset 0 -2px 6px #43ffb252;
+}
+.woi-profile-page .woi-profile-button:enabled:hover { border-color: #d6ffec; box-shadow: inset 0 2px 4px #e0fff3b3,0 0 12px #76ffc955; }
+.woi-profile-page .woi-profile-primary {
+  font-weight: 650; background: linear-gradient(155deg,#9cffd9a1,#228e65c1 48%,#08764cab);
+}
+.woi-profile-page .woi-profile-danger-button {
+  color: #fff0f2; border-color: #ffadb5;
+  background: linear-gradient(155deg,#ee8e9c82,#8c283dbe 55%,#bf455b7a);
+  box-shadow: inset 0 2px 5px #ffced5a3,0 0 12px #ff5b782a;
+}
+.woi-profile-feedback { margin: 0; color: #9fffd1; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.woi-profile-feedback.is-error { color: #ffc3ca; }
+.woi-profile-feedback-area:not(:empty) { padding-top: 14px; }
+
+.woi-profile-account-details { margin-top: 23px; border-top: 1px solid #b3ffdb35; }
+.woi-profile-account-details > div { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 7px; padding: 14px 2px; border-bottom: 1px solid #aeffdb20; font-size: 13px; color: var(--profile-muted); }
+.woi-profile-account-details > div:last-child { border-bottom: 0; padding-bottom: 0; }
+.woi-profile-account-details strong { color: #edfff6; font-weight: 650; }
+.woi-profile-account-details .woi-profile-active { color: #9cf8ca; }
+
+/* Native modal is above the dashboard, so it cannot be clipped by the card. */
+.woi-profile-page .woi-profile-dialog {
+  inset: 0; margin: auto; padding: 0; border: 1px solid #baffdfb0;
+  border-radius: 25px; overflow: auto; width: min(460px, calc(100vw - 28px));
+  max-height: calc(100dvh - 28px); text-align: left; color: #f1fff8;
+  background: radial-gradient(ellipse at 10% 0%,#b2ffdd5c,transparent 49%),
+    linear-gradient(145deg,#226e51ed,#0a4634f0 54%,#1c7957e6);
+  backdrop-filter: blur(20px) saturate(1.45); -webkit-backdrop-filter: blur(20px) saturate(1.45);
+  box-shadow: var(--profile-rim),0 20px 60px #00180db3;
+}
+.woi-profile-page .woi-profile-dialog-view { width: min(740px, calc(100vw - 28px)); }
+.woi-profile-dialog::backdrop { background: #06281d88; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.woi-profile-dialog-inner { display: grid; gap: 16px; min-width: 0; padding: clamp(15px, 4vw, 24px); }
+.woi-profile-dialog-inner header { display: flex; align-items: center; gap: 12px; justify-content: space-between; }
+.woi-profile-dialog-inner header h2 { color: #f4fff9; margin: 0; font-size: 21px; font-weight: 650; letter-spacing: -.25px; }
+.woi-profile-dialog-inner > p { margin: 0; overflow-wrap: anywhere; line-height: 1.5; }
+.woi-profile-full-picture { display: block; width: 100%; max-height: calc(100dvh - 120px); object-fit: contain; border-radius: 16px; background: #06332055; }
+.woi-profile-upload-preview { display: block; width: min(240px, 100%); aspect-ratio: 1; object-fit: cover; border-radius: 50%; border: 1px solid #b5ffdb; margin: 0 auto; box-shadow: 0 0 0 4px #b2ffdf21,0 0 20px #49ffc43c; }
+.woi-profile-file-name { font-size: 14px; color: #f0fff8; text-align: center; }
+@media (max-width: 600px) {
+  body .woi-dashboard .dashboard-content .woi-profile-page { padding: 10px 3px 22px; }
+  .woi-profile-heading { margin-bottom: 16px; }
+  .woi-profile-glass-card { padding: 17px 14px; border-radius: 23px; }
+  .woi-profile-identity { padding: 6px 0 20px; }
+  .woi-profile-field { padding: 10px 12px; border-radius: 16px; }
+  .woi-profile-page .woi-profile-pencil { flex-basis: 40px; height: 40px; width: 40px; }
+  .woi-profile-fields { gap: 10px; }
+  .woi-profile-edit-actions > button { flex: 1 1 auto; min-width: 0; }
+  .woi-profile-account-details { margin-top: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .woi-profile-camera-overlay { transition: none; }
+}
+
+/* Profile V3 â€” same liquid-glass material, new two-card layout. */
+body .woi-dashboard .dashboard-content .woi-profile-page.woi-profile-v3 {
+  width: 100%;
+  max-width: none;
+  padding: 0;
+  margin: 0;
+}
+
+.woi-profile-v3-content {
+  width: min(100%, 1160px);
+  margin: 0 auto;
+  padding: clamp(25px, 4.5vw, 60px) clamp(8px, 2vw, 24px) 32px;
+}
+
+.woi-profile-v3-content .woi-profile-heading {
+  margin: 0 0 clamp(20px, 3vw, 34px);
+  gap: 9px;
+}
+
+.woi-profile-v3-content .woi-profile-heading h1 {
+  font-size: clamp(30px, 4vw, 48px);
+  line-height: 1.13;
+  font-weight: 700;
+  letter-spacing: -.9px;
+}
+
+.woi-profile-v3-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 34fr) minmax(0, 66fr);
+  align-items: stretch;
+  gap: clamp(15px, 2vw, 25px);
+}
+
+/* The photo card stays above its neighbour when its menu is opened. */
+.woi-profile-v3 .woi-profile-v3-identity {
+  min-width: 0;
+  z-index: 2;
+  overflow: visible;
+  padding: clamp(22px, 3vw, 37px) clamp(16px, 2.4vw, 27px);
+}
+
+.woi-profile-v3 .woi-profile-identity {
+  gap: 16px;
+  padding: 4px 0 23px;
+}
+
+.woi-profile-v3 .woi-profile-photo {
+  width: clamp(122px, 16vw, 184px);
+  height: auto;
+  aspect-ratio: 1;
+  max-width: 100%;
+  box-shadow: 0 0 0 4px #80ffd231,
+    inset 0 2px 9px #dcfff1ba, 0 0 22px #64ffbd35;
+}
+
+.woi-profile-v3 .woi-profile-identity h2 {
+  font-size: clamp(22px, 2.6vw, 30px);
+  line-height: 1.2;
+}
+
+.woi-profile-v3 .woi-profile-identity-text > span { font-size: 15px; }
+
+.woi-profile-v3 .woi-profile-account-details {
+  margin-top: 0;
+  border-top: 1px solid #baffdf35;
+}
+
+.woi-profile-v3 .woi-profile-account-details > div {
+  justify-content: flex-start;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 12px;
+  padding: 15px 0;
+}
+
+.woi-profile-v3 .woi-profile-account-details > div > div {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+
+.woi-profile-v3 .woi-profile-account-details > div > div > span {
+  color: #bde6d6;
+}
+
+.woi-profile-v3 .woi-profile-account-details strong {
+  color: #e5fff2;
+  font-size: 15px;
+}
+
+.woi-profile-v3 .woi-profile-account-details .woi-profile-active { color: #adffda; }
+
+.woi-profile-detail-icon,
+.woi-profile-row-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: #baffdf;
+  border: 1px solid #bdffdf70;
+  background: var(--woi-control-surface);
+  box-shadow: var(--woi-control-rim);
+}
+
+.woi-profile-detail-icon { width: 42px; height: 42px; border-radius: 13px; }
+.woi-profile-detail-active { border-radius: 50%; }
+.woi-profile-row-icon { width: 52px; height: 52px; border-radius: 16px; }
+
+.woi-profile-v3 .woi-profile-v3-fields {
+  min-width: 0;
+  padding: clamp(13px, 2.6vw, 32px) clamp(16px, 3vw, 37px);
+}
+
+.woi-profile-v3 .woi-profile-fields { display: grid; gap: 0; }
+
+.woi-profile-v3 .woi-profile-field {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  min-width: 0;
+  min-height: 90px;
+  padding: clamp(15px, 2vw, 22px) 0;
+  gap: clamp(12px, 2vw, 22px);
+  border: 0;
+  border-bottom: 1px solid #a4ffdb2e;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.woi-profile-v3 .woi-profile-field:last-child { border-bottom: 0; }
+
+.woi-profile-v3 .woi-profile-field.is-editing {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+}
+
+.woi-profile-row-main {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.woi-profile-v3 .woi-profile-field-heading { min-height: 0; }
+
+.woi-profile-v3 .woi-profile-field-heading label {
+  color: #f1fff8;
+  font-size: clamp(15px, 1.8vw, 20px);
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.woi-profile-v3 .woi-profile-value {
+  padding: 0;
+  color: #cdeee0;
+  font-size: clamp(13px, 1.5vw, 16px);
+  line-height: 1.5;
+}
+
+.woi-profile-v3 .woi-profile-value.is-placeholder { color: #a9cbbd; }
+
+.woi-profile-v3 .woi-profile-field > .woi-profile-pencil {
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+}
+
+.woi-profile-v3 .woi-profile-editor { margin-top: 6px; }
+
+@media (max-width: 760px) {
+  .woi-profile-v3-content { padding: 25px 5px 24px; }
+  .woi-profile-v3-grid { grid-template-columns: minmax(0, 1fr); gap: 15px; }
+  .woi-profile-v3 .woi-profile-v3-identity { padding: 21px 16px; }
+  .woi-profile-v3 .woi-profile-identity { gap: 12px; padding-bottom: 20px; }
+  .woi-profile-v3 .woi-profile-photo { width: 118px; }
+  .woi-profile-v3 .woi-profile-v3-fields { padding: 10px 15px; }
+  .woi-profile-v3 .woi-profile-field {
+    min-height: 78px;
+    padding: 14px 0;
+    gap: 11px;
+  }
+  .woi-profile-row-icon { width: 40px; height: 40px; border-radius: 12px; }
+  .woi-profile-row-icon svg { width: 21px; height: 21px; }
+  .woi-profile-v3 .woi-profile-field > .woi-profile-pencil {
+    width: 40px;
+    height: 40px;
+  }
+  .woi-profile-v3 .woi-profile-field.is-editing .woi-profile-row-icon {
+    display: none;
+  }
+  .woi-profile-v3 .woi-profile-field.is-editing {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

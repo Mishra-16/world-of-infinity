@@ -1,0 +1,398 @@
+/* ==========================================
+   WORLD OF INFINITY — EMOJI PICKER
+   ========================================== */
+
+body .woi-dashboard .dashboard-content
+.woi-chat-composer {
+  position: relative;
+}
+
+
+/* 1. EMOJI BUTTON ALIGNMENT */
+
+.woi-emoji-control {
+  position: static;
+  display: flex;
+  flex: 0 0 auto;
+  align-self: flex-end;
+}
+
+body .woi-dashboard .dashboard-content
+.woi-chat-composer .woi-emoji-toggle {
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+
+.woi-emoji-toggle svg {
+  width: 26px;
+  height: 26px;
+}
+
+
+/* 2. EMOJI PICKER PANEL */
+
+.woi-dashboard .woi-emoji-panel {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  z-index: 12;
+
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  width: min(360px, 100%);
+  max-height: min(370px, 52dvh);
+
+  box-sizing: border-box;
+  padding: 12px;
+
+  border-radius: 20px;
+  border: 1px solid #a6e9d5aa;
+
+  background: #081d17f5;
+  backdrop-filter: blur(16px);
+
+  box-shadow:
+    inset 0 1px 5px #b3ffe455,
+    0 10px 35px #0009;
+
+  color: #effff8;
+}
+
+
+/* 3. WHITE MIRROR GLASS SEARCH */
+
+body .woi-dashboard .dashboard-content
+.woi-chat-composer .woi-emoji-search {
+
+  --search-height: 42px;
+  --search-cap: 21px;
+
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  width: 100%;
+  flex: 0 0 auto;
+
+  margin: 0 !important;
+  padding: 0 12px !important;
+}
+
+body .woi-dashboard .dashboard-content
+.woi-chat-composer .woi-emoji-search input {
+
+  flex: 1 1 0 !important;
+
+  width: 0 !important;
+  min-width: 0 !important;
+
+  height: 100% !important;
+  min-height: 0 !important;
+
+  margin: 0 !important;
+  padding: 0 !important;
+
+  font-size: 16px;
+
+  border: 0 !important;
+  border-image: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+
+  color: #fff !important;
+}
+
+.woi-emoji-search > svg {
+  flex-shrink: 0;
+}
+
+
+/* WHITE SEARCH HOVER GLOW */
+
+@media (hover: hover) {
+
+  body .woi-dashboard .dashboard-content
+  .woi-chat-composer .woi-emoji-search:hover {
+
+    box-shadow:
+      0 0 12px #ffffff45 !important;
+  }
+}
+
+body .woi-dashboard .dashboard-content
+.woi-chat-composer .woi-emoji-search:focus-within {
+
+  box-shadow:
+    0 0 12px #ffffff55 !important;
+}
+
+
+/* 4. HORIZONTAL CATEGORY ICONS */
+
+.woi-dashboard .woi-emoji-categories {
+
+  display: flex;
+  gap: 6px;
+
+  flex: 0 0 auto;
+  padding: 3px 0;
+
+  overflow-x: auto;
+  overflow-y: hidden;
+
+  overscroll-behavior-x: contain;
+}
+
+.woi-dashboard .woi-emoji-categories > button {
+
+  display: grid;
+  place-items: center;
+
+  flex: 0 0 38px;
+
+  width: 38px;
+  height: 38px;
+
+  padding: 0;
+
+  border: 1px solid transparent;
+  border-radius: 11px;
+
+  background: transparent;
+  box-shadow: none;
+
+  font-size: 22px;
+  cursor: pointer;
+}
+
+
+/* SELECTED CATEGORY */
+
+.woi-dashboard .woi-emoji-categories > button:hover,
+.woi-dashboard .woi-emoji-categories > button:focus-visible,
+.woi-dashboard .woi-emoji-categories > button[aria-pressed="true"] {
+
+  border-color: #b2ffe2a0;
+  background: #1a6049;
+
+  box-shadow:
+    inset 0 1px 5px #b2ffe240;
+}
+
+
+/* 5. VERTICAL EMOJI GRID */
+
+.woi-dashboard .woi-emoji-grid {
+
+  display: grid;
+  flex: 1 1 auto;
+
+  grid-template-columns:
+    repeat(auto-fill, minmax(36px, 1fr));
+
+  grid-auto-rows: 40px;
+
+  min-height: 0;
+
+  overflow-x: hidden;
+  overflow-y: auto;
+
+  overscroll-behavior: contain;
+}
+
+.woi-dashboard .woi-emoji-grid > button {
+
+  display: grid;
+  place-items: center;
+
+  min-width: 0;
+
+  border: 0;
+  border-radius: 8px;
+
+  padding: 0;
+
+  background: transparent;
+  box-shadow: none;
+
+  font-size: 23px;
+
+  cursor: pointer;
+}
+
+.woi-dashboard .woi-emoji-grid > button:hover,
+.woi-dashboard .woi-emoji-grid > button:focus-visible {
+  background: #1a6049;
+}
+
+.woi-emoji-panel > p {
+  margin: 0;
+  font-size: 12px;
+}
+
+/* ==========================================
+   CLEAR SILVER MIRROR GLASS SEARCH
+   ========================================== */
+
+body .woi-dashboard .dashboard-content
+.woi-chat-composer .woi-emoji-search {
+
+  background: linear-gradient(
+    180deg,
+    rgba(235, 255, 250, .23),
+    rgba(164, 218, 204, .10) 40%,
+    rgba(153, 214, 197, .09) 65%,
+    rgba(220, 255, 245, .19)
+  ) !important;
+
+  -webkit-backdrop-filter: blur(10px) !important;
+  backdrop-filter: blur(10px) !important;
+}
+
+
+/* REMOVE BLACKISH CRYSTAL LAYER */
+
+body .woi-dashboard .dashboard-content
+.woi-chat-composer .woi-emoji-search::before,
+
+body .woi-dashboard .dashboard-content
+.woi-chat-composer .woi-emoji-search::after {
+
+  mix-blend-mode: screen;
+}
+
+
+/* REMOVE INTERNAL DARK INPUT LAYER */
+
+body .woi-dashboard .dashboard-content
+.woi-chat-composer .woi-emoji-search input {
+
+  background: transparent !important;
+
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+
+  filter: none !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  border-image: none !important;
+  outline: none !important;
+
+  appearance: none;
+}
+
+
+/* ==========================================
+   EMERALD LIQUID GLASS CATEGORY BUTTONS
+   ========================================== */
+
+.woi-dashboard .woi-emoji-categories > button {
+
+  position: relative;
+  isolation: isolate;
+
+  border-radius: 11px;
+
+  transition:
+    background 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+
+/* SELECTED CATEGORY — GEMSTONE DEPTH */
+
+.woi-dashboard .woi-emoji-categories > button:is(
+  :focus-visible,
+  [aria-pressed="true"]
+) {
+
+  border: 1px solid #b5ffdfbd;
+
+  background:
+
+    radial-gradient(
+      ellipse at 22% 0%,
+      #dcfff1a6,
+      transparent 42%
+    ),
+
+    radial-gradient(
+      ellipse at 82% 100%,
+      #66ffc2a0,
+      transparent 50%
+    ),
+
+    linear-gradient(
+      155deg,
+      #4c998a76,
+      #12583d91 40%,
+      #07503a69 68%,
+      #27be907c
+    );
+
+  box-shadow:
+    inset 0 1px 2px #f0fff4cc,
+    inset 1px 0 3px #bdffe69c,
+    inset 0 -2px 4px #70ffc3a0,
+    inset 0 0 8px #05291e80,
+    0 0 8px #39ffaa38;
+
+  -webkit-backdrop-filter: blur(9px);
+  backdrop-filter: blur(9px);
+}
+
+
+/* INNER CRYSTAL EDGE REFLECTION */
+
+.woi-dashboard .woi-emoji-categories > button:is(
+  :focus-visible,
+  [aria-pressed="true"]
+)::after {
+
+  content: "";
+
+  position: absolute;
+
+  inset: 2px;
+
+  border-radius: 8px;
+  border: 1px solid #c5ffed45;
+
+  pointer-events: none;
+}
+
+
+/* CATEGORY HOVER SHINE */
+
+@media (hover: hover) {
+
+  .woi-dashboard .woi-emoji-categories > button:hover {
+
+    border-color: #c1ffe5cd;
+
+    background:
+
+      radial-gradient(
+        ellipse at 25% 0%,
+        #cbfff099,
+        transparent 45%
+      ),
+
+      linear-gradient(
+        155deg,
+        #409b8070,
+        #0a483b90 55%,
+        #28bc8f82
+      );
+
+    box-shadow:
+      inset 0 1px 2px #e8fff1bd,
+      inset 0 -2px 4px #6effc5a0,
+      0 0 10px #87ffd666;
+  }
+}

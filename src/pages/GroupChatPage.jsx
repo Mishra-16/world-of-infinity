@@ -1,369 +1,686 @@
+import ClearChatButton from '../components/ClearChatButton'
 import { useState } from 'react'
+import ChatDays from '../components/ChatDays'
 import Icon from '../components/Icon'
+import './GroupChatPage.css'
+import AvatarContent from '../components/AvatarContent'
+import ChatMediaControls from '../components/ChatMediaControls'
+import MessageComposerInput from '../components/MessageComposerInput'
+import useChatViewport, {
+  focusChatComposer,
+  keepComposerFocus,
+} from '../components/useChatViewport'
+import MessageActions, {
+  useReplyDraft,
+  ReplyPreview,
+} from '../components/MessageActions'
+import {
+  useForwardSelection,
+  ForwardSelectionBar,
+} from '../components/ForwardSelection'
+import {
+  useChatPin,
+  PinnedMessageBar
+} from '../components/ChatPin'
+
+function getGroupInitials(name) {
+  return String(name)
+    .trim()
+    .split(/[\s_-]+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word.charAt(0).toUpperCase())
+    .join('') || '?'
+}
 
 function GroupChatPage({
   group,
-  messages = [],
-  username,
+  messages: allMessages = [],
+  userId,
   approvedFriends = [],
   onAddMember,
   onRemoveMember,
+  onMediaSend,
   onSendMessage,
+  onMessageAction,
+  onClearChat,
+  forwardTargets = [],
+  onForward,
   onBack,
 }) {
+  const messages = allMessages.filter(
+    item => !item.hidden
+  )
+  const forwardSelection = useForwardSelection(
+    group.id,
+    messages
+  )
+
+  const pinState = useChatPin(
+    'group',
+    group.id
+  )
+
   const [message, setMessage] = useState('')
-const [isSending, setIsSending] = useState(false)
-const [showMembers, setShowMembers] = useState(false)
-const [selectedMemberId, setSelectedMemberId] = useState('')
-const [isManagingMembers, setIsManagingMembers] = useState(false)
-const [memberError, setMemberError] = useState('')
+  const replyDraft = useReplyDraft(group.id)
+  const [isSending, setIsSending] = useState(false)
+  const [messageError, setMessageError] = useState('')
+  const [showMembers, setShowMembers] = useState(false)
+  const [showAddForm, setShowAddForm] = useState(false)
+  const [selectedMemberId, setSelectedMemberId] = useState('')
+  const [isManagingMembers, setIsManagingMembers] = useState(false)
+  const [memberError, setMemberError] = useState('')
 
-const isCreator = group.createdBy === username
-
-const availableFriends = approvedFriends.filter(
-  (friend) => !group.members.includes(friend.username)
+  const {
+  historyRef,
+  handleHistoryScroll,
+  scrollToBottom,
+  jumpToLatest,
+  showLatest,
+  newCount,
+} = useChatViewport(
+  group.id,
+  messages,
+  userId,
+  !showMembers
 )
 
-async function handleAddMember() {
-  if (!isCreator || !selectedMemberId || isManagingMembers) {
-    return
-  }
+  // Creator identification using permanent user ID
+  const isCreator = group.createdById === userId
 
-  setIsManagingMembers(true)
-  setMemberError('')
+  // Exclude existing members using permanent user IDs
+  const availableFriends = approvedFriends.filter(
+    (friend) => !group.members.includes(friend.id)
+  )
 
-  try {
-    const success = await onAddMember(
-      group.id,
-      Number(selectedMemberId)
-    )
+  async function handleAddMember() {
+    if (
+      !isCreator ||
+      !selectedMemberId ||
+      isManagingMembers
+    ) {
+      return
+    }
 
-    if (success) {
-      setSelectedMemberId('')
-    } else {
+    setIsManagingMembers(true)
+    setMemberError('')
+
+    try {
+      const success = await onAddMember(
+        group.id,
+        Number(selectedMemberId)
+      )
+
+      if (success) {
+        setSelectedMemberId('')
+        setShowAddForm(false)
+      } else {
+        setMemberError('Unable to add member.')
+      }
+    } catch {
       setMemberError('Unable to add member.')
+    } finally {
+      setIsManagingMembers(false)
     }
-  } catch {
-    setMemberError('Unable to add member.')
-  } finally {
-    setIsManagingMembers(false)
-  }
-}
-
-async function handleRemoveMember(memberId) {
-  if (
-    !isCreator ||
-    isManagingMembers ||
-    memberId === group.createdById
-  ) {
-    return
   }
 
-  setIsManagingMembers(true)
-  setMemberError('')
+  async function handleRemoveMember(memberId) {
+    if (
+      !isCreator ||
+      isManagingMembers ||
+      memberId === group.createdById
+    ) {
+      return
+    }
 
-  try {
-    const success = await onRemoveMember(
-      group.id,
-      memberId
-    )
+    setIsManagingMembers(true)
+    setMemberError('')
 
-    if (!success) {
+    try {
+      const success = await onRemoveMember(
+        group.id,
+        memberId
+      )
+
+      if (!success) {
+        setMemberError('Unable to remove member.')
+      }
+    } catch {
       setMemberError('Unable to remove member.')
+    } finally {
+      setIsManagingMembers(false)
     }
-  } catch {
-    setMemberError('Unable to remove member.')
-  } finally {
-    setIsManagingMembers(false)
   }
-}
+
   async function handleSendMessage(e) {
   e.preventDefault()
 
   const cleanMessage = message.trim()
 
-  if (
-    !cleanMessage ||
-    cleanMessage.length > 2000 ||
-    !group ||
-    isSending
-  ) {
+  const outgoingMessage =
+    replyDraft.prefix + cleanMessage
+
+  if (!cleanMessage || !group || isSending) {
     return
   }
 
+  if (outgoingMessage.length > 2000) {
+    setMessageError(
+      'Message and reply together must be at most 2000 characters.'
+    )
+    return
+  }
+
+  focusChatComposer(e.currentTarget)
+
   setIsSending(true)
+  setMessageError('')
 
   try {
     const success = await onSendMessage(
       group.id,
-      cleanMessage
+      outgoingMessage
     )
 
     if (success) {
       setMessage('')
+      replyDraft.clear()
+      scrollToBottom()
+    } else {
+      setMessageError(
+        'Unable to send message. Please try again.'
+      )
     }
+  } catch {
+    setMessageError(
+      'Unable to send message. Please try again.'
+    )
   } finally {
     setIsSending(false)
   }
 }
 
   return (
-    <section className="find-people-page">
+    <section className="woi-group-chat-page">
 
-      {/* GROUP HEADING */}
-
-      <div className="find-people-heading">
-
-        <button
-          type="button"
-          className="text-button"
-          onClick={onBack}
-        >
-          ← Back to groups
-        </button>
-
-        <span className="section-label">
-          GROUP CONVERSATION
-        </span>
-
-        <h1>
-          {group.name}
-          <span className="cyan-dot">.</span>
-        </h1>
-
-        <p>
-          Connect and communicate with your group members.
-        </p>
-
-      </div>
-
-      {/* GROUP CHAT WINDOW */}
-
-      <div className="chat-window">
-
-        {/* GROUP HEADER */}
-
-        <header className="chat-header">
-
-          <div className="avatar">
-            <Icon name="users" size={22} />
-          </div>
-
-          <div className="chat-user-info">
-
-            <h3>{group.name}</h3>
-
-            <span>
-              {group.members.length} members
-            </span>
-
-          </div>
-
-          <button
-            type="button"
-            className="text-button"
-            style={{ marginLeft: 'auto' }}
-            onClick={() =>
-              setShowMembers((previous) => !previous)
-            }
-          >
-            <Icon name="users" size={18} />
-
-            {showMembers ? 'Hide members' : 'View members'}
-
-          </button>
-
-        </header>
-
-        {/* GROUP MEMBERS */}
-
-{showMembers && (
-  <div
-    className="group-members-list"
-    style={{ padding: '16px', maxHeight: '320px' }}
-  >
-    {group.memberDetails.map((member) => (
       <div
-        key={member.id}
-        className="group-member-option"
+        className={`woi-chats woi-chats--selected
+          woi-groupchat-layout ${
+            showMembers ? 'is-showing-members' : ''
+          }`}
       >
-        <div className="avatar">
-          {member.username.charAt(0).toUpperCase()}
-        </div>
 
-        <div className="conversation-info">
-          <strong>
-            @{member.username}
-            {member.username === username ? ' (You)' : ''}
-          </strong>
+        <aside className="woi-conversations woi-groupchat-sidebar">
 
-          <span>
-            {member.id === group.createdById
-              ? 'Group creator'
-              : 'Member'}
-          </span>
-        </div>
-
-        {isCreator && member.id !== group.createdById && (
           <button
             type="button"
-            className="admin-reject-button"
-            style={{ marginLeft: 'auto' }}
-            disabled={isManagingMembers}
-            onClick={() => handleRemoveMember(member.id)}
+            className="woi-group-glass-button
+              woi-groupchat-mobile-only"
+            onClick={() => setShowMembers(false)}
           >
-            Remove
+            ← Back to chat
           </button>
-        )}
-      </div>
-    ))}
 
-    {isCreator && (
-      <div style={{ marginTop: '16px' }}>
-        <h3>Add a member</h3>
+          <div className="woi-groupchat-summary">
 
-        {availableFriends.length > 0 ? (
-          <>
-            <select
-              aria-label="Select a friend to add"
-              value={selectedMemberId}
-              disabled={isManagingMembers}
-              onChange={(e) => {
-                setSelectedMemberId(e.target.value)
-                setMemberError('')
-              }}
-              style={{
-                width: '100%',
-                padding: '10px',
-                marginTop: '10px',
-                marginBottom: '10px',
-                background: '#14252b',
-                color: '#ffffff',
-                border: '1px solid #294f50',
-                borderRadius: '8px',
-              }}
-            >
-              <option value="">Select a friend</option>
+            <div className="woi-crystal-avatar">
+              {getGroupInitials(group.name)}
+            </div>
 
-              {availableFriends.map((friend) => (
-                <option key={friend.id} value={friend.id}>
-                  @{friend.username}
-                </option>
-              ))}
-            </select>
+            <div className="woi-groupchat-summary-info">
 
-            <button
-              type="button"
-              className="admin-approve-button"
-              disabled={
-                !selectedMemberId || isManagingMembers
-              }
-              onClick={handleAddMember}
-            >
-              Add member
-            </button>
-          </>
-        ) : (
-          <p>No additional approved friends available.</p>
-        )}
-      </div>
-    )}
+              <h2>{group.name}</h2>
 
-    {isManagingMembers && (
-      <p role="status">Updating members...</p>
-    )}
+              <p>Created by @{group.createdBy}</p>
 
-    {memberError && (
-      <p className="group-form-error" role="alert">
-        {memberError}
-      </p>
-    )}
-  </div>
-)}
+            </div>
 
-        {/* GROUP MESSAGE HISTORY */}
+          </div>
 
-        <div className="chat-messages">
+          <div className="woi-groupchat-members-heading">
 
-          {messages.length > 0 ? (
+            <h3>Members ({group.members.length})</h3>
 
-            messages.map((item) => (
-
-              <div
-                key={item.id}
-                className={`chat-message ${
-                  item.sender === username
-                    ? 'chat-message-sent'
-                    : 'chat-message-received'
-                }`}
+            {isCreator && (
+              <button
+                type="button"
+                className="woi-group-glass-button
+                  woi-group-primary
+                  woi-groupchat-small-button"
+                aria-expanded={showAddForm}
+                disabled={isManagingMembers}
+                onClick={() =>
+                  setShowAddForm((previous) => !previous)
+                }
               >
+                {showAddForm ? 'Close' : 'Add members'}
+              </button>
+            )}
 
-                <span
-                  style={{
-                    color: '#5eead4',
-                    fontSize: '12px',
-                  }}
-                >
-                  {item.sender === username
-                    ? 'You'
-                    : `@${item.sender}`}
-                </span>
+          </div>
 
-                <p>{item.text}</p>
+          {/* ADD GROUP MEMBER */}
 
-                <span className="message-time">
-                  {item.time}
-                </span>
+          {isCreator && showAddForm && (
 
-              </div>
+            <div className="woi-groupchat-add-form">
 
-            ))
+              {availableFriends.length > 0 ? (
 
-          ) : (
+                <>
 
-            <div className="find-people-empty">
+                  <div className="woi-group-member-select">
+                    <select
+                      className="woi-group-name-input"
+                      aria-label="Select a friend to add"
+                      value={selectedMemberId}
+                      disabled={isManagingMembers}
+                      onChange={(e) => {
+                        setSelectedMemberId(e.target.value)
+                        setMemberError('')
+                      }}
+                    >
+                      <option value="">
+                        Select a friend
+                      </option>
 
-              <Icon name="message" size={36} />
+                      {availableFriends.map((friend) => (
+                        <option
+                          key={friend.id}
+                          value={friend.id}
+                        >
+                          @{friend.username}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="woi-groupchat-add-actions">
 
-              <h3>Start the group conversation</h3>
+                    <button
+                      type="button"
+                      className="woi-group-glass-button
+                        woi-group-primary
+                        woi-groupchat-small-button"
+                      disabled={
+                        !selectedMemberId || isManagingMembers
+                      }
+                      onClick={handleAddMember}
+                    >
+                      Add member
+                    </button>
 
-              <p>
-                Send the first message to {group.name}.
-              </p>
+                    <button
+                      type="button"
+                      className="woi-group-glass-button
+                        woi-groupchat-small-button"
+                      disabled={isManagingMembers}
+                      onClick={() => {
+                        setShowAddForm(false)
+                        setSelectedMemberId('')
+                        setMemberError('')
+                      }}
+                    >
+                      Cancel
+                    </button>
+
+                  </div>
+
+                </>
+
+              ) : (
+
+                <p>No additional approved friends available.</p>
+
+              )}
 
             </div>
 
           )}
 
-        </div>
+          {/* GROUP MEMBERS */}
 
-        {/* MESSAGE INPUT */}
+          <div className="woi-groupchat-member-list">
 
-        <form
-          className="chat-input-area"
-          onSubmit={handleSendMessage}
-        >
+            {group.memberDetails.map((member) => (
 
-          <input
-            type="text"
-            placeholder="Message your group..."
-            aria-label="Type a group message"
-            value={message}
-            maxLength={2000}
-            disabled={isSending}
-            onChange={(e) => setMessage(e.target.value)}
+              <div
+                key={member.id}
+                className="woi-groupchat-member"
+              >
+
+                <div className="woi-crystal-avatar">
+                  <AvatarContent user={member} />
+                </div>
+
+                <div className="woi-groupchat-member-info">
+
+                  <strong>
+                    {member.displayName || member.username}
+
+                    {member.id === userId
+                      ? ' (You)'
+                      : ''}
+                  </strong>
+
+                  <small>@{member.username}</small>
+
+                </div>
+
+                {member.id === group.createdById ? (
+
+                  <span className="woi-groupchat-owner">
+                    Owner
+                  </span>
+
+                ) : isCreator && (
+
+                  <button
+                    type="button"
+                    className="woi-group-glass-button
+                      woi-groupchat-small-button"
+                    disabled={isManagingMembers}
+                    onClick={() =>
+                      handleRemoveMember(member.id)
+                    }
+                  >
+                    Remove
+                  </button>
+
+                )}
+
+              </div>
+
+            ))}
+
+          </div>
+
+          {isManagingMembers && (
+            <p
+              className="woi-groupchat-status"
+              role="status"
+            >
+              Updating members...
+            </p>
+          )}
+
+          {memberError && (
+            <p
+              className="woi-groupchat-error"
+              role="alert"
+            >
+              {memberError}
+            </p>
+          )}
+
+        </aside>
+
+        <div className="woi-chat-window">
+
+          <header className="woi-chat-header">
+            <button
+              type="button"
+              className="woi-chat-back woi-groupchat-back"
+              aria-label="Back to groups"
+              onClick={onBack}
+            >
+              <Icon name="arrow" size={22} />
+            </button>
+
+            <div className="woi-crystal-avatar">
+              {getGroupInitials(group.name)}
+            </div>
+
+            <div className="woi-chat-contact">
+
+              <h2>{group.name}</h2>
+
+              <span>
+                {group.members.length}{' '}
+                {group.members.length === 1
+                  ? 'member'
+                  : 'members'}
+              </span>
+
+            </div>
+
+            <button
+              type="button"
+              className="woi-group-glass-button
+                woi-groupchat-mobile-only
+                woi-groupchat-small-button"
+              onClick={() => setShowMembers(true)}
+            >
+              <Icon name="users" size={17} />
+              Members
+            </button>
+
+            <ClearChatButton
+              key={group.id}
+              kind="group"
+              conversationId={group.id}
+              disabled={isSending || forwardSelection.active}
+              onClearChat={onClearChat}
+              onCleared={() => { replyDraft.clear(); scrollToBottom() }}
+            />
+          </header>
+
+          <PinnedMessageBar
+            pinState={pinState}
+            messages={allMessages}
+            userId={userId}
           />
 
-          <button
-            type="submit"
-            className="chat-send-button"
-            disabled={!message.trim() || isSending}
-            aria-label="Send group message"
-          >
-            <Icon name="send" size={20} />
-          </button>
+          <div className="woi-chat-wallpaper">
 
-        </form>
+            {showLatest && (
+  <button
+    type="button"
+    className="woiJump"
+    onClick={jumpToLatest}
+    aria-label={`Scroll to latest, ${newCount} new messages`}
+  >
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M12 4v16" />
+      <path d="m5 13 7 7 7-7" />
+    </svg>
+
+    {newCount > 0 && (
+      <span className="woiJump-count">
+        {newCount}
+      </span>
+    )}
+  </button>
+)}
+
+            <div
+              className="woi-chat-history"
+              ref={historyRef}
+              onScroll={handleHistoryScroll}
+            >
+
+              <ChatDays messages={messages}>
+                {(item) => {
+
+                  // Determine message direction by permanent ID
+                  const isSent = item.senderId === userId
+
+                  const sender = group.memberDetails.find(
+                    (member) => member.id === item.senderId
+                  )
+
+                  const senderName =
+                    sender?.displayName || item.sender
+
+                  return (
+
+                    <article
+                      key={item.id}
+                      className={`woi-groupchat-message ${
+                        isSent
+                          ? 'woi-groupchat-message--sent'
+                          : 'woi-groupchat-message--received'
+                      }`}
+                    >
+
+                      {!isSent && (
+                        <div className="woi-crystal-avatar">
+                          <AvatarContent
+                            user={sender}
+                            fallback={senderName.charAt(0).toUpperCase()}
+                          />
+                        </div>
+                      )}
+
+                      <div className="woi-groupchat-message-content">
+
+                        {!isSent && (
+                          <span className="woi-groupchat-sender">
+                            {senderName}
+                          </span>
+                        )}
+
+                        <MessageActions
+                          messages={messages}
+                          kind="group"
+                          item={item}
+                          userId={userId}
+                          onAction={onMessageAction}
+                          onReply={replyDraft.select}
+                          forwardTargets={forwardTargets}
+                          onForward={onForward}
+                          forwardSelection={forwardSelection}
+                          pinState={pinState}
+                        >
+                          {item.time}
+                        </MessageActions>
+
+                      </div>
+
+                    </article>
+
+                  )
+                }}
+              </ChatDays>
+
+              {messages.length === 0 && (
+
+                <div className="woi-chat-empty">
+
+                  <Icon name="message" size={32} />
+
+                  <h3>Start the group conversation</h3>
+
+                  <p>
+                    Send the first message to {group.name}.
+                  </p>
+
+                </div>
+
+              )}
+
+            </div>
+
+          </div>
+
+          {messageError && (
+            <p
+              className="woi-groupchat-error"
+              role="alert"
+            >
+              {messageError}
+            </p>
+          )}
+
+          {forwardSelection.active ? (
+
+            <ForwardSelectionBar
+              selection={forwardSelection}
+              targets={forwardTargets}
+              onForward={onForward}
+            />
+
+          ) : (
+
+            <ReplyPreview reply={replyDraft} />
+
+          )}
+
+          <form
+            className="woi-chat-composer"
+            hidden={forwardSelection.active}
+            onSubmit={handleSendMessage}
+          >
+
+            <ChatMediaControls
+                key={group.id}
+                disabled={isSending}
+                initialCaption={message}
+
+                onSend={async (file, type, caption) => {
+
+                  const text = replyDraft.prefix
+                    ? replyDraft.prefix + (
+                        caption || ({
+                          image: 'Photo',
+                          audio: 'Voice message',
+                          video: 'Video'
+                        })[type]
+                      )
+                    : caption
+
+                  const ok = await onMediaSend(
+                    'group',
+                    group.id,
+                    file,
+                    type,
+                    text
+                  )
+
+                  if (ok) {
+                    setMessage('')
+                    replyDraft.clear()
+                    scrollToBottom()
+                  }
+
+                  return ok
+                }}
+              />
+
+              <MessageComposerInput
+              placeholder="Type a message..."
+              aria-label="Type a group message"
+              value={message}
+              maxLength={2000}
+              disabled={isSending}
+              onChange={(e) => {
+                setMessage(e.target.value)
+                setMessageError('')
+              }}
+            />
+
+            <button
+              type="submit"
+              className="woi-send-button"
+              onPointerDown={keepComposerFocus}
+              disabled={!message.trim() || isSending}
+              aria-label="Send group message"
+            >
+              <Icon name="send" size={24} />
+            </button>
+
+          </form>
+
+        </div>
 
       </div>
 
