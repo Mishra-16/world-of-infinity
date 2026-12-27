@@ -1,4 +1,5 @@
-"""Private filesystem storage for chat media, never served via MEDIA_URL."""
+"""Private storage for protected chat attachments."""
+
 from pathlib import Path
 from uuid import uuid4
 
@@ -8,11 +9,34 @@ from django.core.files.storage import FileSystemStorage
 from django.utils.deconstruct import deconstructible
 
 
+USE_NEON = getattr(settings, "USE_NEON_STORAGE", False)
+
+
+if USE_NEON:
+    from storages.backends.s3 import S3Storage
+
+    ChatStorageBase = S3Storage
+else:
+    ChatStorageBase = FileSystemStorage
+
+
 @deconstructible
-class PrivateChatStorage(FileSystemStorage):
-    """A migration-serializable storage backend for protected chat files."""
+class PrivateChatStorage(ChatStorageBase):
+    """Protected chat media with Neon and local support."""
 
     def __init__(self):
+
+        # Neon Object Storage
+
+        if USE_NEON:
+            super().__init__(
+                **settings.NEON_STORAGE_OPTIONS,
+                location="private_chat",
+            )
+            return
+
+        # Local filesystem storage
+
         private_root = Path(
             getattr(
                 settings,
@@ -22,8 +46,10 @@ class PrivateChatStorage(FileSystemStorage):
         ).resolve()
 
         public_root = getattr(settings, "MEDIA_ROOT", None)
+
         if public_root:
             public_root = Path(public_root).resolve()
+
             if (
                 private_root == public_root
                 or public_root in private_root.parents
@@ -34,8 +60,10 @@ class PrivateChatStorage(FileSystemStorage):
                 )
 
         static_root = getattr(settings, "STATIC_ROOT", None)
+
         if static_root:
             static_root = Path(static_root).resolve()
+
             if (
                 private_root == static_root
                 or static_root in private_root.parents
@@ -51,9 +79,10 @@ class PrivateChatStorage(FileSystemStorage):
             directory_permissions_mode=0o700,
         )
 
-    def url(self, name):
+    def url(self, name, *args, **kwargs):
         raise ValueError(
-            "Chat media has no public URL. Use the authorized attachment endpoint."
+            "Chat media has no public URL. "
+            "Use the authorized attachment endpoint."
         )
 
 
@@ -61,11 +90,15 @@ private_chat_storage = PrivateChatStorage()
 
 
 def chat_attachment_path(instance, filename):
-    """Use an opaque server-generated filename rather than a user-supplied name."""
+    """Generate an opaque filename for uploaded attachments."""
+
     suffix = Path(filename).suffix.lower()
+
     if suffix not in {
         ".jpg", ".jpeg", ".png", ".webp",
-        ".mp4", ".webm", ".m4a", ".ogg", ".opus", ".wav", ".mp3",
+        ".mp4", ".webm", ".m4a", ".ogg",
+        ".opus", ".wav", ".mp3",
     }:
         suffix = ".bin"
+
     return f"attachments/{uuid4().hex}{suffix}"

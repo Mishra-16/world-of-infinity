@@ -34,3 +34,5 @@ redis==8.2.1
 channels-redis==4.3.0
 pillow==13.0.0
 whitenoise==6.12.0
+boto3==1.45.8
+django-storages==1.14.6

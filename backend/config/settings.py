@@ -275,3 +275,62 @@ CHAT_MEDIA_ROOT = Path(
         str(BASE_DIR / "private_chat_media")
     )
 )
+
+# Neon Object Storage Configuration
+
+USE_NEON_STORAGE = (
+    os.environ.get("USE_NEON_STORAGE", "False").lower()
+    == "true"
+)
+
+if USE_NEON_STORAGE:
+
+    from botocore.config import Config
+
+    NEON_STORAGE_OPTIONS = {
+        "access_key": os.environ["AWS_ACCESS_KEY_ID"],
+
+        "secret_key": os.environ["AWS_SECRET_ACCESS_KEY"],
+
+        "bucket_name": os.environ["AWS_STORAGE_BUCKET_NAME"],
+
+        "endpoint_url": os.environ["AWS_ENDPOINT_URL_S3"],
+
+        "region_name": os.environ["AWS_REGION"],
+
+        "default_acl": None,
+
+        "file_overwrite": False,
+
+        "querystring_auth": True,
+
+        "client_config": Config(
+            signature_version="s3v4",
+            s3={
+                "addressing_style": "path",
+            },
+            connect_timeout=10,
+            read_timeout=60,
+            retries={
+                "max_attempts": 3,
+                "mode": "standard",
+            },
+        ),
+    }
+
+    STORAGES = {
+        "default": {
+            "BACKEND": "config.neon_storage.ProfileStorage",
+            "OPTIONS": {
+                **NEON_STORAGE_OPTIONS,
+                "location": "profiles",
+            },
+        },
+
+        "staticfiles": {
+            "BACKEND": (
+                "django.contrib.staticfiles.storage."
+                "StaticFilesStorage"
+            ),
+        },
+    }
