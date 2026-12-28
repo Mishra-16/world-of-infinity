@@ -191,6 +191,50 @@ function DashboardPage({
   onLogout,
   onProfileUpdated,
 }) {
+    useEffect(() => {
+    const root = document.documentElement
+    const viewport = window.visualViewport
+    let frame = 0
+
+    function syncViewport() {
+      if (viewport && Math.abs(viewport.scale - 1) > 0.02) {
+        root.style.removeProperty('--woi-viewport-height')
+        root.style.removeProperty('--woi-viewport-top')
+        return
+      }
+
+      root.style.setProperty(
+        '--woi-viewport-height',
+        `${viewport?.height ?? window.innerHeight}px`
+      )
+
+      root.style.setProperty(
+        '--woi-viewport-top',
+        `${viewport?.offsetTop ?? 0}px`
+      )
+    }
+
+    function scheduleSync() {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(syncViewport)
+    }
+
+    syncViewport()
+
+    window.addEventListener('resize', scheduleSync)
+    viewport?.addEventListener('resize', scheduleSync)
+    viewport?.addEventListener('scroll', scheduleSync)
+
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('resize', scheduleSync)
+      viewport?.removeEventListener('resize', scheduleSync)
+      viewport?.removeEventListener('scroll', scheduleSync)
+      root.style.removeProperty('--woi-viewport-height')
+      root.style.removeProperty('--woi-viewport-top')
+    }
+  }, [])
+
   const userId = currentUser.id
 
   const [activePage, setActivePage] = useState('Overview')

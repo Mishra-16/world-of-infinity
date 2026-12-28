@@ -1232,3 +1232,38 @@ body .woi-dashboard .dashboard-content :is(
   width: 0 !important;
   height: 0 !important;
 }
+
+/* Mobile and tablet dashboard viewport fix */
+
+@media (max-width: 1024px) {
+  html:has(main.dashboard.woi-dashboard) {
+    height: 100vh;
+    height: var(--woi-viewport-height, 100dvh);
+    min-height: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+    scroll-behavior: auto;
+  }
+
+  body:has(main.dashboard.woi-dashboard),
+  #root:has(main.dashboard.woi-dashboard),
+  .app-shell:has(main.dashboard.woi-dashboard) {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  main.dashboard.woi-dashboard {
+    position: fixed;
+    inset: var(--woi-viewport-top, 0px) 0 auto;
+    height: 100vh;
+    height: var(--woi-viewport-height, 100dvh);
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .woi-dashboard .woi-message-textarea {
+    font-size: 16px;
+  }
+}
+
