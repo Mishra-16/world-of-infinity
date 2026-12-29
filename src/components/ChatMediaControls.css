@@ -608,7 +608,7 @@ body .woi-dashboard .dashboard-content
 
 .woi-chat-composer .gemTools .gemMenu,
 
-.woi-chat-composer dialog.lensCard {
+:is(.woi-chat-composer, .woi-keyboard-overlay) dialog.lensCard {
 
   box-sizing: border-box;
 
@@ -702,7 +702,7 @@ body .woi-dashboard .dashboard-content
 
 /* CENTERED PHOTO AND VIDEO CARD */
 
-.woi-chat-composer dialog.lensCard {
+:is(.woi-chat-composer, .woi-keyboard-overlay) dialog.lensCard {
 
   position: fixed;
 
@@ -964,7 +964,7 @@ body .woi-dashboard .dashboard-content
 
 @media (max-width: 480px) {
 
-  .woi-chat-composer dialog.lensCard {
+  :is(.woi-chat-composer, .woi-keyboard-overlay) dialog.lensCard {
 
     padding: 12px;
 

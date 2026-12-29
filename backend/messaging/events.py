@@ -127,3 +127,32 @@ def broadcast_personal_receipt(
             )
 
     transaction.on_commit(publish)
+
+def broadcast_friendship_update(user_ids):
+    recipients = set(user_ids)
+
+    def publish():
+        try:
+            channel_layer = get_channel_layer()
+        except Exception:
+            logger.exception("Channel layer unavailable.")
+            return
+
+        for user_id in recipients:
+            if user_id is None:
+                continue
+
+            try:
+                async_to_sync(channel_layer.group_send)(
+                    user_channel_group(user_id),
+                    {
+                        "type": "friendship.update",
+                    },
+                )
+            except Exception:
+                logger.exception(
+                    "Friendship update failed for user %s.",
+                    user_id,
+                )
+
+    transaction.on_commit(publish)

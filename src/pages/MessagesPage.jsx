@@ -1,3 +1,5 @@
+import { useChatInteractions } from '../components/ChatInteraction'
+import { ChatSendButton, useTextOutbox } from '../components/ChatTextSend'
 import ClearChatButton from '../components/ClearChatButton'
 import ChatDays from '../components/ChatDays'
 import { useState, useRef, useEffect, useCallback } from 'react'
@@ -13,6 +15,7 @@ import useChatViewport, {
 import MessageActions, {
   useReplyDraft,
   ReplyPreview,
+  splitReply,
 } from '../components/MessageActions'
 import {
   useForwardSelection,
@@ -50,7 +53,9 @@ function MessagesPage({
 }) {
   const [message, setMessage] = useState('')
   const replyDraft = useReplyDraft(selectedFriendId)
-  const [isSending, setIsSending] = useState(false)
+  const interactions = useChatInteractions()
+  const outbox = useTextOutbox(onSendMessage, selectedFriendId)
+  const isSending = outbox.pending
 
   const typingRef = useRef({
     friendId: null,
@@ -83,13 +88,16 @@ function MessagesPage({
   handleHistoryScroll,
   scrollToBottom,
   jumpToLatest,
+  handleJumpRelease,
+  visitOriginal,
   showLatest,
   newCount,
 } = useChatViewport(
   selectedFriend?.id ?? null,
   messages,
   userId,
-  Boolean(selectedFriend)
+  Boolean(selectedFriend),
+  replyDraft.prefix
 )
 
   const stopTyping = useCallback(() => {
@@ -166,65 +174,74 @@ function MessagesPage({
 
     return (
       <span
+        className="woiReceipt"
         role="img"
         title={label}
         aria-label={label}
         style={{
-          marginLeft: '7px',
+          marginLeft: '0px',
           color: isRead ? '#38bdf8' : '#cbd5e1',
           fontWeight: 700,
         }}
       >
-        {isDelivered ? '✓✓' : '✓'}
+        <svg width="18" height="14" viewBox="0 0 20 14" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d={isDelivered || isRead ? 'M1 7l4 4 7-9 M9 9l2 2 8-9' : 'M4 7l4 4 8-9'} />
+        </svg>
       </span>
     )
   }
 
-  async function handleSendMessage(e) {
-  e.preventDefault()
+  function handleSendMessage(e) {
+    e.preventDefault()
 
-  const cleanMessage = message.trim()
-  const outgoingMessage = replyDraft.prefix + cleanMessage
+    if (forwardSelection.active || document.querySelector('.woi-keyboard-overlay, .woi-centered-action')) return
+    const cleanMessage = message.trim()
+    const outgoingMessage = replyDraft.prefix + cleanMessage
 
-  if (!cleanMessage || !selectedFriend || isSending) {
-    return
-  }
-
-  if (outgoingMessage.length > 2000) {
-    window.alert(
-      "Message and reply together must be at most 2000 characters."
-    )
-    return
-  }
-
-  focusChatComposer(e.currentTarget)
-  stopTyping()
-  setIsSending(true)
-
-  try {
-    const success = await onSendMessage(
-      selectedFriend.id,
-      outgoingMessage
-    )
-
-    if (success) {
-      setMessage('')
-      replyDraft.clear()
-      scrollToBottom()
+    if (!cleanMessage || !selectedFriend) {
+      return
     }
-  } finally {
-    setIsSending(false)
+
+    if (outgoingMessage.length > 2000) {
+      window.alert(
+        "Message and reply together must be at most 2000 characters."
+      )
+      return
+    }
+
+    focusChatComposer(e.currentTarget)
+    stopTyping()
+    setMessage('')
+    replyDraft.clear()
+    outbox.enqueue(outgoingMessage, cleanMessage)
+    scrollToBottom()
   }
-}
-  
+
   const query = searchQuery.trim().toLowerCase()
 
-  const matchingFriends = approvedFriends.filter(
+  const hiddenKey = id => 'infinity:hidden-chat:' + userId + ':' + id
+  function listed(friend) {
+    try {
+      return query || friend.id === selectedFriendId ||
+        !localStorage.getItem(hiddenKey(friend.id)) ||
+        conversations[friend.id]?.some(m => !m.hidden && !m.deletedAt)
+    } catch { return true }
+  }
+  useEffect(() => {
+    if (selectedFriendId != null) {
+      try { localStorage.removeItem('infinity:hidden-chat:' + userId + ':' + selectedFriendId) } catch { /* optional storage */ }
+    }
+  }, [userId, selectedFriendId])
+  const matchingFriends = approvedFriends.filter(listed).filter(
     (friend) =>
       `${friend.displayName} ${friend.username}`
         .toLowerCase()
         .includes(query)
   )
+
+  const [hoveredId, setHoveredId] = useState(null)
+  const highlightedId = matchingFriends.some(friend => friend.id === hoveredId)
+    ? hoveredId : selectedFriendId
 
   const approvedIds = new Set(
     approvedFriends.map((friend) => friend.id)
@@ -290,7 +307,14 @@ function closeConversation() {
 
       </div>
 
-        <div className="woi-conversation-scroll">
+        <div className="woi-conversation-scroll"
+          onPointerLeave={() => setHoveredId(null)}
+          onPointerCancel={() => setHoveredId(null)}
+          onPointerDown={event => {
+            if (event.pointerType === 'touch') setHoveredId(null)
+          }}
+          onKeyDown={() => setHoveredId(null)}
+        >
 
           {matchingFriends.map((friend) => {
             const history = (conversations[friend.id] || []).filter(
@@ -310,6 +334,11 @@ function closeConversation() {
                     ? 'is-selected'
                     : ''
                 }`}
+                aria-current={selectedFriendId === friend.id ? 'true' : undefined}
+                data-highlight={highlightedId === friend.id ? 'yes' : 'no'}
+                onPointerEnter={event => {
+                  if (event.pointerType === 'mouse') setHoveredId(friend.id)
+                }}
                 onClick={() => openConversation(friend)}
               >
 
@@ -333,7 +362,9 @@ function closeConversation() {
                   <span className={isTyping ? 'woi-typing' : ''}>
                     {isTyping
                       ? 'Typing...'
-                      : lastMessage?.text || lastMessage?.mediaLabel || 'Start a conversation'}
+                      : splitReply(lastMessage?.text || '').body ||
+                      lastMessage?.mediaLabel ||
+                      (conversations[friend.id] ? 'Start a conversation' : '')}
                   </span>
 
                 </div>
@@ -417,7 +448,8 @@ function closeConversation() {
         </div>
       </aside>
 
-      <div className="woi-chat-window">
+      <div className="woi-chat-window" {...interactions}>
+          <div className="crystalScene" aria-hidden="true" />
 
         {selectedFriend ? (
           <>
@@ -478,6 +510,10 @@ function closeConversation() {
               kind="personal"
               conversationId={selectedFriend.id}
               disabled={isSending || forwardSelection.active}
+              onDelete={() => {
+                try { localStorage.setItem(hiddenKey(selectedFriend.id),'1') } catch { /* optional storage */ }
+                closeConversation()
+              }}
               onClearChat={onClearChat}
               onCleared={() => { replyDraft.clear(); scrollToBottom() }}
             />
@@ -494,6 +530,9 @@ function closeConversation() {
                 <button
                   type="button"
                   className="woiJump"
+                  onPointerDown={keepComposerFocus}
+                  onMouseDown={keepComposerFocus}
+                  onPointerUp={handleJumpRelease}
                   onClick={jumpToLatest}
                   aria-label={`Jump to latest, ${newCount} new messages`}
                 >
@@ -534,6 +573,7 @@ function closeConversation() {
                       item={item}
                       userId={userId}
                       onAction={onMessageAction}
+                      onVisit={visitOriginal}
                       onReply={replyDraft.select}
                       forwardTargets={forwardTargets}
                       onForward={onForward}
@@ -551,7 +591,14 @@ function closeConversation() {
                   )}
                 </ChatDays>
 
-                {messages.length === 0 && (
+                {typingUserIds.includes(selectedFriend.id) && (
+                  <div className="woiTypingBubble" role="status"
+                    aria-label={selectedFriend.displayName + ' is typing'}>
+                    <i aria-hidden="true"/><i aria-hidden="true"/><i aria-hidden="true"/>
+                  </div>
+                )}
+
+                {messages.length === 0 && !typingUserIds.includes(selectedFriend.id) && (
                   <div className="woi-chat-empty">
 
                     <Icon name="message" size={32} />
@@ -579,13 +626,14 @@ function closeConversation() {
 
             ) : (
 
-              <ReplyPreview reply={replyDraft} />
+              <ReplyPreview reply={replyDraft} onVisit={visitOriginal} />
 
             )}
 
+            {outbox.notice}
             <form
               className="woi-chat-composer"
-              hidden={forwardSelection.active}
+              data-forwarding={forwardSelection.active || undefined}
               onSubmit={handleSendMessage}
             >
 
@@ -629,20 +677,12 @@ function closeConversation() {
                 aria-label="Type a message"
                 value={message}
                 maxLength={2000}
-                disabled={isSending}
+
                 onChange={handleDraftChange}
                 onBlur={stopTyping}
               />
 
-              <button
-                type="submit"
-                className="woi-send-button"
-                onPointerDown={keepComposerFocus}
-                disabled={!message.trim() || isSending}
-                aria-label="Send message"
-              >
-                <Icon name="send" size={24} />
-              </button>
+              <ChatSendButton disabled={!message.trim()} label="Send message" />
 
             </form>
 

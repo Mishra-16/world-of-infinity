@@ -1,3 +1,5 @@
+import { useChatInteractions } from '../components/ChatInteraction'
+import { ChatSendButton, useTextOutbox } from '../components/ChatTextSend'
 import ClearChatButton from '../components/ClearChatButton'
 import { useState } from 'react'
 import ChatDays from '../components/ChatDays'
@@ -63,7 +65,9 @@ function GroupChatPage({
 
   const [message, setMessage] = useState('')
   const replyDraft = useReplyDraft(group.id)
-  const [isSending, setIsSending] = useState(false)
+  const interactions = useChatInteractions()
+  const outbox = useTextOutbox(onSendMessage, group.id)
+  const isSending = outbox.pending
   const [messageError, setMessageError] = useState('')
   const [showMembers, setShowMembers] = useState(false)
   const [showAddForm, setShowAddForm] = useState(false)
@@ -76,13 +80,16 @@ function GroupChatPage({
   handleHistoryScroll,
   scrollToBottom,
   jumpToLatest,
+  handleJumpRelease,
+  visitOriginal,
   showLatest,
   newCount,
 } = useChatViewport(
   group.id,
   messages,
   userId,
-  !showMembers
+  !showMembers,
+  replyDraft.prefix
 )
 
   // Creator identification using permanent user ID
@@ -152,53 +159,33 @@ function GroupChatPage({
     }
   }
 
-  async function handleSendMessage(e) {
-  e.preventDefault()
+  function handleSendMessage(e) {
+    e.preventDefault()
 
-  const cleanMessage = message.trim()
+    if (forwardSelection.active || document.querySelector('.woi-keyboard-overlay, .woi-centered-action')) return
+    const cleanMessage = message.trim()
 
-  const outgoingMessage =
-    replyDraft.prefix + cleanMessage
+    const outgoingMessage =
+      replyDraft.prefix + cleanMessage
 
-  if (!cleanMessage || !group || isSending) {
-    return
-  }
-
-  if (outgoingMessage.length > 2000) {
-    setMessageError(
-      'Message and reply together must be at most 2000 characters.'
-    )
-    return
-  }
-
-  focusChatComposer(e.currentTarget)
-
-  setIsSending(true)
-  setMessageError('')
-
-  try {
-    const success = await onSendMessage(
-      group.id,
-      outgoingMessage
-    )
-
-    if (success) {
-      setMessage('')
-      replyDraft.clear()
-      scrollToBottom()
-    } else {
-      setMessageError(
-        'Unable to send message. Please try again.'
-      )
+    if (!cleanMessage || !group) {
+      return
     }
-  } catch {
-    setMessageError(
-      'Unable to send message. Please try again.'
-    )
-  } finally {
-    setIsSending(false)
+
+    if (outgoingMessage.length > 2000) {
+      setMessageError(
+        'Message and reply together must be at most 2000 characters.'
+      )
+      return
+    }
+
+    focusChatComposer(e.currentTarget)
+    setMessageError('')
+    setMessage('')
+    replyDraft.clear()
+    outbox.enqueue(outgoingMessage, cleanMessage)
+    scrollToBottom()
   }
-}
 
   return (
     <section className="woi-group-chat-page">
@@ -414,7 +401,8 @@ function GroupChatPage({
 
         </aside>
 
-        <div className="woi-chat-window">
+        <div className="woi-chat-window" {...interactions}>
+          <div className="crystalScene" aria-hidden="true" />
 
           <header className="woi-chat-header">
             <button
@@ -459,6 +447,7 @@ function GroupChatPage({
               kind="group"
               conversationId={group.id}
               disabled={isSending || forwardSelection.active}
+              onDelete={onBack}
               onClearChat={onClearChat}
               onCleared={() => { replyDraft.clear(); scrollToBottom() }}
             />
@@ -476,6 +465,9 @@ function GroupChatPage({
   <button
     type="button"
     className="woiJump"
+    onPointerDown={keepComposerFocus}
+    onMouseDown={keepComposerFocus}
+    onPointerUp={handleJumpRelease}
     onClick={jumpToLatest}
     aria-label={`Scroll to latest, ${newCount} new messages`}
   >
@@ -509,7 +501,7 @@ function GroupChatPage({
             >
 
               <ChatDays messages={messages}>
-                {(item) => {
+                {(item, index) => {
 
                   // Determine message direction by permanent ID
                   const isSent = item.senderId === userId
@@ -525,6 +517,7 @@ function GroupChatPage({
 
                     <article
                       key={item.id}
+                      data-new-sender={index > 0 && messages[index - 1].senderId !== item.senderId || undefined}
                       className={`woi-groupchat-message ${
                         isSent
                           ? 'woi-groupchat-message--sent'
@@ -555,6 +548,7 @@ function GroupChatPage({
                           item={item}
                           userId={userId}
                           onAction={onMessageAction}
+                          onVisit={visitOriginal}
                           onReply={replyDraft.select}
                           forwardTargets={forwardTargets}
                           onForward={onForward}
@@ -611,13 +605,14 @@ function GroupChatPage({
 
           ) : (
 
-            <ReplyPreview reply={replyDraft} />
+            <ReplyPreview reply={replyDraft} onVisit={visitOriginal} />
 
           )}
 
+          {outbox.notice}
           <form
             className="woi-chat-composer"
-            hidden={forwardSelection.active}
+            data-forwarding={forwardSelection.active || undefined}
             onSubmit={handleSendMessage}
           >
 
@@ -661,22 +656,14 @@ function GroupChatPage({
               aria-label="Type a group message"
               value={message}
               maxLength={2000}
-              disabled={isSending}
+
               onChange={(e) => {
                 setMessage(e.target.value)
                 setMessageError('')
               }}
             />
 
-            <button
-              type="submit"
-              className="woi-send-button"
-              onPointerDown={keepComposerFocus}
-              disabled={!message.trim() || isSending}
-              aria-label="Send group message"
-            >
-              <Icon name="send" size={24} />
-            </button>
+            <ChatSendButton disabled={!message.trim()} label="Send group message" />
 
           </form>
 

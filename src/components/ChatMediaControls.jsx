@@ -1,3 +1,4 @@
+import { ChatDialog } from './ChatInteraction'
 import LensPreview from './MediaEditor'
 import { useEffect, useRef, useState } from 'react'
 
@@ -204,20 +205,6 @@ export default function ChatMediaControls({
     }
   }
   
-
-  useEffect(() => {
-    if (!modalOpen) return
-
-    const dialog = dialogRef.current
-
-    if (dialog && !dialog.open) {
-      dialog.showModal()
-    }
-
-    return () => {
-      if (dialog?.open) dialog.close()
-    }
-  }, [modalOpen])
 
   useEffect(() => {
     if (!menu) return
@@ -914,8 +901,8 @@ export default function ChatMediaControls({
 
 {modalOpen && (
 
-  <dialog
-    ref={dialogRef}
+  <ChatDialog
+    dialogRef={dialogRef}
     className="lensCard"
     aria-label="Media preview"
 
@@ -999,7 +986,7 @@ export default function ChatMediaControls({
       <p role="alert">{error}</p>
     )}
 
-  </dialog>
+  </ChatDialog>
 
 )}
 

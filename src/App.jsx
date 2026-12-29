@@ -239,12 +239,12 @@ useEffect(() => {
             minHeight: '100vh',
             display: 'grid',
             placeItems: 'center',
-            color: '#5eead4',
+            color: '#fff1db', background: '#27140d',
           }}
         >
-          <div style={{ textAlign: 'center' }}>
+          <div hidden={!restoreError} style={{ textAlign: 'center' }}>
             <p>
-              {restoreError || 'Restoring your session...'}
+              {restoreError}
             </p>
 
             {restoreError && (

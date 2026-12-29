@@ -17,7 +17,7 @@ export function getMessagePreferences(userId) {
         data.notificationsEnabled !== false,
 
       soundEnabled:
-        data.soundEnabled === true,
+        data.soundEnabled !== false,
     }
   } catch {
     return {
@@ -51,8 +51,15 @@ export async function unlockMessageSound() {
       audioContext = new AudioContextClass()
     }
 
-    if (audioContext.state === 'suspended') {
-      await audioContext.resume()
+    if (audioContext.state !== 'running') {
+      await Promise.race([audioContext.resume(), new Promise(resolve => setTimeout(resolve, 450))])
+    }
+    if (audioContext.state === 'running' && !audioContext.__primed) {
+      const source = audioContext.createBufferSource()
+      source.buffer = audioContext.createBuffer(1, 1, audioContext.sampleRate)
+      source.connect(audioContext.destination)
+      source.start()
+      audioContext.__primed = true
     }
 
     return audioContext.state === 'running'
@@ -61,49 +68,62 @@ export async function unlockMessageSound() {
   }
 }
 
-export function playMessageSound() {
-  if (!audioContext || audioContext.state !== 'running') {
-    return
-  }
-
-  try {
-    const oscillator = audioContext.createOscillator()
-    const gain = audioContext.createGain()
-    const now = audioContext.currentTime
-
-    oscillator.type = 'sine'
-
-    oscillator.frequency.setValueAtTime(660, now)
-
-    oscillator.frequency.setValueAtTime(
-      880,
-      now + 0.12
-    )
-
-    gain.gain.setValueAtTime(0.001, now)
-
-    gain.gain.exponentialRampToValueAtTime(
-      0.08,
-      now + 0.02
-    )
-
-    gain.gain.exponentialRampToValueAtTime(
-      0.001,
-      now + 0.3
-    )
-
-    oscillator.connect(gain)
-    gain.connect(audioContext.destination)
-
-    oscillator.onended = () => {
-      oscillator.disconnect()
-      gain.disconnect()
+// Generate a soft two-part droplet sound locally. The WAV also works in browsers
+// where a suspended Web Audio context cannot resume after a tab switch.
+let wavURL
+function wave() {
+  if (wavURL) return wavURL
+  const rate = 24000
+  const count = 21600
+  const bytes = new ArrayBuffer(44 + count * 2)
+  const view = new DataView(bytes)
+  const tag = (offset, value) => [...value].forEach((c,i)=>view.setUint8(offset+i,c.charCodeAt(0)))
+  const u32 = (at,n) => view.setUint32(at,n,true)
+  const u16 = (at,n) => view.setUint16(at,n,true)
+  tag(0,'RIFF'); u32(4,36+count*2); tag(8,'WAVE'); tag(12,'fmt ')
+  u32(16,16); u16(20,1); u16(22,1); u32(24,rate); u32(28,rate*2)
+  u16(32,2); u16(34,16); tag(36,'data'); u32(40,count*2)
+  for(let i=0;i<count;i++){
+    const t=i/rate
+    // A low rounded tap with a quieter, delayed glass overtone.
+    const drop = (age, hz) => {
+      if (age <= 0) return 0
+      const phase = 2 * Math.PI * (hz * age - 1.1 * Math.exp(-age * 65))
+      const attack = 1 - Math.exp(-age * 360)
+      return attack * Math.exp(-age * 8) * (
+        Math.sin(phase) + .16 * Math.sin(phase * 2.015) * Math.exp(-age * 18)
+      )
     }
+    const sample = (.84 * drop(t, 740) + .56 * drop(t - .095, 1110)) *
+      Math.min(1, (.9 - t) * 40)
+    view.setInt16(44+i*2,Math.round(sample*18500),true)
+  }
+  wavURL=URL.createObjectURL(new Blob([bytes],{type:'audio/wav'}))
+  return wavURL
+}
 
-    oscillator.start(now)
-    oscillator.stop(now + 0.32)
+let player
+export async function playMessageSound(allowed = () => true) {
+  if (!allowed()) return false
+  try {
+    if (!player) player = new Audio(wave())
+    player.currentTime = 0
+    await player.play()
+    return true
   } catch {
-    // Sound must not interrupt messaging.
+    try {
+      if (!await unlockMessageSound() || !allowed()) return false
+      const ctx = audioContext
+      const raw = await (await fetch(wave())).arrayBuffer()
+      const buffer = await ctx.decodeAudioData(raw)
+      if (!allowed() || ctx.state !== 'running') return false
+      const source = ctx.createBufferSource()
+      source.buffer = buffer
+      source.connect(ctx.destination)
+      source.onended = () => source.disconnect()
+      source.start()
+      return true
+    } catch { return false }
   }
 }
 

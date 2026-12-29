@@ -108,7 +108,7 @@ export default function ChatDays({
           </div>
         )}
 
-        {children(item)}
+        {children(item, index)}
 
       </Fragment>
     )

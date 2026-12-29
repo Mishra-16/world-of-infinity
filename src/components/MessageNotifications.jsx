@@ -15,6 +15,12 @@ export function MessageNotificationSettings({ userId }) {
 
   const [error, setError] = useState('')
 
+  async function testSound() {
+    void unlockMessageSound()
+    const ok = await playMessageSound()
+    setError(ok ? '' : 'Allow sound for this site, then tap Test sound again.')
+  }
+
   function updatePreference(field, value) {
     const updated = {
       ...preferences,
@@ -30,15 +36,7 @@ export function MessageNotificationSettings({ userId }) {
     setError('')
 
     if (field === 'soundEnabled' && value) {
-      unlockMessageSound().then((success) => {
-        if (success) {
-          playMessageSound()
-        } else {
-          setError(
-            'Browser sound permission is currently unavailable.'
-          )
-        }
-      })
+      void testSound()
     }
   }
 
@@ -99,6 +97,7 @@ export function MessageNotificationSettings({ userId }) {
 
       </label>
 
+      <button className="crystalSound" type="button" onClick={testSound}>Test sound</button>
       {error && (
         <p role="alert" style={{ color: '#fca5a5' }}>
           {error}
@@ -109,11 +108,14 @@ export function MessageNotificationSettings({ userId }) {
   )
 }
 
-export function MessageNotificationHost({ userId }) {
+export function MessageNotificationHost({ userId, hidePopup = false }) {
   const [notice, setNotice] = useState(null)
+  const [blocked, setBlocked] = useState(false)
 
   useEffect(() => {
+    let live = true
     let timer
+    if (hidePopup) setNotice(null)
 
     function unlockAudio() {
       if (getMessagePreferences(userId).soundEnabled) {
@@ -124,12 +126,12 @@ export function MessageNotificationHost({ userId }) {
     function handleNotification(event) {
       const data = event.detail
 
-      if (data?.userId !== userId) return
+      if (hidePopup || data?.userId !== userId) return
 
       const preferences =
         getMessagePreferences(userId)
 
-      if (preferences.notificationsEnabled) {
+      if (!hidePopup && preferences.notificationsEnabled) {
         setNotice(data)
 
         clearTimeout(timer)
@@ -139,8 +141,8 @@ export function MessageNotificationHost({ userId }) {
         }, 4500)
       }
 
-      if (preferences.soundEnabled) {
-        playMessageSound()
+      if (preferences.notificationsEnabled && preferences.soundEnabled) {
+        void playMessageSound(() => live).then(ok => { if (live) setBlocked(!ok) })
       }
     }
 
@@ -149,6 +151,8 @@ export function MessageNotificationHost({ userId }) {
       handleNotification
     )
 
+    window.addEventListener('click', unlockAudio, true)
+    window.addEventListener('touchend', unlockAudio, { passive: true })
     window.addEventListener(
       'pointerdown',
       unlockAudio
@@ -160,6 +164,8 @@ export function MessageNotificationHost({ userId }) {
     )
 
     return () => {
+      live = false
+      window.removeEventListener('click', unlockAudio, true)
       clearTimeout(timer)
 
       window.removeEventListener(
@@ -167,6 +173,7 @@ export function MessageNotificationHost({ userId }) {
         handleNotification
       )
 
+      window.removeEventListener('touchend', unlockAudio)
       window.removeEventListener(
         'pointerdown',
         unlockAudio
@@ -177,13 +184,13 @@ export function MessageNotificationHost({ userId }) {
         unlockAudio
       )
     }
-  }, [userId])
+  }, [userId, hidePopup])
 
-  if (!notice) return null
+  if (hidePopup || !notice) return null
 
   return (
     <div
-      role="status"
+      className="crystalNotice" role="status"
       style={{
         position: 'fixed',
         top: '24px',
@@ -221,6 +228,14 @@ export function MessageNotificationHost({ userId }) {
         >
           From {notice.sender}
         </p>
+        {(blocked || !getMessagePreferences(userId).soundEnabled) && (
+          <button type="button" className="crystalSound" onClick={async () => {
+            const prefs = getMessagePreferences(userId)
+            saveMessagePreferences(userId,{...prefs,soundEnabled:true})
+            void unlockMessageSound()
+            setBlocked(!await playMessageSound())
+          }}>Enable sound</button>
+        )}
       </div>
 
       <button

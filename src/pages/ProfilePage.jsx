@@ -267,7 +267,7 @@ function ProfilePage({ currentUser, isAdmin, onProfileUpdated, onBack, onNavigat
       <div className="woi-profile-v3-content">
       <header className="woi-profile-heading">
         <button className="woi-profile-back" type="button" onClick={onBack} disabled={isBusy}>
-          <ProfileIcon name="back" size={18}/> Back to Account
+          <ProfileIcon name="back" size={18}/> Back
         </button>
         <h1>Your Profile</h1>
       </header>
@@ -284,7 +284,6 @@ function ProfilePage({ currentUser, isAdmin, onProfileUpdated, onBack, onNavigat
                 <img src={pictureUrl} alt="" onError={() => setFailedImage(pictureUrl)}/>
               ) : <span className="woi-profile-initial">{displayName?.trim().charAt(0).toUpperCase() || '?'}</span>}
               <span className="woi-profile-camera-overlay"><ProfileIcon name="camera" size={32}/></span>
-              <span className="woi-profile-photo-gem"><ProfileIcon name="camera" size={18}/></span>
             </button>
 
             {photoMenu && (

@@ -1214,18 +1214,28 @@ body .woi-dashboard .dashboard-content
 
 }
 
-@media (hover: none) {
-
-  .woi-message-bubble .rxFace {
-
-    opacity: 1;
-
-    pointer-events: auto;
-
+@media (hover: none), (pointer: coarse) {
+  /* Extend the hit area into the free space beside short messages. */
+  .woi-chat-history .woi-message-bubble[data-swipe]::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    width: 40px;
+    touch-action: pan-y pinch-zoom;
   }
-
+  .woi-message-sent[data-swipe]::before { right: 100%; }
+  .woi-message-received[data-swipe]::before { left: 100%; }
+  .woi-chat-history .woi-message-bubble:not([data-tools]) :is(.rxFace,.woi-message-action-arrow):not(:focus-visible) {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .woi-chat-history .woi-message-bubble[data-tools] :is(.rxFace,.woi-message-action-arrow),
+  .woi-chat-history .woi-message-bubble :is(.rxFace,.woi-message-action-arrow):focus-visible {
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 3;
+  }
 }
-
 
 /* REDUCED MOTION */
 

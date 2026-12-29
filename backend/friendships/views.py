@@ -89,10 +89,9 @@ class FriendRequestListView(APIView):
     def get(self, request):
 
         requests = FriendRequest.objects.filter(
-            Q(sender=request.user)
-            | Q(receiver=request.user)
+            sender=request.user,
+            status=FriendRequest.Status.PENDING
         ).select_related("sender", "receiver")
-
         return Response(
             FriendRequestSerializer(
                 requests, many=True

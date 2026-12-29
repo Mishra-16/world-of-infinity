@@ -155,11 +155,11 @@ function SettingsPage({
 
         <button
           type="button"
-          className="text-button"
+          className="text-button glassBack"
           onClick={onBack}
           disabled={isSaving}
         >
-          ← Back to Account
+          ← Back
         </button>
 
         <h1>Settings</h1>

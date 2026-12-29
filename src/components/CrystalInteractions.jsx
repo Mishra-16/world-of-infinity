@@ -9,7 +9,6 @@ function CrystalInteractions() {
       '.woi-friends-search',
       '.find-people-search',
       '.woi-g-glass',
-      '.woi-conversation',
       '.woi-person-result',
       '.woi-friends-card',
       '.woi-friends-pending-card',

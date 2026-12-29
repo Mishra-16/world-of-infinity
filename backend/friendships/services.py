@@ -5,6 +5,7 @@ from django.db.models import Q
 from django.utils import timezone
 
 from .models import FriendRequest, Friendship
+from messaging.events import broadcast_friendship_update
 
 
 User = get_user_model()
@@ -58,11 +59,22 @@ def send_friend_request(sender, receiver):
             "A pending friend request already exists."
         )
 
-    return FriendRequest.objects.create(
+    friend_request = FriendRequest.objects.create(
         sender=sender,
         receiver=receiver,
         status=FriendRequest.Status.PENDING
     )
+
+    owner_ids = User.objects.filter(
+        is_owner=True,
+        is_active=True
+    ).values_list("id", flat=True)
+
+    broadcast_friendship_update(
+        [sender.pk, *owner_ids]
+    )
+
+    return friend_request
 
 
 # Approve or reject a friend request
@@ -119,6 +131,18 @@ def review_friend_request(owner, request_id, decision):
         "reviewed_by",
         "reviewed_at"
     ])
+
+    owner_ids = User.objects.filter(
+        is_owner=True,
+        is_active=True
+    ).values_list("id", flat=True)
+
+    recipients = {request.sender_id, *owner_ids}
+
+    if decision == FriendRequest.Status.ACCEPTED:
+        recipients.add(request.receiver_id)
+
+    broadcast_friendship_update(recipients)
 
     return request
 

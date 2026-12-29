@@ -1,3 +1,4 @@
+import { ChatDialog, activeChatEditor } from './ChatInteraction'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import Icon from './Icon'
@@ -82,7 +83,7 @@ function ForwardRecipientsDialog({ selection, targets = [], onForward, anchorRef
     }
     const viewport = window.visualViewport
     const backdrop = backdropRef.current
-    if (backdrop && !backdrop.open) backdrop.showModal()
+
     function resize() {
       if (!viewport || !backdrop) return
       backdrop.style.top = viewport.offsetTop + 'px'
@@ -97,13 +98,13 @@ function ForwardRecipientsDialog({ selection, targets = [], onForward, anchorRef
     return () => {
       viewport?.removeEventListener('resize', resize)
       viewport?.removeEventListener('scroll', resize)
-      if (backdrop?.open) backdrop.close()
+
     }
   }, [anchorRef])
 
   useEffect(() => {
     const previousFocus = document.activeElement
-    dialogRef.current?.focus({ preventScroll: true })
+    if (!activeChatEditor()) dialogRef.current?.focus({ preventScroll: true })
     function keydown(event) {
       if (event.key === 'Escape' && !sendingRef.current) {
         event.preventDefault()
@@ -180,7 +181,7 @@ function ForwardRecipientsDialog({ selection, targets = [], onForward, anchorRef
   }
 
   return createPortal(
-    <dialog ref={backdropRef} className="woi-action-backdrop woi-forward-native-dialog"
+    <ChatDialog dialogRef={backdropRef} className="woi-action-backdrop woi-forward-native-dialog"
       aria-label="Forward messages" onCancel={e => { e.preventDefault(); if (!sendingRef.current) closeRef.current?.() }}
       onClick={e => {
       if (e.target === e.currentTarget && !sendingRef.current && !failed) selection.back()
@@ -238,7 +239,7 @@ function ForwardRecipientsDialog({ selection, targets = [], onForward, anchorRef
             onClick={send}>{busy ? 'Sending…' : failed ? 'Retry' : 'Forward'}</button>
         </div>
       </section>
-    </dialog>,
+    </ChatDialog>,
     document.body
   )
 }

@@ -1,11 +1,15 @@
+import VoiceNote from './VoiceNote'
+import { useChatMedia } from './useChatMedia'
+import { activeChatEditor } from './ChatInteraction'
 import './MediaLayout.css'
 import { copyChatPhoto } from './chatClipboard'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
-import { messageAttachmentAPI } from '../services/api'
+import { createPortal, flushSync } from 'react-dom'
 import Icon from './Icon'
+import { keepComposerFocus } from './useChatViewport'
 import catalog from '../assets/emoji-catalog.json'
 import './MessageActions.css'
+import './ConversationStyle.css'
 import MediaViewer from "./MediaViewer"
 
 const quick = ['👍', '❤️', '😂', '😮', '😢', '🙏']
@@ -91,41 +95,14 @@ export function splitReply(value) {
 }
 
 
-function woiOriginalJump(card, parts) {
-  const history = card.closest('.woi-chat-history')
-  const source = card.closest('.woi-message-bubble')
-  if (!history || !source || !/^[1-9]\d*$/.test(String(parts.originalId))) return false
-  const rows = history.querySelectorAll('.woi-message-bubble[data-original-key]')
-  const target = Array.from(rows).find(row =>
-    row.dataset.originalKey === String(parts.originalId) &&
-    row.dataset.authorKey === String(parts.senderId) &&
-    (row.compareDocumentPosition(source) & Node.DOCUMENT_POSITION_FOLLOWING)
-  )
-  if (!target) return false
-  const box = history.getBoundingClientRect()
-  const rect = target.getBoundingClientRect()
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  history.scrollTo({
-    top: history.scrollTop + rect.top - box.top -
-      Math.max(0, (history.clientHeight - rect.height) / 2),
-    behavior: reduced ? 'instant' : 'smooth'
-  })
-  target.animate([
-    { outline: '2px solid #82ffdb', outlineOffset: '3px' },
-    { outline: '2px solid #82ffdb', outlineOffset: '3px', offset: 0.7 },
-    { outline: '2px solid transparent', outlineOffset: '3px' }
-  ], { duration: 1900, easing: reduced ? 'steps(1, end)' : 'ease-out' })
-  return true
-}
-
-function QuoteCard({ parts, userId, jump = false }) {
+function QuoteCard({ parts, userId, jump = false, onVisit }) {
   const [notice, setNotice] = useState('')
   const timer = useRef(null)
   useEffect(() => () => clearTimeout(timer.current), [])
   function visit(event) {
     event.stopPropagation()
     clearTimeout(timer.current)
-    if (woiOriginalJump(event.currentTarget, parts)) {
+    if (onVisit?.(parts.originalId, parts.senderId, event.currentTarget)) {
       setNotice('')
       return
     }
@@ -139,7 +116,7 @@ function QuoteCard({ parts, userId, jump = false }) {
     jump = false
   }
   return (
-    <div className="woi-quote-card"
+    <div className="woi-quote-card" data-mine={String(parts.senderId) === String(userId)}
       role={jump ? 'button' : undefined}
       tabIndex={jump ? 0 : undefined}
       title={jump ? 'Go to original message' : undefined}
@@ -165,9 +142,10 @@ export function useReplyDraft(conversationId) {
     originalId: active.originalId, senderId: active.senderId, sender: active.sender, text: quote,
   }) + ']\n\n' : ''
   return {
-    quote, prefix, sender: active?.label || '',
+    quote, prefix, mine: active?.mine, sender: active?.label || '',
+    originalId: active?.originalId, senderId: active?.senderId,
     select: (item, userId) => setReply({
-      conversationId, originalId: item.id,
+      conversationId, originalId: item.id, mine: String(item.senderId) === String(userId),
       senderId: item.senderId,
       sender: String(item.sender || 'Message').slice(0, 150),
       label: String(item.senderId) === String(userId) ? 'You' : item.sender || 'Message',
@@ -177,15 +155,56 @@ export function useReplyDraft(conversationId) {
   }
 }
 
-export function ReplyPreview({ reply }) {
+export function ReplyPreview({ reply, onVisit }) {
+  const [missing, setMissing] = useState(false)
+  const previewTouch = useRef(null)
+  useEffect(() => { setMissing(false) }, [reply.originalId])
   if (!reply.quote) return null
+
+  function visit() {
+    setMissing(!onVisit(reply.originalId, reply.senderId))
+  }
+
   return (
-    <div className="woi-reply-preview woi-reply-composer-card">
-      <div>
+    <div className="woi-reply-preview woi-reply-composer-card" data-mine={reply.mine}>
+      <div role="button" tabIndex={0} className="woi-visit-original"
+        aria-label={`Go to original message from ${reply.sender}: ${reply.quote}`}
+        onPointerDown={keepComposerFocus}
+        onMouseDown={keepComposerFocus}
+        onTouchStart={event => {
+          const point = event.touches[0]
+          previewTouch.current = event.touches.length === 1
+            ? { id: point.identifier, x: point.clientX, y: point.clientY } : null
+        }}
+        onTouchCancel={() => { previewTouch.current = null }}
+        onTouchEnd={event => {
+          const start = previewTouch.current
+          previewTouch.current = null
+          const point = event.changedTouches[0]
+          if (!event.cancelable || !start || point?.identifier !== start.id) return
+          event.preventDefault()
+          if (Math.hypot(point.clientX - start.x, point.clientY - start.y) < 12) visit()
+        }}
+        onClick={visit}
+        onKeyDown={event => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault()
+            visit()
+          }
+        }}>
         <strong>{reply.sender}</strong>
         <p>{reply.quote}</p>
+        {missing && <small role="status">Original message unavailable in this chat</small>}
       </div>
-      <button type="button" onClick={reply.clear} aria-label="Cancel reply"><Icon name="close" size={20}/></button>
+      <button
+        type="button"
+        onPointerDown={keepComposerFocus}
+        onMouseDown={keepComposerFocus}
+        onClick={reply.clear}
+        aria-label="Cancel reply"
+      >
+        <Icon name="close" size={20}/>
+      </button>
     </div>
   )
 }
@@ -193,7 +212,7 @@ export function ReplyPreview({ reply }) {
 export default function MessageActions({
   messages = [],
   kind,
-  item, userId, onAction, onReply, forwardTargets = [], onForward, forwardSelection, pinState, children,
+  item, userId, onAction, onReply, onVisit, forwardTargets = [], onForward, forwardSelection, pinState, children,
 }) {
   const [mode, setMode] = useState('')
   const [draft, setDraft] = useState('')
@@ -225,14 +244,16 @@ export default function MessageActions({
   }
 
   function open(next = 'menu') {
+    if (next !== 'menu') setLifted(false)
     setNow(Date.now())
     setError('')
     setMode(next)
   }
 
   function close(restore = false) {
+    setLifted(false)
     setMode('')
-    if (restore) buttonRef.current?.focus({ preventScroll: true })
+    if (restore && !activeChatEditor()) buttonRef.current?.focus({ preventScroll: true })
   }
 
   useEffect(() => {
@@ -240,14 +261,23 @@ export default function MessageActions({
     const timer = setInterval(() => setNow(Date.now()), 1000)
     function outside(e) {
       if (pendingRef.current || centered) return
+      if (e.target.closest?.('.woiHoldShade')) {
+        if (e.target.closest('button,input,textarea,select,.woi-action-list,.woi-quick-reactions')) return
+        e.preventDefault()
+        e.stopPropagation()
+        close()
+        return
+      }
       if (!face.current?.contains(e.target) && !panelRef.current?.contains(e.target) && !buttonRef.current?.contains(e.target)) {
+        setLifted(false)
         setMode('')
       }
     }
     function keyboard(e) {
       if (e.key === 'Escape' && !pendingRef.current) {
+        setLifted(false)
         setMode('')
-        buttonRef.current?.focus({ preventScroll: true })
+        if (!activeChatEditor()) buttonRef.current?.focus({ preventScroll: true })
       }
       if (e.key === 'Tab') {
         const controls = Array.from(panelRef.current?.querySelectorAll(
@@ -262,11 +292,11 @@ export default function MessageActions({
         }
       }
     }
-    document.addEventListener('pointerdown', outside)
+    document.addEventListener('pointerdown', outside, true)
     document.addEventListener('keydown', keyboard)
     return () => {
       clearInterval(timer)
-      document.removeEventListener('pointerdown', outside)
+      document.removeEventListener('pointerdown', outside, true)
       document.removeEventListener('keydown', keyboard)
     }
   }, [mode, centered])
@@ -306,6 +336,23 @@ export default function MessageActions({
     if (!mode || centered || !panelRef.current || !buttonRef.current) return
     function position() {
       const panel = panelRef.current
+      if (panel?.hasAttribute('data-lift')) {
+        const view = window.visualViewport
+        const rect = buttonRef.current?.closest('.woi-message-bubble')?.getBoundingClientRect()
+        const preview = panel.querySelector('.woiHeldMessage')
+        if (!rect || !preview) return
+        const x = view?.offsetLeft || 0, y = view?.offsetTop || 0
+        const width = view?.width || window.innerWidth
+        const height = view?.height || window.innerHeight
+        panel.style.width = Math.min(310, width - 20) + 'px'
+        panel.style.maxHeight = (height - 16) + 'px'
+        panel.style.setProperty('--held-max', Math.max(38, Math.min(160, height * .28)) + 'px')
+        const left = own ? rect.right - panel.offsetWidth : rect.left
+        const top = rect.top - preview.offsetTop
+        panel.style.left = Math.max(x + 8, Math.min(left, x + width - panel.offsetWidth - 8)) + 'px'
+        panel.style.top = Math.max(y + 8, Math.min(top, y + height - panel.offsetHeight - 8)) + 'px'
+        return
+      }
       const anchor = (
         mode === 'quick'
           ? face.current
@@ -340,8 +387,11 @@ export default function MessageActions({
     }
   }, [mode, own, centered])
 
-  useEffect(() => {
-    if (mode) panelRef.current?.focus({ preventScroll: true })
+  useLayoutEffect(() => {
+    if (!mode) return
+    const field = activeChatEditor()
+    if (!field) panelRef.current?.focus({ preventScroll: true })
+    else if (mode === 'edit') panelRef.current?.querySelector('textarea')?.focus({ preventScroll: true })
   }, [mode])
 
   async function perform(operation) {
@@ -363,60 +413,127 @@ export default function MessageActions({
   function react(emoji) { return run({ action: 'react', emoji: myReaction === emoji ? null : emoji }) }
 
 
+  const press = useRef(null)
+  const [lifted, setLifted] = useState(false)
+  const [heldPhoto, setHeldPhoto] = useState('')
+  const liftedMenu = lifted && mode === 'menu' && available && !selecting
+  useLayoutEffect(() => {
+    if (!liftedMenu) return
+    const bubble = buttonRef.current?.closest('.woi-message-bubble')
+    const panel = panelRef.current
+    function guard(event) {
+      const inside = node => node && (bubble?.contains(node) || panel?.contains(node))
+      if (event.type === 'selectstart') {
+        if (inside(event.target)) event.preventDefault()
+        return
+      }
+      const selection = window.getSelection()
+      if (selection && !selection.isCollapsed && inside(selection.anchorNode)) selection.removeAllRanges()
+    }
+    guard({type:'selectionchange'})
+    document.addEventListener('selectstart',guard,true)
+    document.addEventListener('selectionchange',guard)
+    return () => {
+      document.removeEventListener('selectstart',guard,true)
+      document.removeEventListener('selectionchange',guard)
+    }
+  }, [liftedMenu])
+
+  function cancelPress() {
+    clearTimeout(press.current?.timer)
+    press.current = null
+  }
+
+  useEffect(() => cancelPress, [item.id, selecting, busy, mode])
+
+  function startPress(e) {
+    cancelPress()
+    if (!e.isPrimary || e.button !== 0 || !e.currentTarget.contains(e.target)) return
+    startSwipe(e)
+    if (e.pointerType === 'mouse' || mode || busy || selecting || !available ||
+        e.target.closest('button,a,input,textarea,select,audio,video,[contenteditable]')) return
+    const node = e.currentTarget
+    const state = { x: e.clientX, y: e.clientY, id: e.pointerId }
+    press.current = state
+    state.timer = setTimeout(() => {
+      if (press.current !== state || !node.isConnected) return
+      press.current = null
+      swipe.current = null
+      blockTap.current = Date.now() + 1200
+      setHeldPhoto(node.querySelector('.mvThumb img')?.src || '')
+      setLifted(true)
+      open()
+    }, 420)
+  }
+
   const swipe = useRef(null)
   const blockTap = useRef(0)
   const swipeOK = available && onReply && !mode && !busy && !selecting
 
   function startSwipe(e) {
-    if (!e.isPrimary || e.button !== 0) return
+    if (!e.isPrimary || e.button !== 0 || !e.currentTarget.contains(e.target)) return
     blockTap.current = 0
     if (!swipeOK || e.target.closest(
-      'button,a,input,textarea,select,video,audio,dialog,[role="button"],[contenteditable]'
+      'button,a,input,textarea,select,video,audio,dialog,[role="button"]:not(.woi-quote-card),[contenteditable]'
     )) return
-    if (window.getSelection()?.toString()) return
+    if (window.getSelection()?.toString() && e.currentTarget.contains(window.getSelection()?.anchorNode)) return
     swipe.current = {
       id: e.pointerId, x: e.clientX, y: e.clientY,
-      active: false, message: item.id
+      active: false, message: item.id,
+      threshold: e.pointerType === 'touch' ? 24 : 54,
+      touch: e.pointerType === 'touch'
     }
   }
 
   function moveSwipe(e) {
+    const hold = press.current
+    if (hold && (hold.id !== e.pointerId || Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > 8)) cancelPress()
     const s = swipe.current
     if (!s || s.id !== e.pointerId) return
     const dx = e.clientX - s.x
     const dy = Math.abs(e.clientY - s.y)
     const el = e.currentTarget
     if (!s.active) {
-      if (Math.max(Math.abs(dx), dy) < 9) return
-      if (dx < 1.4 * dy || dx < 0 || !swipeOK) {
+      if (Math.max(Math.abs(dx), dy) < (s.touch ? 6 : 9)) return
+      if (s.touch && dx >= 0 && dy < 14 && dx < dy) return
+      if (dx <= 0 || dx < (s.touch ? 1 : 1.4) * dy || !swipeOK) {
         swipe.current = null
         return
       }
+      cancelPress()
       s.active = true
-      el.setPointerCapture(s.id)
+      if (!el.hasPointerCapture(s.id)) el.setPointerCapture(s.id)
       el.classList.add('woiDragging')
     }
     el.style.setProperty('--pull', Math.max(0, Math.min(dx, 72)) + 'px')
-    el.classList.toggle('woiReady', dx >= 54)
+    el.classList.toggle('woiReady', dx >= s.threshold)
   }
 
   function endSwipe(e) {
+    cancelPress()
     const s = swipe.current
     if (!s || s.id !== e.pointerId) return
     swipe.current = null
-    if (!s.active) return
+    const dx = e.clientX - s.x
+    const dy = Math.abs(e.clientY - s.y)
+    // Fast flicks can end before the first pointermove reaches React.
+    if (!s.active && !(s.touch && e.type === 'pointerup' &&
+        dx >= s.threshold && dx > dy)) return
     const el = e.currentTarget
     el.classList.remove('woiDragging', 'woiReady')
     el.style.removeProperty('--pull')
     blockTap.current = Date.now() + 400
     if (swipeOK && s.message === item.id && e.type === 'pointerup'
-        && e.clientX - s.x >= 54) reply()
+        && dx >= s.threshold && (!s.touch || dx > dy)) reply()
   }
 
   function reply() {
-    onReply(item, userId)
-    close()
-    const field = buttonRef.current?.closest('.woi-chats')?.querySelector('.woi-message-textarea')
+    const field = buttonRef.current?.closest('.woi-chat-window')?.querySelector('.woi-message-textarea')
+    // Commit the preview before Safari measures the focused input.
+    flushSync(() => {
+      onReply(item, userId)
+      close()
+    })
     field?.focus({ preventScroll: true })
   }
 
@@ -440,11 +557,12 @@ export default function MessageActions({
       .includes(recipientQuery.trim().toLowerCase())
   )
   const content = mode && (
-    <section ref={panelRef} tabIndex={-1}
+    <section ref={panelRef} tabIndex={-1} data-walnut-menu=""
+      data-lift={liftedMenu ? (own ? 'sent' : 'received') : undefined}
       className={'woi-message-action-menu woi-action-' + mode + (centered ? ' woi-centered-action' : '')}
       role="dialog" aria-modal={centered ? true : undefined}
       aria-label={mode === 'delete' ? 'Confirm deletion' : mode === 'forward' ? 'Forward message' : mode === 'edit' ? 'Edit message' : mode === 'pin' ? 'Pin message' : mode === 'unpin' ? 'Unpin message' : 'Message actions'}
-      onClick={e => e.stopPropagation()} onContextMenu={e => e.stopPropagation()}>
+      onClick={e => e.stopPropagation()} onContextMenu={e => { e.preventDefault(); e.stopPropagation() }}>
       {mode === 'quick' && available && (
         <>
           {available && <div className="woi-quick-reactions">
@@ -460,6 +578,14 @@ export default function MessageActions({
           {quick.map(emoji => <button type="button" key={emoji} aria-pressed={emoji === myReaction}
             aria-label={'React ' + emoji} disabled={busy} onClick={() => react(emoji)}>{emoji}</button>)}
           <button type="button" aria-label="More reactions" disabled={busy} onClick={() => open('picker')}>+</button>
+        </div>}
+        {liftedMenu && <div className="woiHeldMessage">
+          {messageParts.quote && <small>{messageParts.quote}</small>}
+          {item.attachment?.kind === 'image' && heldPhoto
+            ? <img alt="Selected photo" src={heldPhoto}/>
+            : item.attachment && <strong>{item.mediaLabel}</strong>}
+          {messageParts.body}
+          <span className="heldTime">{children}</span>
         </div>}
         <div className="woi-action-list">
           {available && <>
@@ -542,7 +668,12 @@ export default function MessageActions({
             <p>Choose how long this message stays at the top.</p>
             <div className="woi-pin-options" role="radiogroup" aria-label="Pin duration">
               {[['24h','24 hours'], ['7d','7 days'], ['always','Always']].map(([value,label]) =>
-                <label key={value} className={pinDuration === value ? 'is-selected' : ''}>
+                <label key={value} className={pinDuration === value ? 'is-selected' : ''}
+                  onClick={event => {
+                    if (!activeChatEditor() || busy || event.target.tagName === 'INPUT') return
+                    event.preventDefault()
+                    setPinDuration(value)
+                  }}>
                   <input type="radio" name={'pin-'+item.id} value={value} checked={pinDuration === value}
                     disabled={busy} onChange={() => setPinDuration(value)}/>
                   <span>{label}</span>
@@ -643,35 +774,52 @@ export default function MessageActions({
   return (
     <div
       data-original-key={available && !item.hidden ? item.id : undefined}
+      data-attachment={item.attachment?.kind}
       data-author-key={item.senderId}
       data-swipe={swipeOK ? 'yes' : undefined}
-      onPointerDown={startSwipe}
+      onPointerDown={startPress}
       onPointerMove={moveSwipe}
       onPointerUp={endSwipe}
       onPointerCancel={endSwipe}
-      onLostPointerCapture={endSwipe}
+      data-lifted={liftedMenu || undefined}
+      data-tools={mode ? 'open' : undefined}
+      onLostPointerCapture={e => {
+        // A child loses implicit touch capture when the bubble takes over.
+        if (e.target === e.currentTarget) endSwipe(e)
+      }}
       onDragStart={e => { if (swipe.current) e.preventDefault() }}
       onClickCapture={e => {
-        if (Date.now() < blockTap.current && e.detail) {
+        if (Date.now() < blockTap.current && e.currentTarget.contains(e.target) && (e.detail || !e.isTrusted)) {
           e.preventDefault()
           e.stopPropagation()
         }
       }}
       className={`woi-message-bubble ${own ? 'woi-message-sent' : 'woi-message-received'}${available && (messageParts.quote || item.attachment) ? ' woi-message-has-quote' : ''}${selected ? ' woi-forward-checked' : ''}`}
-      onContextMenu={e => { e.preventDefault(); if (!selecting && !pendingRef.current) open() }}
+      onContextMenu={e => {
+        if (!e.currentTarget.contains(e.target)) return
+        e.preventDefault()
+        if (mode || selecting || pendingRef.current) return
+        const touch = Boolean(press.current) || e.nativeEvent.pointerType === 'touch'
+        cancelPress()
+        swipe.current = null
+        setHeldPhoto(e.currentTarget.querySelector('.mvThumb img')?.src || '')
+        setLifted(touch)
+        open()
+      }}
       onClick={e => {
+        if (!e.currentTarget.contains(e.target)) return
         if (selecting) {
           if (available && !e.target.closest('button') && !window.getSelection()?.toString()) {
             forwardSelection.toggle(item.id)
           }
           return
         }
-        if (window.matchMedia('(hover: none)').matches && !e.target.closest('button') && !window.getSelection()?.toString() && !pendingRef.current) open()
       }}>
+      <span className="woiBubbleTail" aria-hidden="true"/>
       {swipeOK && <span className="woiSwipeIcon" aria-hidden="true">
         <ActionIcon name="reply"/>
       </span>}
-      {available && <QuoteCard parts={messageParts} userId={userId} jump={!selecting && !mode}/>}
+      {available && <QuoteCard parts={messageParts} userId={userId} jump={!selecting && !mode} onVisit={onVisit}/>}
       {available && item.attachment && !item.hidden && (
         
         <MediaViewer
@@ -681,6 +829,7 @@ export default function MessageActions({
           disabled={selecting}
         >
           {<ChatAttachment
+          recent={messages.slice(-6).some(message => message.id === item.id)}
           key={item.id}
           item={item}
           selecting={selecting}
@@ -764,98 +913,27 @@ export default function MessageActions({
           e.stopPropagation()
           if (e.target === e.currentTarget && !pendingRef.current) close(true)
         }}>{content}</div>
+      ) : liftedMenu ? (
+        <div className="woiHoldShade woi-action-backdrop" onClick={e => {
+          e.stopPropagation()
+          if (e.target === e.currentTarget && !pendingRef.current) close()
+        }}>{content}</div>
       ) : content, document.body)}
     </div>
   )
 }
 
 
-function ChatAttachment({ item, selecting }) {
+function ChatAttachment({ item, selecting, recent }) {
 
-  const [url, setUrl] = useState('')
-  const [status, setStatus] = useState('')
   const [attempt, setAttempt] = useState(0)
-
   const kind = item.attachment.kind
-
-  const chat = item.groupId == null
-    ? 'personal'
-    : 'group'
-
+  const chat = item.groupId == null ? 'personal' : 'group'
   const ref = useRef(null)
-
-  useEffect(() => {
-
-    const controller = new AbortController()
-
-    let objectUrl
-
-    async function load() {
-
-      setStatus('Loading…')
-
-      try {
-
-        const blob = await messageAttachmentAPI.get(
-          chat,
-          item.id,
-          {
-            signal: controller.signal
-          }
-        )
-
-        if (controller.signal.aborted) return
-
-        objectUrl = URL.createObjectURL(blob)
-
-        setUrl(objectUrl)
-        setStatus('')
-
-      } catch {
-
-        if (!controller.signal.aborted) {
-          setStatus('Retry')
-        }
-
-      }
-    }
-
-    if (attempt || !window.IntersectionObserver) {
-
-      load()
-
-    } else {
-
-      const observer = new IntersectionObserver(entries => {
-
-        if (entries.some(entry => entry.isIntersecting)) {
-
-          observer.disconnect()
-          load()
-
-        }
-
-      })
-
-      observer.observe(ref.current)
-
-      controller.signal.addEventListener(
-        'abort',
-        () => observer.disconnect()
-      )
-    }
-
-    return () => {
-
-      controller.abort()
-
-      if (objectUrl) {
-        URL.revokeObjectURL(objectUrl)
-      }
-
-    }
-
-  }, [chat, item.id, attempt])
+  const eager = useRef(recent)
+  const { url, error, slow } = useChatMedia(chat, item, {
+    eager: eager.current, viewportRef: ref, attempt,
+  })
 
   const style = {
     width: '100%',
@@ -872,7 +950,11 @@ function ChatAttachment({ item, selecting }) {
         gridColumn: '1 / -1',
         width: 'min(54vw, 320px)',
         maxWidth: '100%',
-        minHeight: 42
+        minHeight: kind === 'audio' ? 54 : 42,
+        aspectRatio: kind !== 'audio' && !url && !error ? '16 / 9' : undefined,
+        display: 'grid',
+        alignItems: 'center',
+        lineHeight: 1.3
       }}
 
       onClick={e => {
@@ -880,7 +962,7 @@ function ChatAttachment({ item, selecting }) {
       }}
     >
 
-      {status === 'Retry' ? (
+      {error ? (
 
         <button
           type="button"
@@ -891,23 +973,26 @@ function ChatAttachment({ item, selecting }) {
 
       ) : !url ? (
 
-        <span>{status || item.mediaLabel}</span>
+        <span className="woi-media-placeholder" role="status">
+          {slow ? `Loading ${item.mediaLabel?.toLowerCase() || 'media'}…` : item.mediaLabel}
+        </span>
 
       ) : kind === 'image' ? (
 
         <img
           src={url}
           style={style}
+          decoding="auto"
+          fetchPriority={eager.current ? 'high' : 'auto'}
+          role={selecting ? undefined : 'button'}
+          tabIndex={selecting ? undefined : 0}
+          aria-label={selecting ? undefined : 'Open photo'}
           alt="Shared photo"
         />
 
       ) : kind === 'audio' ? (
 
-        <audio
-          src={url}
-          controls
-          style={style}
-        />
+        <VoiceNote key={url} url={url} sender={item.sender}/>
 
       ) : (
 
@@ -915,6 +1000,7 @@ function ChatAttachment({ item, selecting }) {
           src={url}
           controls
           playsInline
+          preload="metadata"
           style={style}
         />
 

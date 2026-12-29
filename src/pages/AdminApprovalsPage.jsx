@@ -1,6 +1,7 @@
 import Icon from '../components/Icon'
 
 function AdminApprovalsPage({
+  onBack,
   pendingRequests = [],
   onApprove,
   onReject,
@@ -9,13 +10,14 @@ function AdminApprovalsPage({
     <section className="find-people-page">
 
       <div className="find-people-heading">
+        <button type="button" className="glassBack" onClick={onBack}>← Back</button>
         <span className="section-label">
           ADMIN CONTROL CENTER
         </span>
 
         <h1>
           Admin approvals
-          <span className="cyan-dot">.</span>
+
         </h1>
 
         <p>

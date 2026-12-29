@@ -1,3 +1,5 @@
+import { forgetLocation } from './dashboardLocation'
+import { clearChatMedia } from './chatMediaCache'
 const SESSION_KEY = 'infinity_auth_session'
 
 export function saveSession(session) {
@@ -28,5 +30,7 @@ export function getSession() {
 }
 
 export function clearSession() {
+  forgetLocation()
+  clearChatMedia()
   sessionStorage.removeItem(SESSION_KEY)
 }

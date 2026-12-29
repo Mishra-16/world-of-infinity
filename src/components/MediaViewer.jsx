@@ -1,5 +1,7 @@
+import { useChatMedia } from './useChatMedia'
+import { attachPhotoGestures } from './photoGestures'
+import { ChatDialog } from './ChatInteraction'
 import { useEffect, useRef, useState } from "react"
-import { messageAttachmentAPI } from "../services/api"
 import "./MediaViewer.css"
 
 export default function MediaViewer({
@@ -40,31 +42,41 @@ export default function MediaViewer({
       <div
         ref={trigger}
         className="mvThumb"
-        onClick={e => {
-          if (e.target.tagName === "IMG") open()
+        onClickCapture={e => {
+          if (e.target.tagName !== "IMG") return
+          e.stopPropagation()
+          open()
+        }}
+        onKeyDown={e => {
+          if (e.target.tagName !== "IMG" || !["Enter", " "].includes(e.key)) return
+          e.preventDefault()
+          e.stopPropagation()
+          open()
         }}
       >
         {children}
 
-        <button
-          type="button"
-          aria-label="Open media viewer"
-          onClick={open}
-        >
-          <svg
-            width="19"
-            height="19"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.7"
-            strokeLinecap="round"
-            strokeLinejoin="round"
+        {item.attachment.kind === "video" && (
+          <button
+            type="button"
+            aria-label="Open media viewer"
+            onClick={open}
           >
-            <path d="M15 3h6v6M9 21H3v-6" />
-            <path d="M21 3l-7 7M3 21l7-7" />
-          </svg>
-        </button>
+            <svg
+              width="19"
+              height="19"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M15 3h6v6M9 21H3v-6" />
+              <path d="M21 3l-7 7M3 21l7-7" />
+            </svg>
+          </button>
+        )}
       </div>
 
       {index >= 0 && (
@@ -82,13 +94,6 @@ export default function MediaViewer({
 function Gallery({ list, index, kind, change }) {
   const ref = useRef(null)
 
-  useEffect(() => {
-    const dialog = ref.current
-    dialog.showModal()
-
-    return () => dialog.close()
-  }, [])
-
   function move(direction) {
     const next = list[index + direction]
 
@@ -98,9 +103,9 @@ function Gallery({ list, index, kind, change }) {
   const current = list[index]
 
   return (
-    <dialog
+    <ChatDialog
       className="mvGlass"
-      ref={ref}
+      dialogRef={ref}
       aria-label="Shared media"
       onCancel={() => change(null)}
       onClick={e => {
@@ -162,17 +167,24 @@ function Gallery({ list, index, kind, change }) {
           kind={kind}
         />
       </div>
-    </dialog>
+    </ChatDialog>
   )
 }
 
 function Slide({ item, kind }) {
-  const [url, setUrl] = useState("")
-  const [error, setError] = useState("")
-  const [zoom, setZoom] = useState(1)
+  const [displayError, setError] = useState("")
+  const stage = useRef(null)
+  const image = useRef(null)
   const [retry, setRetry] = useState(0)
 
   const photo = item.attachment.kind === "image"
+  const { url, error: failed, slow } = useChatMedia(kind, item, { eager: true, attempt: retry })
+  const error = displayError || (failed ? "Unable to load media." : "")
+
+  useEffect(() => {
+    if (!photo || !url || error || !stage.current || !image.current) return
+    return attachPhotoGestures(stage.current, image.current)
+  }, [photo, url, error])
 
   const extension = {
     "image/jpeg": "jpg",
@@ -184,39 +196,11 @@ function Slide({ item, kind }) {
     "video/quicktime": "mov",
   }[item.attachment.mime] || "bin"
 
-  useEffect(() => {
-    const controller = new AbortController()
-
-    let localUrl
-
-    messageAttachmentAPI
-      .get(kind, item.id, {
-        signal: controller.signal,
-      })
-      .then(blob => {
-        if (controller.signal.aborted) return
-
-        localUrl = URL.createObjectURL(blob)
-        setUrl(localUrl)
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) {
-          setError("Unable to load media.")
-        }
-      })
-
-    return () => {
-      controller.abort()
-
-      if (localUrl) {
-        URL.revokeObjectURL(localUrl)
-      }
-    }
-  }, [kind, item.id, retry])
-
   return (
     <>
-      <div className="mvStage">
+      <div className={photo && url && !error ? "mvStage mvPhoto" : "mvStage"}
+        ref={stage} tabIndex={photo && url && !error ? 0 : undefined}
+        aria-label={photo ? "Photo. Pinch or double-click to zoom. Drag to pan." : undefined}>
         {error ? (
           <div role="alert" className="mvError">
             {error}
@@ -224,7 +208,6 @@ function Slide({ item, kind }) {
             <button
               type="button"
               onClick={() => {
-                setUrl("")
                 setError("")
                 setRetry(value => value + 1)
               }}
@@ -234,20 +217,14 @@ function Slide({ item, kind }) {
           </div>
         ) : !url ? (
           <div role="status" className="mvLoading">
-            Loading…
+            {slow ? "Loading…" : photo ? "Photo" : "Video"}
           </div>
         ) : photo ? (
           <img
             src={url}
             alt="Shared photo"
             draggable={false}
-            style={{
-              width: `${zoom * 100}%`,
-              height: `${zoom * 100}%`,
-            }}
-            onDoubleClick={() =>
-              setZoom(value => value === 1 ? 2 : 1)
-            }
+            ref={image}
             onError={() =>
               setError("Cannot display this photo.")
             }
@@ -266,41 +243,12 @@ function Slide({ item, kind }) {
       </div>
 
       <div className="mvRow mvFooter">
-        {photo && (
-          <>
-            <button
-              type="button"
-              aria-label="Zoom out"
-              disabled={zoom <= 1}
-              onClick={() => setZoom(zoom - 0.5)}
-            >
-              −
-            </button>
-
-            <button
-              type="button"
-              aria-label="Reset zoom"
-              onClick={() => setZoom(1)}
-            >
-              {zoom * 100}%
-            </button>
-
-            <button
-              type="button"
-              aria-label="Zoom in"
-              disabled={zoom >= 4}
-              onClick={() => setZoom(zoom + 0.5)}
-            >
-              +
-            </button>
-          </>
-        )}
-
         {url && (
           <a
             href={url}
             download={`infinity-${kind}-${item.id}.${extension}`}
             className="mvDownload"
+            aria-label="Download media"
           >
             <svg
               width="18"

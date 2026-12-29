@@ -570,6 +570,14 @@ class ChatConsumer(AsyncJsonWebsocketConsumer):
             "users": presence,
         })       
 
+    async def friendship_update(self, event):
+        if self.user is None:
+            return
+
+        await self.send_json({
+            "type": "friendship_update",
+        })
+
     async def close_on_expiry(self):
         remaining = max(
             0, self.token_expiry - time.time()

@@ -1,7 +1,10 @@
+import { readLocation, rememberLocation } from '../services/dashboardLocation'
 import { clearConversation, applyClearedHistory } from '../services/clearConversation'
-import { useState, useEffect, useRef, useCallback } from 'react'
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import infinityLogo from '../assets/infinity-logo.png'
 import './DashboardPage.css'
+import '../components/WalnutGlass.css'
+import '../components/CrystalDrop.css'
 
 import Icon from '../components/Icon'
 import UserCard from '../components/UserCard'
@@ -53,6 +56,8 @@ import {
 } from '../services/api'
 
 import { connectChatSocket } from '../services/websocket'
+import { getSession } from '../services/session'
+import { loadChatMedia, recentMediaCandidates, readChatMedia, retainChatMediaURL } from '../services/chatMediaCache'
 
 function formatPersonalMessage(item) {
 
@@ -191,53 +196,123 @@ function DashboardPage({
   onLogout,
   onProfileUpdated,
 }) {
-    useEffect(() => {
+  useEffect(() => {
     const root = document.documentElement
     const viewport = window.visualViewport
+    const mobile = window.matchMedia('(max-width: 1024px), (pointer: coarse)')
     let frame = 0
+    let trackUntil = 0
+    let panel = null
+    let lastHeight = ''
+    let lastTop = ''
+    let keyboardOpen = false
+    let stepped = false
 
-    function syncViewport() {
-      if (viewport && Math.abs(viewport.scale - 1) > 0.02) {
-        root.style.removeProperty('--woi-viewport-height')
-        root.style.removeProperty('--woi-viewport-top')
-        return
-      }
-
-      root.style.setProperty(
-        '--woi-viewport-height',
-        `${viewport?.height ?? window.innerHeight}px`
-      )
-
-      root.style.setProperty(
-        '--woi-viewport-top',
-        `${viewport?.offsetTop ?? 0}px`
-      )
-    }
-
-    function scheduleSync() {
-      cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(syncViewport)
-    }
-
-    syncViewport()
-
-    window.addEventListener('resize', scheduleSync)
-    viewport?.addEventListener('resize', scheduleSync)
-    viewport?.addEventListener('scroll', scheduleSync)
-
-    return () => {
-      cancelAnimationFrame(frame)
-      window.removeEventListener('resize', scheduleSync)
-      viewport?.removeEventListener('resize', scheduleSync)
-      viewport?.removeEventListener('scroll', scheduleSync)
+    function reset() {
+      lastHeight = ''
+      lastTop = ''
       root.style.removeProperty('--woi-viewport-height')
       root.style.removeProperty('--woi-viewport-top')
+      root.removeAttribute('data-woi-keyboard')
+      root.removeAttribute('data-woi-tracking')
+      keyboardOpen = false
+      stepped = false
+    }
+
+    function sync() {
+      if (!mobile.matches || (viewport && Math.abs(viewport.scale - 1) > .02)) {
+        reset()
+        return
+      }
+      const field = document.activeElement
+      const focused = field?.matches(
+        '.woi-message-textarea, .woi-message-action-menu :is(input[type="search"],textarea), .woi-emoji-search input, .lensCard :is(input,textarea)'
+      )
+      const tracking = performance.now() < trackUntil
+      if (focused) panel = field.closest('.woi-chat-window') || panel
+
+      // WebKit can pan the document and overflow:hidden ancestors during focus.
+      // The history is a sibling of the composer. Never reset its scroll position.
+      if ((focused || tracking || !field?.matches('input,textarea,[contenteditable]'))
+          && window.scrollY !== 0) {
+        window.scrollTo({ left: 0, top: 0, behavior: 'instant' })
+      }
+      if (panel?.isConnected && (focused || tracking)) {
+        for (let node = panel; node && node !== root; node = node.parentElement) {
+          if (node.scrollTop && getComputedStyle(node).overflowY === 'hidden') {
+            node.scrollTop = 0
+          }
+        }
+      } else if (!focused && !tracking) {
+        panel = null
+      }
+
+      const height = Math.round(viewport?.height || window.innerHeight)
+      if (height < 1) return
+      const inset = Math.max(0, Math.max(root.clientHeight, window.innerHeight) - height)
+      // Some browsers stream intermediate heights. Others report just the
+      // final size. Follow the stream directly and ease only a one-step change.
+      const change = lastHeight === '' ? 0 : lastHeight - height
+      const keyboard = Boolean(focused && (inset > (keyboardOpen ? 12 : 48) ||
+        (height < 480 && inset > 12)))
+      if (keyboard && !keyboardOpen) stepped = change >= 96
+      if (keyboard && keyboardOpen && Math.abs(change) >= 4) stepped = false
+      if (keyboard !== keyboardOpen) {
+        root.toggleAttribute('data-woi-keyboard', keyboard)
+        keyboardOpen = keyboard
+      }
+      root.toggleAttribute('data-woi-tracking', keyboard && !stepped)
+      const top = Math.min(inset, Math.max(0, Math.round(viewport?.offsetTop || 0)))
+      if (height !== lastHeight) {
+        root.style.setProperty('--woi-viewport-height', height + 'px')
+        lastHeight = height
+      }
+      if (top !== lastTop) {
+        root.style.setProperty('--woi-viewport-top', top + 'px')
+        lastTop = top
+      }
+    }
+
+    function tick() {
+      frame = 0
+      sync()
+      if (performance.now() < trackUntil) schedule()
+    }
+
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(tick)
+    }
+
+    function settleViewport(event) {
+      const composer = event.target?.matches?.('.woi-message-textarea')
+      if (mobile.matches && (composer || panel?.isConnected)) {
+        trackUntil = performance.now() + 650
+        // Batch resize and pan events into one layout update per frame.
+        if (composer) sync()
+      }
+      schedule()
+    }
+
+    const events = ['resize', 'orientationchange', 'pageshow', 'focusin', 'focusout']
+    sync()
+    events.forEach(type => window.addEventListener(type, settleViewport))
+    viewport?.addEventListener('resize', settleViewport)
+    viewport?.addEventListener('scroll', schedule)
+    window.addEventListener('scroll', schedule)
+    return () => {
+      cancelAnimationFrame(frame)
+      events.forEach(type => window.removeEventListener(type, settleViewport))
+      viewport?.removeEventListener('resize', settleViewport)
+      viewport?.removeEventListener('scroll', schedule)
+      window.removeEventListener('scroll', schedule)
+      reset()
     }
   }, [])
 
   const userId = currentUser.id
 
-  const [activePage, setActivePage] = useState('Overview')
+  const [initialLocation] = useState(() => readLocation(userId, isAdmin))
+  const [activePage, setActivePage] = useState(initialLocation.page)
   const [searchQuery, setSearchQuery] = useState('')
 
   const [searchResult, setSearchResult] = useState({
@@ -297,15 +372,72 @@ function DashboardPage({
     }
   }, [])
 
-  const [selectedFriendId, setSelectedFriendId] = useState(null)
+  const [selectedFriendId, setSelectedFriendId] = useState(initialLocation.friend)
 
   const [isTabVisible, setIsTabVisible] = useState(
     () => document.visibilityState === 'visible'
   )
 
   const [groups, setGroups] = useState([])
-  const [selectedGroupId, setSelectedGroupId] = useState(null)
+  const [selectedGroupId, setSelectedGroupId] = useState(initialLocation.group)
+  useEffect(() => {
+    rememberLocation(userId, activePage, selectedFriendId, selectedGroupId)
+  }, [userId, activePage, selectedFriendId, selectedGroupId])
   const [groupConversations, setGroupConversations] = useState({})
+
+  // Warm recent media as soon as authorized conversation histories arrive.
+  // Receipt, presence and typing updates must not restart identical work.
+  const recentMediaKey = useMemo(() => JSON.stringify(recentMediaCandidates(
+    conversations, groupConversations,
+    activePage === 'Messages' ? 'personal' : activePage === 'Groups' ? 'group' : null,
+    activePage === 'Messages' ? selectedFriendId : selectedGroupId
+  )), [conversations, groupConversations, activePage, selectedFriendId, selectedGroupId])
+
+  useEffect(() => {
+    if (!isTabVisible || userId == null) return
+    const connection = navigator.connection
+    if (connection?.saveData || ['slow-2g', '2g'].includes(connection?.effectiveType)) return
+    const candidates = JSON.parse(recentMediaKey)
+    if (!candidates.length) return
+
+    const controller = new AbortController()
+    let next = 0
+
+    async function warm() {
+      while (!controller.signal.aborted && next < candidates.length) {
+        if (getSession()?.user?.id !== userId) return
+        const { chat, id, type } = candidates[next++]
+        if (readChatMedia(userId, chat, id, type)) continue
+        try {
+          const blob = await loadChatMedia(userId, chat, id, type,
+            controller.signal, messageAttachmentAPI.get)
+          if (!controller.signal.aborted && type === 'image' && typeof Image !== 'undefined') {
+            const resource = retainChatMediaURL(blob)
+            try {
+              const image = new Image()
+              image.src = resource.url
+              await image.decode?.()
+            } finally {
+              resource.release()
+            }
+          }
+        } catch {
+          // Prefetch must never interrupt chat; the visible media can retry.
+        }
+      }
+    }
+
+    const timer = setTimeout(() => {
+      void warm()
+      void warm()
+    }, 100)
+    return () => {
+      clearTimeout(timer)
+      controller.abort()
+    }
+  }, [userId, recentMediaKey, isTabVisible])
+
+
   function navigateToPage(page) {
   if (page === 'Groups') {
     setSelectedGroupId(null)
@@ -394,6 +526,10 @@ function DashboardPage({
   }
 }
 
+  const [friendsReady, setFriendsReady] = useState(false)
+  const [groupsReady, setGroupsReady] = useState(false)
+  const [historyReady, setHistoryReady] = useState(false)
+
   // Load friendships
   useEffect(() => {
     let cancelled = false
@@ -410,6 +546,7 @@ function DashboardPage({
         ])
 
         if (!cancelled) {
+          setFriendsReady(true)
           setFriendshipData({
             requests,
             friends,
@@ -602,11 +739,17 @@ function DashboardPage({
       onEvent: (event) => {
         if (cancelled) return
 
-        if (event.type === 'authenticated') {
-          setConnectionVersion((previous) => previous + 1)
-          refreshUnreadCount()
-          return
-        }
+if (event.type === 'authenticated') {
+  setConnectionVersion((previous) => previous + 1)
+  setFriendshipVersion((previous) => previous + 1)
+  refreshUnreadCount()
+  return
+}
+
+if (event.type === 'friendship_update') {
+  setFriendshipVersion((previous) => previous + 1)
+  return
+}
 
         if (event.type === 'typing_update') {
           if (
@@ -1290,6 +1433,7 @@ async function handleMediaSend(kind, id, file, type, caption) {
         const data = await groupAPI.getGroups()
 
         if (!cancelled) {
+          setGroupsReady(true)
           setGroups(data.map(formatGroup))
         }
       } catch {
@@ -1378,6 +1522,28 @@ async function handleMediaSend(kind, id, file, type, caption) {
       setFriendshipError(getFriendshipError(error))
     }
   }
+
+  // Reuse normal access checks after a reload, even before socket recovery.
+  const restoredOnce = useRef(false)
+  useEffect(() => {
+    if (restoredOnce.current) return
+    if (initialLocation.page !== activePage) {
+      setHistoryReady(true)
+      restoredOnce.current = true
+      return
+    }
+    if (activePage === 'Messages' && initialLocation.friend != null &&
+        selectedFriendId === initialLocation.friend &&
+        approvedFriends.some(friend => friend.id === selectedFriendId)) {
+      restoredOnce.current = true
+      void handleLoadConversation(selectedFriendId).finally(() => setHistoryReady(true))
+    } else if (activePage === 'Groups' && selectedGroup &&
+        selectedGroup.id === initialLocation.group) {
+      restoredOnce.current = true
+      void handleLoadGroupConversation(selectedGroup.id).finally(() => setHistoryReady(true))
+    }
+  }, [initialLocation, activePage, selectedFriendId, approvedFriends, selectedGroup,
+      conversations, groupConversations])
 
   // Owner-only add group member
   async function handleAddGroupMember(groupId, memberId) {
@@ -1503,8 +1669,23 @@ async function handleMediaSend(kind, id, file, type, caption) {
     }
   }
 
+  const restoringChat = (!friendshipError && !historyReady && activePage === initialLocation.page && (
+      (activePage === 'Messages' && selectedFriendId === initialLocation.friend &&
+        (!friendsReady || approvedFriends.some(friend => friend.id === selectedFriendId))) ||
+      (activePage === 'Groups' && selectedGroupId === initialLocation.group &&
+        (!groupsReady || !!selectedGroup))
+    )) || undefined
+  useEffect(() => {
+    if (!restoringChat) return
+    const timer = setTimeout(() => {
+      setHistoryReady(true)
+      setFriendshipError('Connection is slow. Refresh to retry if messages do not appear.')
+    }, 12000)
+    return () => clearTimeout(timer)
+  }, [restoringChat])
+
   return (
-    <main className={`dashboard woi-dashboard ${
+    <main data-restoring={restoringChat} data-section={activePage} id="infinity-dashboard" className={`dashboard woi-dashboard ${
       activePage === 'Messages'
         ? 'woi-dashboard--chats'
         : ''
@@ -1512,7 +1693,10 @@ async function handleMediaSend(kind, id, file, type, caption) {
 
       <section className="dashboard-main">
 
-        <MessageNotificationHost userId={userId} />
+        <MessageNotificationHost
+          userId={userId}
+          hidePopup={activePage === 'Messages' || (activePage === 'Groups' && selectedGroupId != null)}
+        />
 
         {activePage !== 'Messages' && (
           <header className="dashboard-header">
@@ -1811,6 +1995,7 @@ async function handleMediaSend(kind, id, file, type, caption) {
           ) : activePage === 'Admin approvals' && isAdmin ? (
 
             <AdminApprovalsPage
+              onBack={() => setActivePage('Settings')}
               pendingRequests={pendingApprovals}
               onApprove={handleApproveRequest}
               onReject={handleRejectRequest}
@@ -1881,9 +2066,8 @@ async function handleMediaSend(kind, id, file, type, caption) {
                   }
                 }}
               >
-                <Icon name={item.icon} size={22} />
-
-                <span>{item.label}</span>
+                <span className="dockGlyph">
+                  <Icon name={item.icon} size={22} />
 
                 {item.page === 'Messages' && unreadCount > 0 && (
                   <span
@@ -1893,6 +2077,8 @@ async function handleMediaSend(kind, id, file, type, caption) {
                     {unreadCount > 99 ? '99+' : unreadCount}
                   </span>
                 )}
+                </span>
+                <span>{item.label}</span>
               </button>
             )
           })}
