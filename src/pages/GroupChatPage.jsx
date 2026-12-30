@@ -299,7 +299,7 @@ function GroupChatPage({
                     <button
                       type="button"
                       className="woi-group-glass-button
-                        woi-groupchat-small-button"
+                        memberCancel woi-groupchat-small-button"
                       disabled={isManagingMembers}
                       onClick={() => {
                         setShowAddForm(false)
@@ -442,7 +442,7 @@ function GroupChatPage({
               Members
             </button>
 
-            <ClearChatButton
+            <ClearChatButton userId={userId}
               key={group.id}
               kind="group"
               conversationId={group.id}
@@ -453,7 +453,7 @@ function GroupChatPage({
             />
           </header>
 
-          <PinnedMessageBar
+          <PinnedMessageBar onVisit={visitOriginal}
             pinState={pinState}
             messages={allMessages}
             userId={userId}
@@ -663,7 +663,7 @@ function GroupChatPage({
               }}
             />
 
-            <ChatSendButton disabled={!message.trim()} label="Send group message" />
+            {message.trim() && <ChatSendButton label="Send group message" />}
 
           </form>
 

@@ -569,7 +569,9 @@ export default function MessageActions({
           {available && <div className="woi-quick-reactions">
           {quick.map(emoji => <button type="button" key={emoji} aria-pressed={emoji === myReaction}
             aria-label={'React ' + emoji} disabled={busy} onClick={() => react(emoji)}><span>{emoji}</span></button>)}
-          <button type="button" aria-label="More reactions" disabled={busy} onClick={() => open('picker')}>+</button>
+          <button type="button" aria-label="More reactions" disabled={busy} onClick={() => open('picker')}>
+            <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg>
+          </button>
         </div>}
         </>
       )}
@@ -578,7 +580,9 @@ export default function MessageActions({
         {available && <div className="woi-quick-reactions">
           {quick.map(emoji => <button type="button" key={emoji} aria-pressed={emoji === myReaction}
             aria-label={'React ' + emoji} disabled={busy} onClick={() => react(emoji)}><span>{emoji}</span></button>)}
-          <button type="button" aria-label="More reactions" disabled={busy} onClick={() => open('picker')}>+</button>
+          <button type="button" aria-label="More reactions" disabled={busy} onClick={() => open('picker')}>
+            <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg>
+          </button>
         </div>}
         {liftedMenu && <div className="woiHeldMessage">
           {messageParts.quote && <small>{messageParts.quote}</small>}
@@ -659,14 +663,13 @@ export default function MessageActions({
 
       {(mode === 'pin' || mode === 'unpin') && (
         <>
-          <header className="woi-action-header">
-            <div className="woi-action-gem"><ActionIcon name="pin"/></div>
-            <h3>{mode === 'pin' ? 'Pin message' : 'Unpin message?'}</h3>
-            <button type="button" className="woi-action-close" disabled={busy}
-              aria-label="Close" onClick={() => close(true)}><Icon name="close" size={20}/></button>
-          </header>
+          <div className="pinHeading">
+            <h3>{mode === 'pin' ? 'Choose how long your pin lasts' : 'Unpin message?'}</h3>
+            <button type="button" disabled={busy} aria-label="Close"
+              onClick={() => close(true)}><Icon name="close" size={18}/></button>
+          </div>
           {mode === 'pin' && <>
-            <p>Choose how long this message stays at the top.</p>
+            <p>You can unpin at any time.</p>
             <div className="woi-pin-options" role="radiogroup" aria-label="Pin duration">
               {[['24h','24 hours'], ['7d','7 days'], ['always','Always']].map(([value,label]) =>
                 <label key={value} className={pinDuration === value ? 'is-selected' : ''}
@@ -681,7 +684,6 @@ export default function MessageActions({
                 </label>
               )}
             </div>
-            <p>You can unpin at any time.</p>
           </>}
           <div className="woi-dialog-buttons">
             <button type="button" className="woi-action-option" disabled={busy} onClick={() => close(true)}>Cancel</button>
@@ -824,6 +826,21 @@ export default function MessageActions({
       {available && item.attachment && !item.hidden && (
         
         <MediaViewer
+          userId={userId}
+          actions={{
+            Reply: reply,
+            React: () => open('picker'),
+            More: () => open('menu'),
+            Pin: () => {
+              setPinDuration('7d')
+              open(pinState?.pin?.message_id === item.id ? 'unpin' : 'pin')
+            },
+            Forward: () => {
+              setTargetKey('')
+              setRecipientQuery('')
+              open('forward')
+            },
+          }}
           item={item}
           messages={messages}
           kind={kind}

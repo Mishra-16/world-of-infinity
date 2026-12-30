@@ -27,6 +27,14 @@ function resizeTextarea(field) {
     Math.max(minHeight, requiredHeight)
   )}px`
 
+  // The empty-field marker shares the textarea's offset parent.
+  const marker = field.nextElementSibling
+  if (!field.value && marker?.classList.contains('composerCaret')) {
+    marker.style.left = (field.offsetLeft + field.clientLeft + parseFloat(styles.paddingLeft)) + 'px'
+    marker.style.top = (field.offsetTop + field.clientTop + parseFloat(styles.paddingTop)
+      + (parseFloat(styles.lineHeight) || parseFloat(styles.fontSize) * 1.2) / 2) + 'px'
+  }
+
   if (requiredHeight > maxHeight) {
     field.style.overflowY = 'auto'
 
@@ -149,6 +157,11 @@ function insertEmoji(emoji, timeStamp) {
 
     <textarea
       {...props}
+      placeholder={'\u2002' + props.placeholder}
+      onFocus={event => {
+        resizeTextarea(event.currentTarget)
+        props.onFocus?.(event)
+      }}
       ref={inputRef}
       className="woi-message-textarea"
         onPaste={event => {
@@ -167,6 +180,7 @@ function insertEmoji(emoji, timeStamp) {
       wrap="soft"
       onKeyDown={handleKeyDown}
     />
+    <span className="composerCaret" aria-hidden="true" />
   </>
 )
 }

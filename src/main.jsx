@@ -1,3 +1,5 @@
+import './Directory.css'
+import './Studio.css'
 import './Auric.css'
 import './Sand.css'
 import './Champagne.css'

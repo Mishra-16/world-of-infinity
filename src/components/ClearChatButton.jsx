@@ -1,5 +1,6 @@
+import { shades } from './chatScene'
 import { ChatDialog, activeChatEditor } from './ChatInteraction'
-import { useEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import './ClearChatButton.css'
 
@@ -11,9 +12,28 @@ function Trash() {
   </svg>
 }
 
-export default function ClearChatButton({ kind, conversationId, disabled, onClearChat, onCleared, onDelete }) {
+export default function ClearChatButton({ userId, kind, conversationId, disabled, onClearChat, onCleared, onDelete }) {
   const ref = useRef(null)
   const triggerRef = useRef(null)
+  const storageKey = `infinity:scene:${userId}:${kind}:${conversationId}`
+  const [tone, setTone] = useState(() => {
+    try {
+      const name = localStorage.getItem(storageKey)
+      if (Object.hasOwn(shades, name)) return name
+    } catch { /* Private browsing */ }
+    return 'Walnut'
+  })
+  const [savedTone, setSavedTone] = useState(tone)
+  useLayoutEffect(() => {
+    const scene = triggerRef.current?.closest('.woi-chat-window')?.querySelector('.crystalScene')
+    if (!scene || tone === 'Walnut') return
+    scene.style.setProperty('--tint', shades[tone] + 'deg')
+    scene.classList.add('tinted')
+    return () => {
+      scene.classList.remove('tinted')
+      scene.style.removeProperty('--tint')
+    }
+  }, [tone, storageKey])
   const pending = useRef(false)
   const mounted = useRef(false)
   const [menu, setMenu] = useState(false)
@@ -47,6 +67,7 @@ export default function ClearChatButton({ kind, conversationId, disabled, onClea
 
   function close() {
     if (pending.current) return
+    setTone(savedTone)
     setOpen(false)
     setError('')
     if (!activeChatEditor()) triggerRef.current?.focus({ preventScroll: true })
@@ -75,7 +96,7 @@ export default function ClearChatButton({ kind, conversationId, disabled, onClea
   return <>
     <button ref={triggerRef} type="button" className="woiClearTrigger"
       disabled={disabled || !onClearChat}
-      aria-label="Chat options" title="Chat options" aria-expanded={menu}
+      aria-label="Chat options" aria-expanded={menu}
       onClick={() => {
         const rect = triggerRef.current.getBoundingClientRect()
         setWhere({top:rect.bottom+6,left:Math.max(8,rect.right-200)})
@@ -86,24 +107,37 @@ export default function ClearChatButton({ kind, conversationId, disabled, onClea
       </svg>
     </button>
     {menu && createPortal(<div ref={menuRef} className="crystalOptions woi-message-action-menu" style={where}>
-      {['Change theme','Clear chat','Delete chat'].map((label)=>
+      {['Chat theme','Clear chat','Delete chat'].map((label)=>
         <button type="button" key={label} className={label === 'Delete chat' ? "is-danger" : undefined} onClick={()=>{
           setMenu(false)
           setError('')
           setDeleting(label === 'Delete chat')
-          setTheme(label === 'Change theme')
+          setTheme(label === 'Chat theme')
           setOpen(true)
         }}>{label}</button>)}
     </div>,document.body)}
     {open && createPortal(
-      <ChatDialog dialogRef={ref} className="woiClearDialog" aria-label={theme ? "Change theme" : deleting ? "Delete chat" : "Clear chat"}
+      <ChatDialog dialogRef={ref} className="woiClearDialog" aria-label={theme ? "Chat theme" : deleting ? "Delete chat" : "Clear chat"}
         onCancel={e => { e.preventDefault(); close() }}
         onClick={e => { if (e.target === ref.current) close() }}>
-        <div className="woiClearCard">
+        <div className={theme ? "sceneCard" : "woiClearCard"}>
           {theme ? <>
-            <h2>Change theme</h2>
-            <p>Walnut Crystal is active. More themes are coming soon.</p>
-            <button type="button" className="crystalSound" onClick={close}>Done</button>
+            <button className="sceneExit" type="button" aria-label="Close chat theme" onClick={close}>×</button>
+            <h2>Chat theme</h2>
+            <p>Choose a crystal background for this chat on this device.</p>
+            <div className="sceneGrid">
+              {Object.entries(shades).map(([name, angle]) =>
+                <button key={name} type="button" aria-pressed={tone === name} onClick={() => setTone(name)}>
+                  <span data-original={angle === 0} style={{'--tint': angle + 'deg'}} />
+                  {tone === name && '✓ '}{name}
+                </button>)}
+            </div>
+            <button type="button" className="sceneDone" onClick={() => {
+              setSavedTone(tone)
+              try { localStorage.setItem(storageKey, tone) } catch { /* Session only */ }
+              setOpen(false)
+              triggerRef.current?.focus({preventScroll:true})
+            }}>Done</button>
           </> : <>
           <div className="woiClearTitle">
             <div className="woiClearIcon"><Trash/></div>

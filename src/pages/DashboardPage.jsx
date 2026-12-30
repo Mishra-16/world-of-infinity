@@ -453,8 +453,10 @@ function DashboardPage({
       group.members.includes(userId)
   )
 
+  const lookup = searchQuery.trim().replace(/^@+/, '').trim()
+  const waiting = Boolean(lookup) && searchResult.query !== lookup
   const filteredUsers =
-    searchResult.query === searchQuery.trim()
+    searchResult.query === lookup
       ? searchResult.users.map((user) => ({
           ...user,
           isOnline:
@@ -465,13 +467,13 @@ function DashboardPage({
       : []
 
   const searchError =
-    searchResult.query === searchQuery.trim()
+    searchResult.query === lookup
       ? searchResult.error
       : ''
 
   // Search registered users
   useEffect(() => {
-    const query = searchQuery.trim()
+    const query = lookup
 
     if (!query) return
 
@@ -511,7 +513,7 @@ function DashboardPage({
       cancelled = true
       clearTimeout(timer)
     }
-  }, [searchQuery])
+  }, [lookup])
 
   function normalizeUser(user) {
   return {
@@ -1753,6 +1755,7 @@ async function handleMediaSend(kind, id, file, type, caption) {
 
                 <input
                   type="search"
+                  spellCheck={false} autoCapitalize="none"
                   placeholder="Search by username..."
                   value={searchQuery}
                   onChange={(e) =>
@@ -1764,32 +1767,29 @@ async function handleMediaSend(kind, id, file, type, caption) {
                 {searchQuery && (
                   <button
                     type="button"
-                    className="find-people-clear"
+                    className="find-people-clear directoryClear" aria-label="Clear search"
                     onClick={() => setSearchQuery('')}
                   >
-                    Clear
+                    <Icon name="close" size={18} />
                   </button>
                 )}
 
               </div>
 
-              {searchQuery.trim() ? (
+              {lookup ? (
 
                 <>
 
                   <div className="find-people-results-header">
                     <h2>Search results</h2>
 
-                    <span>
-                      {filteredUsers.length}{' '}
-
-                      {filteredUsers.length === 1
-                        ? 'user'
-                        : 'users'}
+                    <span role="status">
+                      {waiting ? 'Searching…' : searchError ? 'Search unavailable' :
+                        `Showing ${filteredUsers.length} ${filteredUsers.length === 1 ? 'user' : 'users'}`}
                     </span>
                   </div>
 
-                  {filteredUsers.length > 0 ? (
+                  {waiting ? null : filteredUsers.length > 0 ? (
 
                     <div className="user-results-grid">
 
@@ -1818,10 +1818,7 @@ async function handleMediaSend(kind, id, file, type, caption) {
 
                       <h3>{searchError || 'No users found'}</h3>
 
-                      <p>
-                        We couldn't find a matching username.
-                        Try searching for another user.
-                      </p>
+                      {!searchError && <p>Check the spelling or try another username.</p>}
 
                     </div>
 
@@ -1852,8 +1849,7 @@ async function handleMediaSend(kind, id, file, type, caption) {
               onSearchChange={setSearchQuery}
               searchUsers={filteredUsers}
               searchLoading={
-                Boolean(searchQuery.trim()) &&
-                searchResult.query !== searchQuery.trim()
+                waiting
               }
               searchError={searchError}
               requestStatuses={requestStatuses}
@@ -1964,8 +1960,7 @@ async function handleMediaSend(kind, id, file, type, caption) {
               onSearchChange={setSearchQuery}
               searchUsers={filteredUsers}
               searchLoading={
-                Boolean(searchQuery.trim()) &&
-                searchResult.query !== searchQuery.trim()
+                waiting
               }
               searchError={searchError}
               requestStatuses={requestStatuses}

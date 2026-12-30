@@ -3,7 +3,7 @@ from django.core.exceptions import (
     PermissionDenied,
     ValidationError,
 )
-from django.db.models import Q
+from django.db.models import Case, Q, When
 from django.shortcuts import get_object_or_404
 
 from rest_framework import status
@@ -33,7 +33,7 @@ class UserSearchView(APIView):
 
     def get(self, request):
 
-        query = request.query_params.get("q", "").strip()
+        query = request.query_params.get("q", "").strip().lstrip("@").strip()
 
         if not query:
             return Response([])
@@ -44,7 +44,15 @@ class UserSearchView(APIView):
             is_active=True
         ).exclude(
             pk=request.user.pk
-        ).order_by("username")[:30]
+        ).order_by(
+            Case(
+                When(username__iexact=query, then=0),
+                When(username__istartswith=query, then=1),
+                When(username__icontains=query, then=2),
+                default=3,
+            ),
+            "username",
+        )[:30]
 
         return Response(
             PublicUserSerializer(users, many=True).data

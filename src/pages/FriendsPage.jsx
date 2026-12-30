@@ -75,7 +75,7 @@ function FriendCard({
 
       <div className="woi-friends-user-info">
 
-        <strong title={user.displayName}>
+        <strong>
           {user.displayName || user.username}
         </strong>
 
@@ -91,15 +91,7 @@ function FriendCard({
       <div className="woi-friends-card-action">
 
         {isFriend ? (
-          <button
-            type="button"
-            className="woi-friends-button"
-            onClick={() => onStartChat(user.id)}
-          >
-            <Icon name="message" size={18} />
-
-            <span>Start chat</span>
-          </button>
+          <StartChatButton onClick={() => onStartChat(user.id)} />
 
         ) : (
 
@@ -138,7 +130,7 @@ function FriendsPage({
   onAddFriend,
   onStartChat,
 }) {
-  const isSearching = Boolean(searchQuery.trim())
+  const isSearching = Boolean(searchQuery.trim().replace(/^@+/, '').trim())
 
   const matchingUsers = searchUsers.filter(
     (user) => user.id !== userId
@@ -166,6 +158,7 @@ function FriendsPage({
 
             <input
               type="search"
+              spellCheck={false} autoCapitalize="none"
               placeholder="Find people..."
               aria-label="Search users by username"
               value={searchQuery}
@@ -177,20 +170,23 @@ function FriendsPage({
             {searchQuery.length > 0 && (
               <button
                 type="button"
-                className="woi-search-clear"
+                className="woi-search-clear directoryClear"
                 aria-label="Clear search"
-                title="Clear search"
-                onClick={() => onSearchChange('')}
+                onClick={event => {
+                  event.currentTarget.parentElement.querySelector('input')?.focus()
+                  onSearchChange('')
+                }}
               >
                 <Icon name="close" size={17} />
               </button>
             )}
           </div>
 
-          <div className="woi-friends-list-header">
+          <div className="woi-friends-list-header" aria-live="polite">
             <h2>
               {isSearching
-                ? `Search results (${displayedUsers.length})`
+                ? searchLoading || searchError ? 'Search results'
+                  : `Showing ${displayedUsers.length} ${displayedUsers.length === 1 ? 'user' : 'users'}`
                 : `Friends (${approvedFriends.length})`}
             </h2>
           </div>
@@ -198,7 +194,7 @@ function FriendsPage({
           {isSearching && searchLoading ? (
 
             <div
-              className="woi-friends-empty"
+              className="directoryNotice"
               role="status"
             >
               Searching...
@@ -207,7 +203,7 @@ function FriendsPage({
           ) : isSearching && searchError ? (
 
             <div
-              className="woi-friends-empty"
+              className="directoryNotice"
               role="alert"
             >
               {searchError}
@@ -236,18 +232,18 @@ function FriendsPage({
 
           ) : (
 
-            <div className="woi-friends-empty">
+            <div className={isSearching ? "directoryNotice" : "woi-friends-empty"}>
               <Icon name="users" size={30} />
 
               <h3>
                 {isSearching
-                  ? 'No matching users'
+                  ? 'No matching usernames'
                   : 'No approved friends yet'}
               </h3>
 
               <p>
                 {isSearching
-                  ? 'Try searching for another username.'
+                  ? 'Check the spelling or try another username.'
                   : 'Search for people and send a friend request.'}
               </p>
             </div>
@@ -319,3 +315,9 @@ function FriendsPage({
 }
 
 export default FriendsPage
+function StartChatButton({ onClick }) {
+  return <button type="button" className="woi-friends-button" onClick={onClick}>
+    <Icon name="message" size={18} />
+    <span>Start chat</span>
+  </button>
+}

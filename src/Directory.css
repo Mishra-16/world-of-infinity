@@ -1,0 +1,295 @@
+@layer directory {
+  .directoryClear {
+    display:grid!important;place-items:center!important;flex:0 0 38px!important;
+    width:38px!important;height:38px!important;min-width:38px!important;
+    padding:0!important;margin:0!important;box-sizing:border-box!important;
+    border:1px solid #ffe3bdab!important;border-radius:50%!important;
+    color:#fff2de!important;background:radial-gradient(ellipse at 32% 8%,#fffefaaf,transparent 28%),
+      linear-gradient(150deg,#ffe5c626,transparent 56%,#ffdfbe2e)!important;
+    clip-path:circle(50%);overflow:hidden!important;backdrop-filter:blur(5px);
+    transform:none!important;scale:1!important;translate:none!important;filter:none!important;
+    transition:none!important;
+    box-shadow:inset 0 1px 3px #fff8eecc,inset 0 -2px 4px #ffd6a59c!important;cursor:pointer;
+  }
+  .directoryClear svg {
+    display:block!important;width:18px!important;height:18px!important;
+    margin:0!important;padding:0!important;position:static!important;
+    background:none!important;box-shadow:none!important;transform:none!important;
+  }
+  .directoryClear :is(svg,path,line) {stroke:#fff8eb!important}
+  .directoryClear:is(:hover,:focus-visible,:active,[data-loupe]) {
+    background:radial-gradient(ellipse at 30% 5%,#ffdfca,transparent 35%),linear-gradient(#fa3e40,#960c17)!important;
+    box-shadow:inset 0 0 5px #ffddcc,inset 0 0 12px #ff3030!important;
+  }
+  @media(prefers-reduced-motion:no-preference) {
+    .directoryClear:is(:hover,:active,[data-loupe]) {animation:clearGlow .76s ease-in-out infinite alternate!important}
+  }
+  @keyframes clearGlow {from{opacity:.78}to{opacity:1}}
+  :is(.find-people-search,.woi-friends-search,.woi-chat-search) input::-webkit-search-cancel-button {display:none!important}
+  .directoryNotice,.find-people-empty {
+    display:grid!important;place-items:center;gap:8px;padding:24px 12px!important;
+    text-align:center;border-radius:24px!important;border:1px solid #ffe5c15c!important;
+    background:linear-gradient(130deg,#ffe5bd29,#542b1740 55%,#f3b47821)!important;
+    box-shadow:inset 0 1px 3px #fff0ce8c,inset 0 -2px 5px #fec98a47!important;
+    backdrop-filter:blur(14px);color:#fff0da!important;
+  }
+  .directoryNotice :is(h3,p,svg) {color:#fff0da!important;margin:0!important}
+  .directoryNotice p {font-size:14px;opacity:.85}
+}
+
+@layer directory {
+  .directoryClear::before,.directoryClear::after {content:none!important}
+  .woiClearTrigger,.woiClearTrigger svg,.crystalOptions,.crystalOptions button {
+    transform:none!important;translate:none!important;scale:1!important;
+    animation:none!important;transition:none!important;filter:none!important;
+  }
+  .woiClearTrigger {overflow:hidden!important;clip-path:circle(50%)}
+  .crystalOptions {box-sizing:border-box!important;margin:0!important}
+  .woi-centered-action:is(.woi-action-pin,.woi-action-unpin) {
+    width:min(448px,calc(100vw - 32px))!important;max-height:calc(100dvh - 32px)!important;
+    overflow:auto!important;box-sizing:border-box!important;color:#fff0db!important;
+    background:radial-gradient(ellipse at 12% 0%,#ffdfb434,transparent 55%),
+      linear-gradient(145deg,#583220f5,#29130df7)!important;
+    border:1px solid #ffdfb98c!important;
+    box-shadow:inset 0 1px 4px #ffecd3a6,inset 0 -2px 5px #ffcc9460,0 16px 40px #18090566!important;
+  }
+  :is(.woi-action-pin,.woi-action-unpin) :is(h3,p,span) {
+    color:#fff1df!important;white-space:normal!important;line-height:1.3!important;
+  }
+  .woi-action-pin h3 {font-size:clamp(16px,4.5vw,20px)!important}
+  .woi-pin-options {display:grid!important;gap:8px!important;width:100%!important}
+  .woi-pin-options label {
+    display:flex!important;align-items:center!important;gap:13px!important;min-height:44px;
+    border:1px solid #ffebcc35!important;background:#fff0d509!important;
+    box-shadow:none!important;padding:10px 14px!important;box-sizing:border-box;
+  }
+  .woi-pin-options label.is-selected {
+    border-color:#ffebc8!important;background:linear-gradient(155deg,#fff1d7,#e3b77f)!important;
+    box-shadow:inset 0 1px 3px #ffebcc50!important;
+  }
+  .woi-pin-options input {
+    appearance:none!important;border:1.5px solid #ffddb5!important;border-radius:50%!important;
+    background:transparent!important;width:18px!important;height:18px!important;margin:0!important;
+    padding:0!important;box-sizing:border-box!important;box-shadow:none!important;
+  }
+  .woi-pin-options input:checked {
+    background:radial-gradient(circle,#ffe1ae 41%,transparent 47%)!important;
+  }
+  .woi-chat-window:has(> .woi-pinned-bar) {row-gap:0!important}
+  .woi-pinned-bar {
+    display:flex!important;align-items:center!important;flex:0 0 auto!important;
+    position:relative!important;min-width:0!important;max-width:100%!important;
+    box-sizing:border-box!important;margin:5px 0 6px!important;padding:4px 10px 4px 15px!important;gap:10px!important;
+    background:linear-gradient(165deg,#ffddae50,#d6a17229 55%,#f6ce9640),#42231544!important;
+    border:1px solid #ffdfb765!important;border-radius:20px!important;
+    box-shadow:inset 0 1px 2px #fff4db85,inset 0 -2px 4px #ffd19250!important;backdrop-filter:blur(14px)!important;
+  }
+  .woi-pin-gem {
+    color:#ffe5bc!important;flex:0 0 20px!important;height:24px!important;
+    border:0!important;box-shadow:none!important;background:none!important;
+  }
+  .woi-pinned-text {display:flex!important;flex-direction:row!important;align-items:baseline!important;gap:8px!important;flex-wrap:wrap;line-height:1.35;text-shadow:0 1px 3px #230d03!important}
+  .woi-pinned-text strong,.woi-pinned-text span {
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff1df!important;font-size:13px!important;
+  }
+  .woi-pinned-text strong {max-width:35%;color:#ffdeb2!important}
+  .woi-pinned-text span {flex:1;min-width:0}
+  .woi-pinned-text small {flex-basis:100%}
+  .woi-pinned-bar button {
+    flex:none!important;padding:6px 10px!important;color:#fff0da!important;
+    background:#35170c40!important;border:1px solid #ffdab452!important;box-shadow:none!important;
+  }
+}
+
+@layer directory {
+  .pinHeading {
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    width:100%;min-width:0;text-align:left;
+  }
+  .pinHeading h3 {margin:0!important;font-size:clamp(16px,4vw,19px)!important;text-wrap:balance}
+  .pinHeading button {
+    display:grid!important;place-items:center!important;flex:0 0 32px;height:32px!important;
+    padding:0!important;border:1px solid #ffdfb966!important;border-radius:50%!important;
+    background:#ffe7c216!important;color:#fff0da!important;box-shadow:inset 0 1px 3px #ffeaca55!important;
+  }
+  .woi-action-pin > p {text-align:left!important;margin:0!important;font-size:14px!important}
+  .woi-action-pin .woi-pin-options label.is-selected span {
+    color:#361c0c!important;-webkit-text-fill-color:#361c0c!important;text-shadow:none!important;
+  }
+  .woi-pin-options label.is-selected input:checked {
+    border-color:#54321b!important;background:radial-gradient(circle,#54321b 40%,transparent 46%)!important;
+  }
+  .woi-pin-options label:not(.is-selected):hover {
+    background:#ffe6c02e!important;border-color:#ffdfb581!important;
+  }
+  :is(.woi-action-pin,.woi-action-unpin) .woi-dialog-buttons button {
+    animation:none!important;transition:none!important;transform:none!important;scale:1!important;
+    filter:none!important;
+  }
+  :is(.woi-action-pin,.woi-action-unpin) .woi-dialog-buttons button::before,
+  :is(.woi-action-pin,.woi-action-unpin) .woi-dialog-buttons button::after {content:none!important}
+  :is(.woi-action-pin,.woi-action-unpin) .woi-dialog-buttons button:first-child {
+    color:#fff1dc!important;-webkit-text-fill-color:currentColor!important;text-shadow:none!important;
+    background:linear-gradient(#ffecd024,#ffeed00a)!important;
+    border:1px solid #ffe2bb75!important;box-shadow:inset 0 1px 3px #fff1da66!important;
+  }
+  :is(.woi-action-pin,.woi-action-unpin) .woi-dialog-buttons button:first-child:is(:hover,:active) {
+    background:linear-gradient(#ffaba581,#d5484d75)!important;border-color:#ffb4aa!important;
+  }
+  @media (prefers-reduced-motion:no-preference) and (hover:hover) {
+    :is(.woi-action-pin,.woi-action-unpin) .woi-dialog-buttons button:first-child:hover {
+      animation:pinCancelGlow .85s ease-in-out infinite alternate!important;
+    }
+  }
+  @keyframes pinCancelGlow {from {opacity:.78} to {opacity:1}}
+  .woi-pinned-bar .woi-pin-gem {display:grid!important;place-items:center!important;padding:0!important}
+  .woi-pinned-bar .woi-pinned-text > :is(strong,span) {margin:0!important;padding:0!important;line-height:1.4!important}
+  .woi-pinned-bar button {border-radius:999px!important;line-height:1.3!important;font-size:12px!important}
+}
+
+@layer directory {
+  .woi-pinned-bar {overflow:visible!important;z-index:32}
+  .pinControls {position:relative;flex:none}
+  .pinControls > button {
+    display:grid!important;place-items:center!important;width:32px!important;height:32px!important;
+    background:transparent!important;border:0!important;padding:0!important;box-shadow:none!important;
+  }
+  .pinChoices {
+    position:absolute;right:0;top:calc(100% + 6px);width:164px;padding:5px;
+    border:1px solid #ffe9c878;border-radius:17px;background:#613c2ad9;
+    backdrop-filter:blur(18px);box-shadow:inset 0 1px 4px #fff3da91,0 6px 15px #20110944;
+  }
+  .pinChoices button {
+    display:block!important;width:100%!important;text-align:left!important;padding:11px 13px!important;
+    background:transparent!important;box-shadow:none!important;border:none!important;
+    border-radius:12px!important;font-size:14px!important;transform:none!important;animation:none!important;
+  }
+  .pinChoices button:hover {background:#ffedcc30!important}
+  .pinChoices button:first-child:is(:hover,:active) {background:#ff73735e!important;color:#fff3ed!important}
+  .woi-chat-wallpaper > button.woiJump {
+    bottom:29px!important;animation:none!important;transition:none!important;
+    transform:translateX(-50%)!important;scale:1!important;translate:none!important;
+    background:var(--globe),#43211285!important;box-shadow:var(--rim)!important;
+  }
+  :is(.woi-quick-reactions,.woi-emoji-grid,.woi-reaction-grid) button {
+    display:grid!important;place-content:center!important;place-items:center!important;
+    padding:0!important;line-height:1!important;clip-path:circle(49%)!important;
+    scale:1!important;transform:none!important;overflow:hidden!important;
+  }
+  :is(.woi-quick-reactions,.woi-emoji-grid,.woi-reaction-grid) button > :is(span,svg) {
+    position:static!important;margin:0!important;padding:0!important;display:grid!important;
+    place-items:center!important;line-height:1!important;transform:none!important;
+    translate:none!important;scale:1!important;font-size:clamp(15px,4.5vw,18px)!important;
+  }
+  :is(.woi-quick-reactions,.woi-emoji-grid,.woi-reaction-grid) button:is(:hover,[data-loupe]) > span {
+    scale:1.1!important;
+  }
+  .woi-quick-reactions button[aria-label="More reactions"] {background:var(--globe)!important}
+  .woi-quick-reactions button svg {width:16px!important;height:16px!important}
+  .woi-chat-composer button.woi-send-button[type=submit],button.gemGo {
+    background:var(--globe),#42201588!important;border:0!important;border-radius:50%!important;
+    box-shadow:var(--rim)!important;filter:none!important;animation:none!important;
+    color:#fff1d8!important;place-items:center!important;padding:0!important;
+  }
+  button.woi-send-button[type=submit]::before,button.woi-send-button[type=submit]::after {content:none!important}
+  button.woi-send-button[type=submit] svg,button.gemGo svg {
+    color:#fff1da!important;transform:none!important;scale:1!important;animation:none!important;
+    transition:opacity .12s!important;filter:none!important;
+  }
+  button.woi-send-button[type=submit]:active svg,button.gemGo:active svg {opacity:.62!important}
+  .sceneCard {position:relative;padding-top:30px!important}
+  .sceneCard h2 {margin:0 34px 14px!important;font-size:clamp(22px,5vw,30px)!important}
+  .sceneCard p {margin:0 auto 24px!important;line-height:1.55!important}
+  .sceneGrid {margin-bottom:24px!important;gap:clamp(6px,2vw,14px)!important}
+  .sceneExit {
+    position:absolute;top:13px;right:13px;width:34px!important;height:34px!important;
+    border-radius:50%!important;background:transparent!important;color:#fff1d9!important;
+    border:1px solid #ffedcb78!important;box-shadow:inset 0 1px 3px #ffecce80!important;
+    font-size:23px!important;padding:0!important;cursor:pointer;
+  }
+  .sceneExit:is(:hover,:active,:focus-visible) {background:#cd3636!important}
+  .sceneDone {
+    background:linear-gradient(#fff3d8,#e5bb85)!important;color:#321a09!important;
+    box-shadow:inset 0 2px 4px white,0 3px 0 #916341!important;border:1px solid #fff1cf!important;
+    border-radius:30px!important;min-width:142px;padding:11px 25px!important;font-weight:650;cursor:pointer;
+  }
+  /* Restore neutral facets over the tinted artwork without recolouring the floor. */
+  .sceneGrid span {position:relative;background:none!important;filter:none!important}
+  .sceneGrid span::before,.sceneGrid span::after,.crystalScene.tinted::after {
+    content:""!important;position:absolute;inset:0;pointer-events:none;
+    background:var(--drop-art,url('./assets/walnut-desktop.png')) center/cover no-repeat;
+  }
+  .sceneGrid span::before,.crystalScene.tinted::before {
+    filter:brightness(1.19) contrast(1.08) saturate(1.28) hue-rotate(var(--tint))!important;
+  }
+  .sceneGrid span::after,.crystalScene.tinted::after {
+    filter:grayscale(1) brightness(1.44) contrast(1.09)!important;
+    --facets:url('./assets/facets-desktop.svg');
+    -webkit-mask:var(--facets) center/cover no-repeat;
+    mask:var(--facets) center/cover no-repeat;
+  }
+  .sceneGrid span[data-original=true]::after {display:none}
+  @container (aspect-ratio < 3/4) {
+    .crystalScene.tinted::after {--drop-art:url('./assets/walnut-mobile.png');--facets:url('./assets/facets-mobile.svg')}
+  }
+  @container (3/4 <= aspect-ratio < 6/5) {
+    .crystalScene.tinted::after {--drop-art:url('./assets/walnut-tablet.png');--facets:url('./assets/facets-tablet.svg')}
+  }
+  @container (aspect-ratio >= 6/5) {
+    .crystalScene.tinted::after {--drop-art:url('./assets/walnut-desktop.png')}
+  }
+}
+
+@layer directory {
+  :is(.woi-friends-search,.woi-chat-search) {padding-right:7px!important;align-items:center!important}
+  /* The right-hand reflection belongs to the clear control only. */
+  :is(.woi-friends-search,.woi-chat-search,.find-people-search):not(:has(.directoryClear)) {
+    --lens-film:radial-gradient(ellipse 12% 9% at 14% 5%,#fff,#fffaf3bd 17%,transparent 94%),
+      radial-gradient(ellipse 4% 48% at 1% 47%,#ffe9d660,transparent),
+      linear-gradient(118deg,#ffdec43d,transparent 23% 70%,#ffeddb16);
+  }
+  :is(.woi-friends-search,.woi-chat-search) input {flex:1 1 auto!important;min-width:0!important}
+  :is(.woi-friends-search,.woi-chat-search) .directoryClear {
+    flex:0 0 32px!important;width:32px!important;min-width:32px!important;height:32px!important;
+    margin-left:auto!important;
+  }
+  :is(.woi-friends-search,.woi-chat-search) .directoryClear svg {width:15px!important;height:15px!important}
+}
+
+@layer directory {
+  .woi-chat-composer .woi-message-textarea {caret-color:#fff9df!important}
+  .woi-chat-composer .composerCaret {display:none!important}
+  .woi-chat-composer:not([data-forwarding]) .woi-message-textarea:placeholder-shown:focus {caret-color:transparent!important}
+  .woi-chat-composer:not([data-forwarding]) .woi-message-textarea:placeholder-shown:focus + .composerCaret {
+    display:block!important;position:absolute!important;pointer-events:none;z-index:6;
+    transform:translateY(-50%)!important;width:2px;height:21px;border-radius:2px;
+    background:#fff8db!important;box-shadow:0 0 3px #ffca7880;
+  }
+  .memberCancel {transition:none!important;clip-path:inset(0 round 999px)!important}
+  .memberCancel:is(:hover,:active,[data-loupe]) {
+    background:radial-gradient(ellipse at 30% 0%,#fff8e595,transparent 42%),
+      linear-gradient(#ae4f47,#962f33)!important;
+    border:1px solid #ffafa4!important;color:#fff6ed!important;
+    box-shadow:inset 0 2px 3px #fff1dcaa,inset 0 -3px 7px #ff8884!important;
+    border-radius:999px!important;clip-path:inset(0 round 999px)!important;
+    filter:none!important;overflow:hidden!important;transform:none!important;scale:1!important;
+  }
+  @media(prefers-reduced-motion:no-preference) {
+    .woi-chat-composer .woi-message-textarea:focus + .composerCaret {
+      animation:composerBlink 1.05s steps(1,end) infinite!important;
+    }
+    .memberCancel:is(:hover,:active,[data-loupe]) {
+      animation:memberPulse .82s ease-in-out infinite alternate!important;
+    }
+  }
+  @keyframes composerBlink {0%,100% {opacity:1} 55% {opacity:0}}
+  @keyframes memberPulse {from {opacity:.8} to {opacity:1}}
+}
+
+@layer directory {
+  .crystalScene.chatPreview::before {
+    filter:brightness(1.19) contrast(1.08) saturate(1.28) hue-rotate(var(--preview-angle)) blur(20px) brightness(.85)!important;
+    transform:scale(1.14)!important;
+    transition:none!important;
+  }
+}

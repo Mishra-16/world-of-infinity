@@ -1,0 +1,107 @@
+@layer studio {
+  .woi-group-member-option.is-checked {
+    border:1px solid #fff2d5!important;
+    background:radial-gradient(ellipse at 20% 0%,#fffefaed,transparent 42%),
+      linear-gradient(165deg,#fff1d5ce,#dfb37aaf 62%,#ffe1aebf)!important;
+    backdrop-filter:blur(14px) saturate(120%)!important;
+    box-shadow:inset 0 2px 3px white,inset 0 -4px 7px #ffe2bd,
+      inset 0 0 0 3px #99613770,0 6px 12px #200e0840!important;
+  }
+  .woi-group-member-option.is-checked input {accent-color:#fbe0ad!important}
+  .woi-group-member-option.is-checked .woi-group-row-info *,
+  .is-friend:has(.woi-friends-button:is(:hover,[data-loupe],:focus-visible)) .woi-friends-user-info * {
+    color:#321b10!important;-webkit-text-fill-color:currentColor!important;
+  }
+  .woi-group-member-option.is-checked::before,.woi-group-member-option.is-checked::after,
+  .is-friend .woi-friends-card-action::before,.is-friend .woi-friends-card-action::after,
+  .is-friend .woi-friends-user-info strong::after,.is-friend .woi-friends-user-info strong::before {
+    content:none!important;
+  }
+  .is-friend .woi-friends-user-info strong {
+    text-shadow:none!important;filter:none!important;animation:none!important;
+    background:none!important;-webkit-text-fill-color:currentColor!important;
+  }
+  .is-friend .woi-friends-card-action {border-left:1px solid black!important}
+  .is-friend:has(.woi-friends-button:is(:hover,[data-loupe],:focus-visible)) {
+    background:var(--gold-foil)!important;box-shadow:var(--sand-edge)!important;
+    transform:none!important;filter:none!important;
+  }
+  .is-friend .woi-friends-button:is(:hover,[data-loupe],:focus-visible) {
+    background:linear-gradient(#fff4de40,#733d1312)!important;
+    box-shadow:inset 0 1px 3px white,inset 0 -2px 4px #693e2066!important;
+    border:1px solid #714626!important;
+  }
+  .is-friend .woi-friends-button:is(:hover,[data-loupe],:focus-visible) *,
+  .is-friend .woi-friends-button:is(:hover,[data-loupe],:focus-visible) {
+    color:#31190d!important;-webkit-text-fill-color:currentColor!important;text-shadow:none!important;
+  }
+  .crystalScene.tinted::before,.sceneGrid span {
+    filter:brightness(1.14) contrast(1.06) saturate(1.04) hue-rotate(var(--tint))!important;
+  }
+  .woiClearDialog:has(.sceneCard) {width:min(580px,94vw)!important}
+  .sceneCard {
+    padding:clamp(14px,4vw,28px);background:linear-gradient(#291007a6,#210c05dd),url('./assets/walnut-desktop.png') center/cover;
+    color:#ffefd7;border:1px solid #ffdbac99;border-radius:22px;text-align:center;
+  }
+  .sceneCard h2 {font:32px Georgia;margin:0}
+  .sceneCard p {font-size:14px;margin:10px 0 20px}
+  .sceneGrid {display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+  .sceneGrid button {
+    padding:0 0 8px!important;background:#23100a!important;border:1px solid #ffeaca55!important;
+    color:#fff0d6!important;overflow:hidden;border-radius:14px!important;font-size:13px!important;cursor:pointer;
+  }
+  .sceneGrid button:is([aria-pressed=true],:hover) {outline:2px solid #ffe2af!important}
+  .sceneGrid span {display:block;aspect-ratio:1.55;background:url('./assets/walnut-desktop.png') center/cover;margin-bottom:7px}
+  .studioViewer[open] {
+    position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important;
+    max-height:none!important;max-width:none!important;margin:0!important;box-sizing:border-box;
+    border:0!important;border-radius:0!important;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)!important;
+    background:#100b09!important;color:#fff4e3!important;overflow:hidden!important;
+    display:grid!important;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);
+  }
+  .studioStage {grid-row:2;display:grid;place-items:center;overflow:hidden;position:relative}
+  .studioStage.photo {touch-action:none;user-select:none}
+  .studioStage :is(img,video) {
+    position:absolute;inset:0;width:100%!important;height:100%!important;
+    max-width:none!important;max-height:none!important;object-fit:contain!important;transform-origin:center;
+  }
+  .studioStage img {pointer-events:none;-webkit-user-drag:none}
+  .studioBar {grid-row:1;display:flex;align-items:center;padding:6px 10px;background:#241610}
+  .byline {display:grid;margin-right:auto;min-width:0;padding-inline:8px;gap:2px}
+  .byline strong {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .byline small {color:#dcc2a4}
+  .studioViewer :is(button,a) {
+    display:grid!important;place-items:center;flex:none;width:42px!important;height:42px!important;
+    color:#ffebce!important;background:transparent!important;box-shadow:none!important;
+    padding:0!important;border:none!important;border-radius:50%!important;cursor:pointer;
+  }
+  .studioViewer :is(button,a):is(:hover,:focus-visible,[aria-pressed=true]) {
+    background:#ffddb933!important;color:#ffda91!important;
+  }
+  .studioViewer [data-tool=Close]:is(:hover,:focus-visible) {
+    background:#cc1c24!important;color:white!important;box-shadow:0 0 14px #ff3030!important;
+  }
+  @media(prefers-reduced-motion:no-preference) {
+    .studioViewer [data-tool=Close]:hover {animation:emberPulse .85s ease-in-out infinite alternate!important}
+  }
+  @keyframes emberPulse {to {filter:brightness(1.45)}}
+  .studioViewer :is([data-tool=Previous],[data-tool=Next]) {
+    position:absolute;top:50%;transform:translateY(-50%)!important;background:#100907a8!important;
+  }
+  .studioViewer [data-tool=Previous] {left:2%}
+  .studioViewer [data-tool=Next] {right:2%}
+  .film {grid-row:3;text-align:center;padding:5px 0;font-size:13px;font-variant-numeric:tabular-nums}
+  .frames {display:flex;gap:7px;width:max-content;max-width:100%;overflow:auto;margin:auto;padding:6px;box-sizing:border-box}
+  .frames button {border-radius:7px!important;background:#44291c!important;overflow:hidden}
+  .frames img {width:100%;height:100%;object-fit:cover}
+  .frames [aria-current=true] {outline:2px solid #ffdb99!important;outline-offset:1px}
+  @media(max-width:620px) {
+    .studioBar {flex-wrap:wrap;justify-content:space-evenly;padding:4px}
+    .byline {width:100%;display:flex;align-items:center;justify-content:space-between;font-size:13px}
+    .studioBar :is(button,a) {width:min(12vw,42px)!important}
+  }
+  @media(max-height:500px) {
+    .frames button {height:26px!important;width:32px!important}
+    .studioBar {padding-block:0}
+  }
+}

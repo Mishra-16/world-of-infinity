@@ -1,3 +1,4 @@
+import { previewAngle } from '../components/chatScene'
 import { useChatInteractions } from '../components/ChatInteraction'
 import { ChatSendButton, useTextOutbox } from '../components/ChatTextSend'
 import ClearChatButton from '../components/ClearChatButton'
@@ -232,6 +233,20 @@ function MessagesPage({
       try { localStorage.removeItem('infinity:hidden-chat:' + userId + ':' + selectedFriendId) } catch { /* optional storage */ }
     }
   }, [userId, selectedFriendId])
+  const activeId = selectedFriend?.id
+  useEffect(() => {
+    if (activeId == null) return
+    try {
+      localStorage.setItem('infinity:last-personal:' + userId, String(activeId))
+    } catch { /* Storage can be disabled. */ }
+  }, [userId, activeId])
+
+  const preview = selectedFriend ? 0 : previewAngle(userId, approvedFriends.filter(friend => {
+    try {
+      return !localStorage.getItem(hiddenKey(friend.id)) ||
+        conversations[friend.id]?.some(m => !m.hidden && !m.deletedAt)
+    } catch { return true }
+  }))
   const matchingFriends = approvedFriends.filter(listed).filter(
     (friend) =>
       `${friend.displayName} ${friend.username}`
@@ -281,6 +296,7 @@ function closeConversation() {
 
         <input
           type="search"
+          spellCheck={false} autoCapitalize="none"
           placeholder="Search people or chats"
           aria-label="Search people or chats"
           value={searchQuery}
@@ -292,10 +308,12 @@ function closeConversation() {
         {searchQuery.length > 0 && (
           <button
             type="button"
-            className="woi-search-clear"
+            className="woi-search-clear directoryClear"
             aria-label="Clear search"
-            title="Clear search"
-            onClick={() => onSearchChange('')}
+            onClick={event => {
+              event.currentTarget.parentElement.querySelector('input')?.focus()
+              onSearchChange('')
+            }}
           >
             <Icon name="close" size={17} />
           </button>
@@ -434,7 +452,8 @@ function closeConversation() {
       </aside>
 
       <div className="woi-chat-window" {...interactions}>
-          <div className="crystalScene" aria-hidden="true" />
+          <div className={preview ? 'crystalScene chatPreview' : 'crystalScene'}
+            aria-hidden="true" style={preview ? { '--preview-angle': preview + 'deg' } : undefined} />
 
         {selectedFriend ? (
           <>
@@ -490,7 +509,7 @@ function closeConversation() {
 
               </div>
 
-              <ClearChatButton
+              <ClearChatButton userId={userId}
               key={selectedFriend.id}
               kind="personal"
               conversationId={selectedFriend.id}
@@ -504,7 +523,7 @@ function closeConversation() {
             />
           </header>
 
-          <PinnedMessageBar
+          <PinnedMessageBar onVisit={visitOriginal}
               pinState={pinState}
               messages={(conversations[selectedFriend.id] || [])}
               userId={userId}
@@ -667,7 +686,7 @@ function closeConversation() {
                 onBlur={stopTyping}
               />
 
-              <ChatSendButton disabled={!message.trim()} label="Send message" />
+              {message.trim() && <ChatSendButton label="Send message" />}
 
             </form>
 

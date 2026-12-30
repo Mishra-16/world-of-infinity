@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="500" viewBox="0 0 400 500">
+  <defs>
+    <linearGradient id="reflection" x2="100%" y2="24%">
+      <stop offset="0" stop-opacity="0.76"/>
+      <stop offset="0.09" stop-opacity="0.32"/>
+      <stop offset="0.18" stop-opacity="0.85"/>
+      <stop offset="0.24" stop-opacity="0.24"/>
+      <stop offset="0.32" stop-opacity="0.74"/>
+      <stop offset="0.39" stop-opacity="0.39"/>
+      <stop offset="0.46" stop-opacity="0.9"/>
+      <stop offset="0.52" stop-opacity="0.27"/>
+      <stop offset="0.61" stop-opacity="0.68"/>
+      <stop offset="0.68" stop-opacity="0.31"/>
+      <stop offset="0.75" stop-opacity="0.82"/>
+      <stop offset="0.83" stop-opacity="0.25"/>
+      <stop offset="0.91" stop-opacity="0.7"/>
+      <stop offset="1" stop-opacity="0.43"/>
+    </linearGradient>
+    <filter id="edge"><feGaussianBlur stdDeviation="1.1"/></filter>
+  </defs>
+  <path transform="translate(0 150)" fill="url(#reflection)" fill-rule="evenodd" filter="url(#edge)" d="M56 122C56 76 116 47 186 104C232 55 267 44 305 66C370 104 347 174 277 176C248 176 218 157 192 134C122 209 56 169 56 122Z M99 124C99 101 130 93 166 119C134 154 99 151 99 124Z M211 122C251 81 296 91 296 118C295 139 257 154 211 122Z"/>
+</svg>
