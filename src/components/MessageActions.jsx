@@ -50,7 +50,7 @@ function ReactionPicker({ onPick, disabled }) {
       <div className="woi-reaction-grid" ref={gridRef}>
         {results.map(([emoji, name]) => (
           <button type="button" key={emoji} title={name} aria-label={name}
-            disabled={disabled} onClick={() => onPick(emoji)}>{emoji}</button>
+            disabled={disabled} onClick={() => onPick(emoji)}><span>{emoji}</span></button>
         ))}
       </div>
       {!results.length && <p>No emojis found.</p>}
@@ -225,6 +225,7 @@ export default function MessageActions({
   const [now, setNow] = useState(Date.now)
   const buttonRef = useRef(null)
   const face = useRef(null)
+  const badge = useRef(null)
   const panelRef = useRef(null)
   const backdropRef = useRef(null)
   const pendingRef = useRef(false)
@@ -268,7 +269,7 @@ export default function MessageActions({
         close()
         return
       }
-      if (!face.current?.contains(e.target) && !panelRef.current?.contains(e.target) && !buttonRef.current?.contains(e.target)) {
+      if (!badge.current?.contains(e.target) && !face.current?.contains(e.target) && !panelRef.current?.contains(e.target) && !buttonRef.current?.contains(e.target)) {
         setLifted(false)
         setMode('')
       }
@@ -354,7 +355,7 @@ export default function MessageActions({
         return
       }
       const anchor = (
-        mode === 'quick'
+        mode === 'quick' || mode === 'picker'
           ? face.current
           : buttonRef.current
       )?.getBoundingClientRect()
@@ -567,7 +568,7 @@ export default function MessageActions({
         <>
           {available && <div className="woi-quick-reactions">
           {quick.map(emoji => <button type="button" key={emoji} aria-pressed={emoji === myReaction}
-            aria-label={'React ' + emoji} disabled={busy} onClick={() => react(emoji)}>{emoji}</button>)}
+            aria-label={'React ' + emoji} disabled={busy} onClick={() => react(emoji)}><span>{emoji}</span></button>)}
           <button type="button" aria-label="More reactions" disabled={busy} onClick={() => open('picker')}>+</button>
         </div>}
         </>
@@ -576,7 +577,7 @@ export default function MessageActions({
       {mode === 'menu' && <>
         {available && <div className="woi-quick-reactions">
           {quick.map(emoji => <button type="button" key={emoji} aria-pressed={emoji === myReaction}
-            aria-label={'React ' + emoji} disabled={busy} onClick={() => react(emoji)}>{emoji}</button>)}
+            aria-label={'React ' + emoji} disabled={busy} onClick={() => react(emoji)}><span>{emoji}</span></button>)}
           <button type="button" aria-label="More reactions" disabled={busy} onClick={() => open('picker')}>+</button>
         </div>}
         {liftedMenu && <div className="woiHeldMessage">
@@ -894,17 +895,16 @@ export default function MessageActions({
       )}
 
       {available && counts.size > 0 && (
-        <div className="rxBadge">
+        <div ref={badge} className="rxBadge" role="group" aria-label="Message reactions" aria-live="polite">
           {[...counts].map(([emoji, count]) => <button type="button" key={emoji}
-            aria-label={`React ${emoji}, ${count} reactions`} aria-pressed={emoji === myReaction}
-            disabled={busy || selecting} onClick={() => { open(); react(emoji) }}>{emoji}
-
-            {count > 1 && (
-
-              <small>{count}</small>
-
-            )}
-
+            aria-label={`Choose reaction, ${emoji} ${count}`} aria-pressed={emoji === myReaction}
+            aria-haspopup="dialog" aria-expanded={mode === 'picker'}
+            disabled={busy || selecting} onClick={event => {
+              event.stopPropagation()
+              if (mode === 'picker') close()
+              else open('picker')
+            }}>
+            <span>{emoji}</span><small>{count}</small>
           </button>)}
         </div>
       )}

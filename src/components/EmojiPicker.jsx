@@ -233,7 +233,7 @@ export default function EmojiPicker({ disabled, onPick }) {
                   }
                 }}
               >
-                {emoji}
+                <span>{emoji}</span>
               </button>
             ))}
 

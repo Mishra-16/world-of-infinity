@@ -1,0 +1,66 @@
+@layer auric {
+  :root {
+    --gold-foil:
+      linear-gradient(113deg,transparent 36%,#fff6 47%,#fff0 56%) 115% 50%/245% 100% no-repeat,
+      radial-gradient(ellipse 19% 9% at 19% 6%,white,#fff8dc99 46%,transparent),
+      radial-gradient(ellipse 14% 8% at 85% 93%,#fff,#fff9e999 57%,transparent),
+      radial-gradient(ellipse 88% 76% at 32% -25%,#fffaf4e0 12%,#fff4dc70 94%,transparent 97%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Cfilter id='s'%3E%3CfeTurbulence baseFrequency='.68' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath opacity='.19' filter='url(%23s)' d='M0 0h96v96H0z'/%3E%3C/svg%3E"),
+      linear-gradient(112deg,#ad692e55,#ffecc5a3 24%,transparent 50%,#fff4c98c 78%,#94512140),
+      linear-gradient(#ffeacc,#efc994 44%,#dfab6c 66%,#ffdb9f 92%,#9f643c);
+    --gold-depth:inset 0 1px 1px #fff,inset 0 0 0 2px #8754248a,inset 0 0 0 3px #fff8dcbd,
+      inset 0 6px 6px -3px #fffde4,inset 0 -6px 7px -4px #7c360e99,
+      0 1px #f1c98e,0 3px #9a5d31,0 5px #71401f,0 8px 12px #13050280;
+    --gold-press:inset 0 1px 1px #7e4e25,inset 0 0 0 2px #ffd9a7,inset 0 0 0 3px #99521b54,
+      inset 0 5px 8px #6d370c7d,inset 0 -2px 3px #fffacb,
+      0 0 #f1c98e,0 0 #9a5d31,0 1px #71401f,0 2px 4px #13050250;
+  }
+  :root,#infinity-dashboard {--latte:var(--gold-foil)!important;--sand-face:var(--gold-foil)!important}
+  :is(.woi-auth-submit,.woi-auth-switch button,.woi-welcome-button,.woi-friends-button,
+      .woi-add-friend,.woi-action-primary,.woi-group-primary,.woi-profile-primary,
+      .woi-edit-save,.admin-approve-button,.woi-groupchat-add-actions button[type=submit]) {
+    background:var(--gold-foil)!important;box-shadow:var(--gold-depth)!important;
+    border:1px solid #ffedca!important;border-image:none!important;
+    color:#321605!important;-webkit-text-fill-color:currentColor!important;
+    text-shadow:0 1px 1px #fff7d4!important;font-weight:680!important;
+    transform:none!important;scale:1!important;translate:none!important;
+    transition:box-shadow 200ms ease-out,translate 200ms ease-out,background-position 600ms ease-out!important;
+    animation:none!important;filter:none!important;touch-action:manipulation;
+    &:is(:hover,:focus-visible):enabled {
+      background-position:0% 50%,0 0,0 0,0 0,0 0,0 0,0 0!important;
+    }
+    &:is(:active,.woi-welcome-pressed) {
+      translate:0 2px!important;box-shadow:var(--gold-press)!important;
+      transition-duration:65ms,65ms,350ms!important;
+    }
+    & :is(span,svg,strong) {color:inherit!important;-webkit-text-fill-color:currentColor!important;text-shadow:inherit!important}
+    &:disabled:not(.woi-welcome-pressed) {opacity:.64!important;box-shadow:none!important}
+  }
+  :is(.woi-group-glass-button,.woi-settings-action,.woi-profile-back,.glassBack,.woi-account-v3-action,
+      .woi-dialog-buttons button,.woi-logout-actions button,.woi-groupchat-small-button,
+      .woi-profile-edit-actions button,.admin-reject-button,.woi-batch-cancel):not(.woi-group-primary,.woi-profile-primary,.woi-action-primary,.woi-edit-save) {
+    box-shadow:inset 0 1px 2px #fffae8e0,inset 0 -2px 5px #ffc37d72,inset 0 4px 7px #fff4e631,0 3px 0 #452313,0 6px 10px #18060173!important;
+    transition:box-shadow 180ms,translate 180ms!important;
+    &:active:enabled {box-shadow:var(--sand-down)!important;translate:0 1px!important}
+  }
+  /* Zoom the glyph inside a fixed, circular viewport. Keep the hit area stationary. */
+  :is(.woi-quick-reactions,.woi-reaction-grid,.woi-emoji-grid,.woi-reaction-categories,.woi-emoji-categories,.moreEmoji) button {
+    scale:1!important;transform:none!important;translate:none!important;
+    padding:0!important;box-sizing:border-box!important;display:grid!important;place-items:center!important;
+    border-radius:50%!important;overflow:hidden!important;clip-path:circle(49% at center)!important;
+    font-size:19px!important;line-height:1!important;
+    & > span {display:grid!important;place-items:center;line-height:1!important;font-size:inherit!important;
+      scale:1!important;transition:scale 150ms ease-out!important}
+    &:is([data-loupe],:hover,:active,:focus-visible) > span {scale:1.16!important}
+  }
+  :is(.woi-quick-reactions,.woi-reaction-grid,.woi-emoji-grid) button:is([data-loupe],:hover,:active,:focus-visible) {
+    background:var(--globe)!important;
+    background-size:contain!important;background-repeat:no-repeat!important;
+  }
+  @media(max-width:420px) {
+    :is(.woi-quick-reactions,.woi-emoji-grid,.woi-reaction-grid) button {font-size:17px!important}
+  }
+  @media(prefers-reduced-motion:reduce) {
+    :root body button,:root body button > span {transition:none!important;translate:none!important}
+  }
+}

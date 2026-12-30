@@ -1,0 +1,77 @@
+/* The first cascade layer owns these states ahead of the generic lens rules. */
+@layer champagne {
+  :root {
+    --pearl: radial-gradient(ellipse 35% 14% at 26% 5%,#fffffff5,transparent),
+      linear-gradient(176deg,#fff6e6 0%,#fbe8c8 37%,#efd0a2 57%,#edc794 84%,#ffedce 100%);
+    --raised: inset 0 2px 1px #fffdf7,inset 0 -3px 4px #98551d54,
+      inset 2px 0 3px #fff7db,0 3px 0 #aa7140,0 7px 14px #1a060763;
+    --button-gloss:
+      radial-gradient(ellipse 12% 13% at 15% 6%,#fff 2%,#fff8eeb5 38%,transparent 100%),
+      radial-gradient(ellipse 15% 12% at 82% 94%,#fffbeddf,transparent),
+      radial-gradient(ellipse 6% 60% at 1% 50%,#fff9ed99,transparent),
+      radial-gradient(ellipse 6% 60% at 99% 50%,#fff7dd87,transparent),
+      linear-gradient(118deg,#fff3dd66,transparent 25% 68%,#fff2da38),
+      linear-gradient(178deg,#efd3abcf,#e6ba88ad 49%,#ffdbaeaf 82%,#edc28aaa);
+    --button-rim:inset 0 1px 1px #fffefa,inset 0 -1px 2px #fff1d4,
+      inset 0 0 0 3px #59311957,inset 0 0 0 4px #fff9e3aa,
+      inset 0 6px 9px #fff5e5b0,inset 0 -6px 10px #fff0cd85,
+      inset 0 0 16px #5d2d1755,0 4px 9px #18050066;
+  }
+  :root, #infinity-dashboard {--latte:var(--pearl)!important}
+  :is(.woi-auth-submit,.woi-auth-switch button,.woi-welcome-button) {
+    background:var(--button-gloss)!important;background-color:#dfb47c54!important;border:1px solid #fff1d5cf!important;
+    border-image:none!important;border-radius:999px!important;box-shadow:var(--button-rim)!important;
+    backdrop-filter:blur(12px) saturate(115%)!important;-webkit-backdrop-filter:blur(12px) saturate(115%)!important;
+    color:#281005!important;transform:none!important;scale:1!important;translate:none!important;
+    animation:none!important;filter:none!important;transition:box-shadow 125ms ease!important;
+  }
+  :is(.woi-auth-submit,.woi-auth-switch button,.woi-welcome-button),
+  :is(.woi-auth-submit,.woi-auth-switch button,.woi-welcome-button) :is(span,svg) {
+    -webkit-text-fill-color:#281005!important;color:#281005!important;text-shadow:none!important;
+  }
+  :is(.woi-auth-submit,.woi-auth-switch button,.woi-welcome-button)::before,
+  :is(.woi-auth-submit,.woi-auth-switch button,.woi-welcome-button)::after {content:none!important}
+  :is(.woi-auth-submit,.woi-auth-switch button,.woi-welcome-button):is(:active,.woi-welcome-pressed) {
+    transition-duration:40ms!important;box-shadow:inset 0 0 0 2px #fff1d0a6,inset 0 5px 11px #52250f99,inset 0 -2px 3px #fff6e6b0,0 1px 2px #210b0659!important;
+  }
+  :is(.woi-auth-submit,.woi-auth-switch button,.woi-welcome-button):focus-visible {
+    outline:2px solid #fff2d8!important;outline-offset:4px!important;
+  }
+  .woi-friends-card.is-friend:not(:hover,[data-loupe],:has([data-loupe],:focus-visible)),
+  .woi-conversation-scroll .woi-conversation.is-selected:not([data-loupe]) {
+    background:var(--pearl)!important;box-shadow:var(--raised)!important;
+  }
+  .woi-message-bubble.woi-message-received {
+    background:linear-gradient(175deg,#fff3de,#f6debf 58%,#efd1a9)!important;
+    box-shadow:inset 0 1px 2px #fffdf4, inset 0 -2px 3px #86491b30,0 2px 4px #21060038!important;
+  }
+  .woi-message-bubble button.rxFace {
+    position:absolute!important;top:50%!important;transform:translateY(-50%)!important;
+    scale:1!important;translate:none!important;box-sizing:border-box!important;
+    width:34px!important;height:34px!important;animation:none!important;
+  }
+  .woi-message-bubble .rxBadge {
+    height:32px!important;bottom:-24px!important;max-width:max(100%,102px)!important;
+    padding:2px 5px!important;gap:4px!important;background:linear-gradient(#543122,#2b130c)!important;
+    border:1px solid #f8d6a88a!important;box-shadow:0 2px 5px #18090055!important;
+    border-radius:18px!important;pointer-events:auto!important;z-index:7!important;
+  }
+  .woi-message-bubble:has(.rxBadge) {margin-bottom:28px!important}
+  .rxBadge button {
+    display:inline-flex!important;align-items:center!important;gap:5px!important;
+    flex:none!important;padding:0 4px!important;min-width:36px!important;
+    pointer-events:auto!important;cursor:pointer;font-size:17px!important;
+  }
+  .rxBadge button[aria-pressed=true] {background:#ffdda82b!important;border-radius:14px!important}
+  .rxBadge button small {font:600 12px/1 system-ui!important;color:#ffebcb!important}
+  :is(.woi-quick-reactions,.woi-reaction-grid,.woi-emoji-grid) button {scale:1!important;transform:none!important}
+  :is(.woi-quick-reactions,.woi-reaction-grid,.woi-emoji-grid,.rxBadge) button > span,
+  :is(.rxFace,.woi-emoji-toggle) svg {
+    display:inline-block;pointer-events:none;transform-origin:center;transition:scale 135ms ease-out!important;
+  }
+  :is(.woi-quick-reactions,.woi-reaction-grid,.woi-emoji-grid,.rxBadge) button:is(:hover,:focus-visible,:active,[data-loupe]) > span,
+  :is(.rxFace,.woi-emoji-toggle):is(:hover,:focus-visible,:active,[aria-expanded=true]) svg {scale:1.24!important}
+  @media(prefers-reduced-motion:reduce) {
+    :is(.woi-auth-submit,.woi-auth-switch button,.woi-welcome-button,.rxFace svg,.woi-emoji-toggle svg,button > span) {transition:none!important}
+  }
+}

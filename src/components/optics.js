@@ -1,5 +1,5 @@
 const items = [
-  'button:not(:disabled,.woi-emoji-toggle,.woiJump)', 'a[href]', '[role="tab"]', '.woi-input-wrap',
+  'button:not(:disabled,.woi-emoji-toggle,.woiJump,.woi-auth-submit,.woi-auth-switch button,.woi-welcome-button,.rxFace,.rxBadge button)', 'a[href]', '[role="tab"]', '.woi-input-wrap',
   '.woi-chat-search', '.woi-friends-search', '.find-people-search', '.woi-reaction-search',
   '.woi-group-search', '.woi-friends-card.is-friend', '.woi-friends-user-info strong', '.woi-group-row', '.woi-person-result',
   '.woi-group-member', '.woi-g-glass', '.moreEmoji input', '.woi-profile-field', '.woi-chat-composer .woi-message-textarea',

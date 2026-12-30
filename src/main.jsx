@@ -1,3 +1,6 @@
+import './Auric.css'
+import './Sand.css'
+import './Champagne.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './Lens.css'
