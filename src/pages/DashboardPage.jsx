@@ -1740,24 +1740,11 @@ async function handleMediaSend(kind, id, file, type, caption) {
 
           {activePage === 'Find people' ? (
 
-            <section className="find-people-page">
-
+            <section className="find-people-page directory">
               <div className="find-people-heading">
-
-                <span className="section-label">
-                  DISCOVER NEW CONNECTIONS
-                </span>
-
-                <h1>
-                  Find your people
-                  <span className="cyan-dot">.</span>
-                </h1>
-
-                <p>
-                  Search for people using their unique usernames
-                  and start building new connections.
-                </p>
-
+                <span className="section-label">World of Infinity</span>
+                <h1>Find people</h1>
+                <p>Enter a username to find someone and send a friend request.</p>
               </div>
 
               <div className="find-people-search">
@@ -1844,18 +1831,12 @@ async function handleMediaSend(kind, id, file, type, caption) {
 
               ) : (
 
-                <div className="find-people-empty">
-
-                  <Icon name="users" size={30} />
-
-                  <h3>Discover new connections</h3>
-
-                  <p>
-                    Search using a username to find people
-                    and start building new connections.
-                  </p>
-
-                </div>
+                <button type="button" className="directoryFriends"
+                  onClick={() => { setSearchQuery(''); navigateToPage('Friends') }}>
+                  <Icon name="users" size={22} />
+                  <span>View friends and requests</span>
+                  <Icon name="arrow" size={20} />
+                </button>
 
               )}
 

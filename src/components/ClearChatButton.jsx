@@ -86,12 +86,12 @@ export default function ClearChatButton({ kind, conversationId, disabled, onClea
       </svg>
     </button>
     {menu && createPortal(<div ref={menuRef} className="crystalOptions woi-message-action-menu" style={where}>
-      {['Clear chat','Delete chat','Change theme'].map((label,i)=>
-        <button type="button" key={label} className={i === 1 ? "is-danger" : undefined} onClick={()=>{
+      {['Change theme','Clear chat','Delete chat'].map((label)=>
+        <button type="button" key={label} className={label === 'Delete chat' ? "is-danger" : undefined} onClick={()=>{
           setMenu(false)
           setError('')
-          setDeleting(i === 1)
-          setTheme(i === 2)
+          setDeleting(label === 'Delete chat')
+          setTheme(label === 'Change theme')
           setOpen(true)
         }}>{label}</button>)}
     </div>,document.body)}

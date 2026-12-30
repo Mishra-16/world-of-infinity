@@ -1,0 +1,88 @@
+@layer prism {
+  :root {
+    --water:radial-gradient(ellipse 26% 9% at 20% 4%,#fffef6bf,transparent),
+      radial-gradient(ellipse 36% 13% at 77% 98%,#ffdaafa8,transparent),
+      linear-gradient(117deg,#fff6e733,transparent 27% 62%,#ffdfba28),#592c181f;
+    --rim:inset 0 1px 1px #fff9ee,inset 2px 0 3px #ffe8c891,inset -2px -2px 3px #fff3e1ab,
+      inset 0 0 0 4px #ffe8cd17,inset 0 -4px 10px #ffcea149,0 5px 15px #19080345;
+  }
+  .woi-auth,.woi-welcome {
+    background:radial-gradient(ellipse at 80% 4%,#b4825659,transparent 53%),
+      radial-gradient(ellipse at 14% 75%,#aa613644,transparent 48%),
+      linear-gradient(145deg,#28150f,#4f2c1b 42%,#24120d 78%,#402319)!important;
+  }
+  .woi-dashboard[data-section="Friends"] {
+    background:radial-gradient(ellipse at 95% 0,#946746,transparent 62%),
+      radial-gradient(ellipse at 0 90%,#603622,transparent 55%),#281510!important;
+  }
+  .woi-auth-artwork,.woi-welcome-artwork {
+    display:grid!important;grid-template-columns:minmax(0,1fr)!important;place-items:center!important;mix-blend-mode:normal!important;
+    background:none!important;filter:none!important;box-shadow:none!important;
+  }
+  .infinityJewel {position:relative;width:min(96%,78vh,790px);aspect-ratio:600/292;pointer-events:none}
+  .infinityJewel img,.infinityJewel svg {position:absolute!important;inset:0!important;margin:auto!important;
+    width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;overflow:visible!important}
+  .infinityJewel img {width:84%!important;height:auto!important;mix-blend-mode:normal!important;
+    filter:saturate(.72) brightness(1.16) contrast(1.13) drop-shadow(0 6px 14px #ffb67438)!important}
+  .infinityJewel svg {transform:rotate(-13deg)}
+  .jewelTrail {filter:drop-shadow(0 0 3px #fff4c8);animation:orbitGem 6s linear infinite}
+  .infinityJewel::after {content:'';position:absolute;inset:21% 21% auto auto;width:10%;aspect-ratio:1;
+    background:radial-gradient(closest-side,#fff,transparent 68%),linear-gradient(90deg,transparent 47%,white,transparent 53%),linear-gradient(transparent 47%,white,transparent 53%);
+    animation:facet 3.8s ease-in-out infinite}
+  @keyframes orbitGem {to{stroke-dashoffset:-100}}
+  @keyframes facet {0%,65%,100%{opacity:0;transform:scale(.3)}80%{opacity:1;transform:scale(1.1) rotate(30deg)}}
+  .woi-auth-card {background:var(--water),#29140ebb!important;border-radius:32px!important;box-shadow:var(--rim)!important}
+  .woi-welcome-action {display:flex!important;justify-content:center!important}
+  .woi-welcome-button,.woi-auth-switch button,.woi-logout-actions button,
+  .woi-crystal-dock,.woi-friends-button,.woi-account-v3-action,
+  .woi-send-button[type=submit],.gemGo,.lensFoot [aria-label=Send],
+  :is(.woi-chat-search,.woi-friends-search,.find-people-search,.woi-group-search,.woi-input-wrap,.moreEmoji input,.woi-reaction-search,input[aria-label="Search friends or groups"]) {
+    background:var(--water),#32160c66!important;color:#fff5e6!important;
+    box-shadow:var(--rim)!important;border:1px solid #ffe7c97a!important;
+    -webkit-backdrop-filter:blur(13px) saturate(130%)!important;backdrop-filter:blur(13px) saturate(130%)!important;
+    transition:scale .18s,box-shadow .23s,filter .2s!important;
+  }
+  .woi-welcome-button,.woi-crystal-dock,.woi-input-wrap {border-radius:999px!important}
+  .woi-welcome-button:is(:hover,:focus-visible),.woi-auth-switch button:hover {
+    background:var(--water),#edc99fdb!important;color:#301407!important;
+  }
+  .woi-welcome-button:is(:active,.woi-welcome-pressed),.woi-friends-button:active {scale:.94!important}
+  :is(.woi-chat-search,.woi-friends-search,.find-people-search,.woi-group-search,.woi-input-wrap,.moreEmoji input,.woi-reaction-search,input[aria-label="Search friends or groups"]):is(:hover,:focus-within),
+  :is(.woi-friends-button,.woi-account-v3-action,.woi-logout-actions button,.woi-send-button[type=submit],.gemGo,.lensAction):is(:hover,:active,:focus-visible) {
+    background:linear-gradient(112deg,transparent 40%,#fff3dd55 50%,transparent 60%) 100% 0/300% 100% no-repeat,var(--water),#61341780!important;
+    box-shadow:var(--rim),inset 0 0 13px #ffd49c70,0 0 12px #ffcf8442!important;
+    color:#fff8ec!important;animation:rippleLight .62s ease-out!important;
+  }
+  @keyframes rippleLight {from{background-position:100% 0,0 0}to{background-position:0 0,0 0}}
+  :is(.woi-chat-search,.woi-friends-search,.find-people-search,.woi-group-search,.woi-input-wrap):focus-within {
+    border-color:#fff2d6!important;box-shadow:var(--rim),0 0 0 2px #ffdc9b88,0 0 18px #ffbc7457!important;
+  }
+  :is(.woi-account-v3-action,.woi-friends-button,.woi-logout-actions button,.woi-chat-search,.woi-friends-search,.find-people-search,.woi-group-search) :is(span,strong,small,svg,input,p,h3) {
+    color:#fff4df!important;-webkit-text-fill-color:#fff4df!important;text-shadow:0 1px 3px #311104!important;
+  }
+  .woi-logout-dialog .woi-logout-actions button.woi-confirm-logout,
+  .lensHead button[aria-label=Close]:is(:hover,:focus-visible,:active) {
+    background:var(--water),#a515233d!important;border-color:#ff8386!important;
+    box-shadow:var(--rim),inset 0 0 15px #ff253d80,0 0 10px #ff433c57!important;color:#fff5ed!important;
+  }
+  .woi-chat-composer:has(.gemTools):not([data-forwarding])::before,.lensFoot textarea {
+    background:var(--shine),#30170ff5!important;box-shadow:var(--lip)!important;
+  }
+  .gemMenu {display:grid!important;gap:10px!important;padding:10px!important}
+  .ed .edStage,.lensCard .lensStage {background:transparent!important;border:0!important;box-shadow:none!important}
+  .ed .edStage canvas,.lensStage video {object-fit:contain!important;background:transparent!important;max-width:100%!important}
+  .woi-emoji-panel {box-sizing:border-box!important;overflow:hidden!important;z-index:90!important}
+  .woi-chats:has(.woi-emoji-panel) .woiJump {visibility:hidden!important}
+  @media(max-width:600px) {
+    .infinityJewel {width:min(95%,53svh)}
+    .woi-welcome-artwork {height:clamp(152px,52vw,29svh)!important}
+    .woi-auth-artwork {height:auto!important;padding:12px 0!important}
+    .woi-emoji-panel {max-width:calc(100vw - 36px)!important}
+    .woi-emoji-search input,.woi-friends-search input,.woi-chat-search input,.woi-message-textarea {font-size:16px!important}
+  }
+  @media(prefers-reduced-motion:reduce) {
+    .infinityJewel::after,.jewelTrail,.woi-emoji-panel button,.woi-crystal-dock button,
+    :is(.woi-chat-search,.woi-friends-search,.find-people-search,.woi-group-search,.woi-input-wrap,.moreEmoji input,.woi-reaction-search,input[aria-label="Search friends or groups"]):is(:hover,:focus-within),
+    :is(.woi-friends-button,.woi-account-v3-action,.woi-logout-actions button,.woi-send-button[type=submit],.gemGo,.lensAction):is(:hover,:active,:focus-visible) {animation:none!important;transition:none!important}
+  }
+}

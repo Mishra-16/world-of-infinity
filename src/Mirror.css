@@ -1,0 +1,163 @@
+/* First layer owns interaction states across the older page styles. */
+@layer mirror {
+  :root {
+    --globe:url('./assets/q-lens.webp') center/100% 100% no-repeat;
+    --reflection:
+      radial-gradient(ellipse 17% 7% at 17% 3%,#fffdf9,transparent 95%),
+      radial-gradient(ellipse 21% 9% at 83% 97%,#fff3dbd9,transparent 97%),
+      linear-gradient(122deg,#fff1df40,transparent 17% 76%,#ffd8bb29);
+    --bevel:inset 0 1px 1px #fff7eb,inset 0 -1px 1px #fff2dc,
+      inset 1px 0 2px #ffecdbd9,inset -2px -2px 3px #ffddc09e,
+      inset 0 0 0 3px #602b182e,inset 0 0 0 4px #fff5ee57,
+      inset 0 0 10px #ffe4cd80,0 3px 9px #2109034d;
+    --silk:url('./assets/q-walnut.webp') center/cover;
+  }
+  .woi-auth,.woi-welcome {
+    background:radial-gradient(ellipse 52% 83% at 47% -24%,#ffdbab7d,transparent 85%),
+      radial-gradient(ellipse 98% 117% at 92% 120%,transparent 61%,#ffc38329 61.2%,#32130835 61.6%,transparent 70%),
+      linear-gradient(117deg,#1709068c,#52291338 48%,#190a07b3),var(--silk)!important;
+  }
+  .woi-auth--signup {background-position:30% 0,50% 0,center,80% 30%!important}
+  .woi-dashboard[data-section="Account"] {
+    background:radial-gradient(ellipse at 20% 22%,#c37f4b42,transparent 53%),linear-gradient(115deg,#210d089c,#3d1b0d99),var(--silk)!important;
+  }
+  .woi-dashboard[data-section="Your Profile"] {
+    background:radial-gradient(ellipse 95% 85% at 15% 0%,transparent 65%,#ffd4ad48 65.2%,#1d0b0687 66%,transparent 86%),
+      radial-gradient(ellipse at 10% 0%,#97603b,#402017 55%,#1c0c08)!important;
+  }
+  .woi-dashboard[data-section="Settings"] {
+    background:linear-gradient(142deg,#29120d80 30%,#ffce8e18 54%,#fff2cf38 54.15%,#30170e55 54.4%),
+      radial-gradient(ellipse at 90% 16%,#945d36,#492816 48%,#21100c)!important;
+  }
+  .infinityJewel {isolation:isolate;filter:drop-shadow(0 6px 10px #1b0906a3)}
+  .infinityJewel::before {content:'';position:absolute;inset:6% 0 -4%;background:radial-gradient(ellipse closest-side,#ffbb6638,transparent)}
+  .infinityJewel svg {transform:none!important;filter:drop-shadow(0 0 4px #ffc5904d)}
+  .infinityJewel::after {inset:7% 26% auto auto!important}
+  .woi-auth-card {background:var(--reflection),#29130db3!important}
+  .woi-auth-switch button,.woi-welcome-button,.woi-auth-submit {
+    background:var(--reflection),#37170ca6!important;color:#fff5e3!important;
+    -webkit-text-fill-color:#fff5e3!important;box-shadow:var(--bevel)!important;
+  }
+  :is(.woi-auth-switch button,.woi-welcome-button,.woi-auth-submit) :is(span,svg) {
+    color:inherit!important;-webkit-text-fill-color:inherit!important;opacity:1!important;
+  }
+  /* Keep the scan rows stable even with hundreds of flags and skin tones. */
+  :is(.woi-emoji-grid,.woi-reaction-grid,.woi-emoji-categories,.woi-reaction-categories,.woi-quick-reactions) {
+    display:grid!important;grid-auto-flow:row!important;grid-template-rows:none!important;
+    align-content:start!important;place-items:center!important;box-sizing:border-box!important;
+    width:100%!important;min-width:0!important;gap:4px!important;padding:6px!important;
+  }
+  :is(.woi-emoji-grid,.woi-reaction-grid) {
+    grid-template-columns:repeat(auto-fill,minmax(39px,1fr))!important;
+    grid-auto-rows:42px!important;min-height:0!important;overflow:auto!important;overscroll-behavior:contain;
+  }
+  :is(.woi-emoji-categories,.woi-reaction-categories) {
+    grid-template-columns:repeat(9,minmax(0,1fr))!important;grid-auto-rows:36px!important;
+    flex:none!important;gap:1px!important;height:auto!important;border-radius:24px!important;
+    container-type:inline-size;overflow:hidden!important;
+  }
+  .woi-quick-reactions {grid-template-columns:repeat(7,minmax(0,1fr))!important;grid-auto-rows:38px!important;gap:1px!important}
+  :is(.woi-emoji-grid,.woi-reaction-grid,.woi-emoji-categories,.woi-reaction-categories,.woi-quick-reactions) button {
+    display:grid!important;place-items:center!important;flex:none!important;
+    width:36px!important;height:36px!important;min-width:0!important;min-height:0!important;
+    box-sizing:border-box!important;line-height:1!important;font-size:21px!important;
+    padding:0!important;margin:0!important;border:0!important;border-radius:50%!important;
+    color:#fff2df!important;background:none!important;box-shadow:none!important;transform:none!important;
+    transition:none!important;filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  }
+  :is(.woi-emoji-categories,.woi-reaction-categories) button {
+    width:min(10cqw,34px)!important;height:min(10cqw,34px)!important;font-size:clamp(14px,6.3cqw,19px)!important;
+  }
+  .woi-quick-reactions button {width:min(9vw,34px)!important;height:min(9vw,34px)!important;font-size:min(5.2vw,20px)!important}
+  :is(.woi-emoji-categories,.woi-reaction-categories,.woi-quick-reactions,.woi-crystal-dock) button::before,
+  :is(.woi-emoji-categories,.woi-reaction-categories,.woi-quick-reactions,.woi-crystal-dock) button::after {content:none!important}
+  .woi-crystal-dock button.woi-dock-button,.woi-action-list .woi-action-option,.crystalOptions button {
+    color:#fff1df!important;background:none!important;box-shadow:none!important;filter:none!important;
+    border-color:transparent!important;transition:none!important;
+  }
+  .woi-crystal-dock button.woi-dock-button {border-radius:999px!important}
+  .woi-crystal-dock .woi-dock-button.is-active {font-weight:700!important}
+  .woi-crystal-dock button :is(svg,span),.woi-action-list button svg {color:inherit!important}
+  .woi-crystal-dock .woi-profile-button,.woi-profile-photo:has(.woi-profile-initial),.woi-account-v3-avatar:not(:has(img)) {
+    background:var(--globe),#3c1d1280!important;border-radius:50%!important;color:#fff5df!important;
+    border:0!important;box-shadow:none!important;filter:none!important;
+  }
+  .woi-profile-photo .woi-profile-initial {display:grid!important;place-items:center!important;width:100%!important;height:100%!important;
+    background:none!important;box-shadow:none!important;border:0!important;color:#fff5df!important}
+  .woi-profile-photo .woi-profile-camera-overlay {border-radius:50%!important}
+  .woiHoldShade .woi-message-action-menu[data-lift] {
+    background:none!important;border:none!important;box-shadow:none!important;
+    backdrop-filter:none!important;-webkit-backdrop-filter:none!important;gap:9px!important;padding:0!important;
+  }
+  .woiHoldShade [data-lift]::before,.woiHoldShade [data-lift]::after {content:none!important}
+  .woi-message-action-menu .woi-quick-reactions,.woiHoldShade .woi-action-list {
+    background:var(--reflection),#31170ee8!important;box-shadow:var(--rim)!important;
+    border:1px solid #ffe3ca66!important;color:#fff1dc!important;margin:0!important;
+  }
+  .woi-message-action-menu .woi-quick-reactions {border-radius:999px!important}
+  .woiHoldShade .woi-action-list {border-radius:19px!important;padding:6px!important}
+  .woi-action-list button:not(:focus-visible),.lensHead button:not(:focus-visible) {outline:none!important}
+  .woi-crystal-flash {animation:none!important}
+  /* The same pointer target works for a mouse, a tap and a drag. */
+  :is(button,a,.woi-input-wrap,.woi-reaction-search,.woi-friends-search,.woi-chat-search,
+    .find-people-search,.woi-group-search,.woi-profile-field,.woi-profile-v3-identity,
+    .woi-friends-card,.woi-group-row,.woi-person-result,.woi-group-member,.woi-g-glass,.moreEmoji input)[data-loupe]:not(.walnut-action,.woi-message-action-arrow,.woi-forward-message-check) {
+    background:var(--reflection),#4a220f7a!important;box-shadow:var(--bevel)!important;
+    border-color:#ffe6cfad!important;color:#fff6e9!important;-webkit-text-fill-color:#fff6e9!important;
+    filter:none!important;animation:none!important;transition:none!important;
+    backdrop-filter:blur(3px) saturate(120%)!important;-webkit-backdrop-filter:blur(3px) saturate(120%)!important;
+  }
+  .woi-profile-field[data-loupe] {border-radius:19px!important}
+  .woi-crystal-dock button[data-loupe] {scale:1.04!important;z-index:2!important}
+  :is(.woi-emoji-grid,.woi-reaction-grid,.woi-quick-reactions,.woi-emoji-categories,.woi-reaction-categories) button[data-loupe],
+  .woi-crystal-dock button.woi-profile-button[data-loupe],button.woi-profile-photo[data-loupe],
+  .woi-chat-composer button[data-loupe]:is(.gemMic,.woi-send-button,.gemGo,[aria-label=Attach]),
+  .woiClearTrigger[data-loupe],.woiJump[data-loupe] {
+    background:var(--globe),#47231480!important;border-radius:50%!important;
+    box-shadow:0 2px 5px #17060354!important;scale:1.1!important;z-index:3!important;
+  }
+  :is(.woi-emoji-categories,.woi-reaction-categories) button[data-loupe] {scale:1.06!important}
+  .woi-crystal-dock:not(:has([data-loupe])) button.woi-dock-button.is-active {
+    background:var(--reflection),#5a2d1780!important;box-shadow:var(--bevel)!important;
+  }
+  .woi-logout-dialog .woi-confirm-logout {background:var(--reflection),#7b14245e!important;border-color:#ff9387!important}
+  body button[data-loupe]:is(.is-danger,.woi-confirm-logout,.woiClearConfirm,.woi-account-v3-logout,.lensHead button,.admin-reject-button) {
+    background:var(--reflection),#760c19c9!important;box-shadow:var(--bevel),inset 0 0 12px #ff493b91!important;
+    border-color:#ff887a!important;color:white!important;
+  }
+  /* Restrict layout changes to photo attachments. Keep the full-size viewer separate. */
+  .woi-message-bubble[data-attachment=image]:has(.mvThumb) {
+    display:grid!important;grid-template-columns:minmax(0,1fr) max-content!important;
+    gap:0!important;padding:0!important;border:0!important;align-items:end!important;
+  }
+  [data-attachment=image] .mvThumb,[data-attachment=image] .mvThumb > div {
+    display:block!important;width:100%!important;grid-column:1/-1!important;min-height:0!important;
+    margin:0!important;padding:0!important;border:0!important;line-height:0!important;
+  }
+  [data-attachment=image] .mvThumb img {display:block!important;width:100%!important;margin:0!important;border-radius:16px!important}
+  [data-attachment=image]:has(.mvThumb) > p {grid-column:1!important;min-width:0!important;padding:4px 0 5px 9px!important;margin:0!important;overflow-wrap:anywhere!important}
+  [data-attachment=image]:has(.mvThumb) > p:empty {display:none!important}
+  [data-attachment=image]:has(.mvThumb) > .woi-message-time {grid-column:2!important;margin:4px 9px 7px 5px!important;position:relative!important;float:none!important}
+  [data-attachment=image]:has(.mvThumb):has(> p:empty) > .woi-message-time {
+    position:absolute!important;bottom:0!important;right:0!important;background:#27150acc!important;
+    padding:3px 6px!important;border-radius:10px!important;color:white!important;
+  }
+  .ed .edStage:has(canvas) {height:auto!important;min-height:0!important;margin:0!important;padding:0!important}
+  .ed .edStage canvas {max-height:min(52dvh,485px)!important;max-width:100%!important}
+}
+@layer mirror {
+  /* A focused field can keep a caret while another control owns the highlight. */
+  .woi-conversation[data-loupe] :is(span,strong,p,time,small),.woi-friends-card :is(strong,p),
+  .woi-action-list button :is(svg,span),.woi-dock-button .dockGlyph {color:#fff4df!important;-webkit-text-fill-color:#fff4df!important}
+  .woi-crystal-dock button.woi-profile-button[data-loupe] {filter:brightness(1.23)!important}
+  .woi-message-action-menu .woi-action-list button.is-danger:not([data-loupe]) {
+    background:none!important;box-shadow:none!important;color:#fff1dc!important;
+  }
+  .woi-message-action-menu .woi-action-list button.is-danger[data-loupe] {
+    background:var(--reflection),#86101fd9!important;box-shadow:var(--bevel),inset 0 0 9px #fb575b!important;
+  }
+  .woi-emoji-grid button,.woi-reaction-grid button {white-space:nowrap!important;overflow:visible!important}
+  @media(prefers-reduced-motion:reduce) {
+    button[data-loupe] {transition:none!important}
+  }
+}

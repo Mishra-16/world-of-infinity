@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { authAPI } from '../services/api'
 
-import diamond from '../assets/infinity-diamond.png'
+import InfinityJewel from '../components/InfinityJewel'
 import logo from '../assets/infinity-logo.png'
 
 import './LoginPage.css'
@@ -260,7 +260,7 @@ function LoginPage({ onLogin }) {
       </header>
 
       <div className="woi-auth-artwork">
-        <img src={diamond} alt="" />
+        <InfinityJewel />
       </div>
 
       <section className="woi-auth-card">

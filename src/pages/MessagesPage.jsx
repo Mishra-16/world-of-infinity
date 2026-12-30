@@ -239,10 +239,6 @@ function MessagesPage({
         .includes(query)
   )
 
-  const [hoveredId, setHoveredId] = useState(null)
-  const highlightedId = matchingFriends.some(friend => friend.id === hoveredId)
-    ? hoveredId : selectedFriendId
-
   const approvedIds = new Set(
     approvedFriends.map((friend) => friend.id)
   )
@@ -307,14 +303,7 @@ function closeConversation() {
 
       </div>
 
-        <div className="woi-conversation-scroll"
-          onPointerLeave={() => setHoveredId(null)}
-          onPointerCancel={() => setHoveredId(null)}
-          onPointerDown={event => {
-            if (event.pointerType === 'touch') setHoveredId(null)
-          }}
-          onKeyDown={() => setHoveredId(null)}
-        >
+        <div className="woi-conversation-scroll">
 
           {matchingFriends.map((friend) => {
             const history = (conversations[friend.id] || []).filter(
@@ -335,10 +324,6 @@ function closeConversation() {
                     : ''
                 }`}
                 aria-current={selectedFriendId === friend.id ? 'true' : undefined}
-                data-highlight={highlightedId === friend.id ? 'yes' : 'no'}
-                onPointerEnter={event => {
-                  if (event.pointerType === 'mouse') setHoveredId(friend.id)
-                }}
                 onClick={() => openConversation(friend)}
               >
 

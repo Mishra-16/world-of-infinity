@@ -63,7 +63,7 @@ function FriendCard({
   const isPending = requestStatus === 'pending'
 
   return (
-    <article className="woi-friends-card">
+    <article className={isFriend ? 'woi-friends-card is-friend' : 'woi-friends-card'}>
 
       <img
         className="woi-friends-surface"

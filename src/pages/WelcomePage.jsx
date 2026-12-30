@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Icon from '../components/Icon'
 
-import diamond from '../assets/infinity-diamond.png'
+import InfinityJewel from '../components/InfinityJewel'
 import logo from '../assets/infinity-logo.png'
 
 import './WelcomePage.css'
@@ -76,28 +76,7 @@ function WelcomePage({ username, onEnter }) {
 
 <div className="woi-welcome-artwork" aria-hidden="true">
 
-  <div className="woi-welcome-ambient" />
-
-  <div className="woi-welcome-crystal">
-    <img src={diamond} alt="" />
-  </div>
-
-  {/* Rear half of the orbit */}
-  <div className="woi-welcome-orbit woi-welcome-orbit--rear">
-    <span className="woi-orbit-light" />
-    <span className="woi-orbit-light woi-orbit-light-secondary" />
-  </div>
-
-  {/* Crystal in the middle */}
-  <div className="woi-welcome-crystal woi-welcome-crystal--foreground">
-    <img src={diamond} alt="" />
-  </div>
-
-  {/* Front half of the orbit */}
-  <div className="woi-welcome-orbit woi-welcome-orbit--front">
-    <span className="woi-orbit-light" />
-    <span className="woi-orbit-light woi-orbit-light-secondary" />
-  </div>
+  <InfinityJewel />
 
 </div>
 

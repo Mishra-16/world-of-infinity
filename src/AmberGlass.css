@@ -1,0 +1,200 @@
+/* Shared optical surfaces. Keep this layer before the page-specific overrides. */
+@layer amber {
+  :root {
+    --shine:radial-gradient(ellipse 46% 15% at 22% 0%,#fff5db99,transparent),
+      radial-gradient(ellipse 38% 26% at 82% 108%,#ffce90a1,transparent),
+      linear-gradient(119deg,#fff0d426,transparent 29%,#fff4de09 67%,#ffd5a120);
+    --glass:var(--shine),linear-gradient(170deg,#62381f70,#301407aa 62%,#50280e80);
+    --lit:var(--shine),linear-gradient(145deg,#fff0d4ce,#e9bf8dac 60%,#ffe9c6ca);
+    --lip:inset 0 1px 1px #fff6e8,inset 0 0 0 3px #ffecd322,inset 1px 3px 5px #ffebcd47,
+      inset -1px -3px 4px #ffdaaa66,inset 0 -1px 1px #ffeac6cc,0 5px 13px #220b043b;
+    --ruby:var(--shine),linear-gradient(155deg,#b5413aab,#761e22d9);
+    --lens:url('./assets/q-lens.webp') center/100% 100% no-repeat;
+  }
+  /* The full artwork layer blends into the page, including the welcome orbit. */
+  .woi-auth-artwork,.woi-welcome-artwork {
+    mix-blend-mode:screen!important;background:transparent!important;
+    filter:grayscale(1) sepia(.72) saturate(1.36) contrast(1.08) brightness(.96)!important;
+  }
+  .woi-auth-artwork img,.woi-welcome-crystal img {background:transparent!important}
+  .woi-auth,.woi-welcome {
+    background:radial-gradient(ellipse at 36% 50%,#1d09069e,transparent 60%),var(--beam),var(--grain)!important;
+  }
+  .woi-welcome-action {background:none!important;border:none!important;box-shadow:none!important;backdrop-filter:none!important}
+  .woi-welcome-action::before,.woi-welcome-action::after,.woi-welcome-button::after,
+  .woi-auth-switch button::before,.woi-auth-switch button::after,.woi-input-wrap::before,.woi-input-wrap::after,
+  .woi-logout-actions button::before,.woi-logout-actions button::after,
+  .woi-crystal-dock::before,.woi-crystal-dock::after {content:none!important}
+  .woi-welcome-credit::before,.woi-welcome-credit::after {background:linear-gradient(90deg,transparent,#e3b382,transparent)!important}
+  .woi-input-wrap,.woi-auth-submit,.woi-auth-switch button,.woi-welcome-button,.woi-logout-actions button {
+    border-radius:999px!important;border:1px solid #ffe2b576!important;
+    background:var(--glass)!important;box-shadow:var(--lip)!important;color:#fff2db!important;
+  }
+  .woi-input-wrap input {border:0!important;background:transparent!important;box-shadow:none!important;color:#fff4df!important}
+  .woi-input-wrap input:-webkit-autofill {-webkit-text-fill-color:#fff4df!important;box-shadow:inset 0 0 0 100px #452618!important}
+  .woi-auth-switch button {padding:.65em 1.25em!important}
+  .woi-auth-submit,.woi-welcome-button:hover,.woi-auth-switch button:hover {
+    background:var(--lit)!important;color:#2e1609!important;text-shadow:none!important;
+  }
+  .woi-welcome-button :is(span,svg),.woi-auth-switch button span {color:inherit!important}
+  .woi-auth-submit:hover {background:var(--glass)!important;color:#ffeed9!important}
+  .woi-auth-card,.woi-chat-header,.woi-conversations,.woi-group-panel,.woi-account-hub,
+  .woi-profile-glass-card,.settings-card,.woi-logout-dialog,.walnut-brand,.walnut-stats,
+  .mvPanel,.mvHeader,.lensCard,.gemMenu,.gemVoice,.woi-emoji-panel,.woi-message-action-menu,
+  .woi-pinned-bar,.woiClearCard,.woi-groupchat-add-form,.woi-groupchat-member,.woi-groupchat-summary {
+    background:var(--glass)!important;color:#fff1db!important;box-shadow:var(--lip)!important;
+    border-color:#ffdfb480!important;border-image:none!important;
+    backdrop-filter:blur(14px) saturate(115%)!important;-webkit-backdrop-filter:blur(14px) saturate(115%)!important;
+  }
+  .woi-dashboard[data-section="Account"] {--scene:var(--beam),linear-gradient(115deg,#1b08068a,transparent 70%),var(--grain)}
+  .woi-dashboard[data-section="Settings"] {--scene:var(--beam),linear-gradient(155deg,#6b432755,#1808048f),var(--grain)}
+  .woi-dashboard[data-section="Your Profile"] {--scene:var(--beam),radial-gradient(ellipse at 0 100%,#ffbf7942,transparent 57%),var(--grain)}
+  .woi-dashboard[data-section="Groups"] {--scene:var(--beam),linear-gradient(55deg,#2e150ac4,transparent),var(--grain)}
+  .woi-dashboard[data-section="Messages"] {--scene:var(--beam),var(--grain)}
+  .walnut-intro h1 {text-shadow:0 2px 14px #1a090989;letter-spacing:-.025em}
+  .walnut-grid .walnut-action {filter:drop-shadow(0 7px 12px #1807004d)!important}
+  .woi-account-v3-actions .woi-account-v3-action {
+    background:var(--glass)!important;box-shadow:var(--lip)!important;
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    transition:transform .2s ease,box-shadow .2s ease!important;
+  }
+  .woi-account-v3-action:is(:hover,:focus-visible,:active) {
+    background:var(--shine),linear-gradient(120deg,#9a623c7a,#3a170cc2)!important;
+    box-shadow:var(--lip),inset 0 0 18px #ffdfac52!important;transform:translateY(-1px);
+  }
+  .woi-account-v3-action.woi-account-v3-logout:is(:hover,:focus-visible,:active),
+  .woi-logout-actions .woi-confirm-logout,.woiClearConfirm {background:var(--ruby)!important;color:#fff4ee!important}
+  .woi-logout-dialog,.mvPanel,.lensCard,.woiClearCard,.woi-message-action-menu {background:var(--shine),#30160bdf!important}
+  .woi-logout-dialog::backdrop,.mvGlass::backdrop,.lensCard::backdrop,.woiClearDialog::backdrop {
+    background:#1a0c087a!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)
+  }
+  .woi-logout-actions button:hover {filter:brightness(1.2)!important}
+  /* Let rows span the history. Limit only the bubble and sender column. */
+  .woi-chat-history .woi-groupchat-message {
+    display:flex!important;width:100%!important;max-width:100%!important;min-width:0!important;
+    align-self:stretch!important;align-items:flex-end!important;gap:10px!important;box-sizing:border-box;
+  }
+  .woi-groupchat-message--sent {justify-content:flex-end!important}
+  .woi-groupchat-message--received {justify-content:flex-start!important}
+  .woi-groupchat-message .woi-groupchat-message-content {
+    width:fit-content!important;max-width:min(var(--bubble-width,76%),calc(100% - 46px))!important;min-width:0!important;
+  }
+  .woi-groupchat-message--sent .woi-groupchat-message-content {margin-inline-start:auto!important;align-items:flex-end!important}
+  .woi-groupchat-message--received .woi-groupchat-message-content {align-items:flex-start!important}
+  .woi-groupchat-message-content .woi-message-bubble {max-width:100%!important;min-width:0!important;overflow-wrap:anywhere!important}
+  .woi-groupchat-message-content .woi-message-bubble:not([data-attachment]) {width:fit-content!important}
+  .woi-groupchat-sender,.woi-groupchat-owner,.woi-groupchat-member-info small,.woi-groupchat-summary-info small,
+  .woi-groupchat-status,.woi-pinned-text,.woi-friends-pending-empty {color:#ffe4bf!important;text-shadow:0 1px 4px #200b05}
+  .woi-groupchat-sender {background:#321509ba;border-radius:12px;padding:3px 9px!important;max-width:100%;overflow-wrap:anywhere}
+  .mvStage,.lensStage,.edStage {background:#170d09!important;border-color:#fcd5a747!important}
+  .mvGlass button,.mvDownload,.lensCard button,.gemVoice button,.gemMenu button,
+  .woi-chat-composer .woi-send-button,.gemMic,.gemTools button[aria-label="Attach"],
+  .woi-pin-gem,.woi-action-gem,.woi-action-close,.woiClearTrigger,.woiJump,.woi-action-primary {
+    color:#fff4df!important;background:var(--glass)!important;box-shadow:var(--lip)!important;
+    border-image:none!important;border-color:#ffddb678!important;filter:none!important;
+    transition:transform .16s ease,box-shadow .22s ease!important;
+  }
+  .woi-emoji-toggle,.gemMic,.gemGo,.woiClearTrigger,.woiJump,.woi-chat-composer .woi-send-button,
+  .gemTools button[aria-label="Attach"] {
+    background:var(--lens),var(--glass)!important;border-radius:50%!important;
+  }
+  .woi-emoji-toggle[aria-expanded=true],.gemTools button[aria-expanded=true],.gemMic:active,
+  .woi-chat-composer .woi-send-button:active,.woi-chat-composer .woi-emoji-toggle[aria-expanded=true],
+  .mvDownload:hover,.mvGlass button:hover:enabled,.lensCard button:hover:enabled,
+  .gemMenu button:hover,.gemVoice .gemGo,.lensCard .lensAction,.edTools button[aria-pressed=true] {
+    color:#281309!important;background:var(--lit)!important;box-shadow:var(--lip),0 0 9px #ffc37760!important;
+  }
+  .woi-chat-composer .woi-emoji-toggle[aria-expanded=true] svg {transform:rotate(-12deg) scale(1.1)}
+  .woi-chat-composer :is(.gemMic,.woi-send-button,.gemGo,.lensAction,.gemMenu button,.gemTools button) svg,
+  .mvGlass :is(button,a) svg {color:inherit!important;transition:transform .18s ease}
+  .woi-chat-composer :is(.gemMic,.woi-send-button,.gemGo):active {transform:scale(.91)!important}
+  .gemVoice button[aria-label="Discard recording"] {color:#ffb6a6!important}
+  .gemVoice :is(time,small,span),.mvHeader span,.lensHead strong,.ed small,.ed p,.mvLoading {color:#ffead1!important}
+  .edOpts input {accent-color:#bf8047!important}
+  .woi-emoji-grid button:hover,.woi-emoji-categories button:is(:hover,[aria-selected=true]) {background:var(--lit)!important;box-shadow:var(--lip)!important}
+  .woi-message-action-menu.crystalOptions {padding:7px!important;border-radius:22px!important}
+  .crystalOptions.woi-message-action-menu button {
+    width:100%!important;text-align:left!important;justify-content:flex-start!important;
+    padding:10px 15px!important;min-height:42px;box-sizing:border-box;
+    border:1px solid transparent!important;border-radius:15px!important;
+    background:transparent!important;color:#ffeed8!important;box-shadow:none!important;
+  }
+  .crystalOptions.woi-message-action-menu button.is-danger {color:#ffafa5!important}
+  .crystalOptions.woi-message-action-menu button:is(:hover,:active),
+  .crystalOptions.woi-message-action-menu:not(:has(button:hover)) button:focus-visible {
+    background:var(--lit)!important;color:#30170a!important;box-shadow:var(--lip)!important;
+  }
+  .crystalOptions.woi-message-action-menu button.is-danger:is(:hover,:active),
+  .crystalOptions.woi-message-action-menu:not(:has(button:hover)) button.is-danger:focus-visible {
+    background:var(--ruby)!important;color:white!important;
+  }
+  /* A moving highlight follows focus without obscuring typed text. */
+  :is(.woi-chat-search,.woi-friends-search,.find-people-search,.woi-group-search,.woi-input-wrap) {
+    background:var(--shine),#2d12089e!important;box-shadow:var(--lip)!important;
+    backdrop-filter:blur(9px)!important;-webkit-backdrop-filter:blur(9px)!important;
+    transition:box-shadow .24s ease,background-color .22s ease!important;
+  }
+  :is(.woi-chat-search,.woi-friends-search,.find-people-search,.woi-group-search,.woi-input-wrap):is(:hover,:focus-within) {
+    background:linear-gradient(110deg,transparent 40%,#ffe5bb42 49%,transparent 58%) 110% 0/270% 100% no-repeat,
+      var(--shine),#49210eb5!important;
+    box-shadow:var(--lip),0 0 0 2px #fff1cb36,0 0 18px #ffa55439!important;
+    animation:amberSweep .72s ease-out both!important;
+  }
+  :is(.woi-chat-search,.woi-friends-search,.find-people-search,.woi-group-search,.woi-input-wrap):focus-within {
+    animation-name:amberFocus!important;border-color:#ffebc8!important;
+  }
+  @keyframes amberSweep {from {background-position:110% 0} to {background-position:-10% 0}}
+  @keyframes amberFocus {from {background-position:-10% 0} to {background-position:110% 0}}
+  /* The active destination stays put. Hover uses a narrow rim only. */
+  #infinity-dashboard footer.woi-crystal-dock {
+    background:var(--shine),linear-gradient(180deg,#9b694743,#2a1008a6 48%,#532b1399)!important;
+    border:1px solid #ffddb491!important;border-radius:999px!important;
+    box-shadow:var(--lip),inset 0 0 0 5px #fff0d612,0 10px 32px #1a090662!important;
+    backdrop-filter:blur(18px) saturate(125%)!important;-webkit-backdrop-filter:blur(18px) saturate(125%)!important;
+  }
+  .woi-crystal-dock button.woi-dock-button {
+    color:#fff2dc!important;background:transparent!important;border-radius:999px!important;
+    border-color:transparent!important;box-shadow:none!important;transform:none!important;filter:none!important;
+  }
+  .woi-crystal-dock button.woi-dock-button:not(.is-active):hover {box-shadow:inset 0 0 0 1px #ffe5bb83!important}
+  .woi-crystal-dock button.woi-dock-button.is-active {
+    color:#281407!important;background:var(--lit)!important;box-shadow:var(--lip)!important;
+  }
+  .woi-crystal-dock button.woi-profile-button {
+    display:grid!important;place-items:center!important;line-height:1!important;
+    color:#fff4df!important;border-radius:50%!important;border:1px solid #ffddb465!important;
+    background:var(--lens),radial-gradient(circle at 32% 20%,#ffc67870,#35160897 64%)!important;
+    box-shadow:var(--lip)!important;filter:none!important;
+  }
+  .woi-crystal-dock button.woi-profile-button:is(.is-active,:hover) {
+    box-shadow:var(--lip),0 0 0 2px #ffe1b46e,0 0 15px #ffca7c6e!important;
+    background:var(--lens),#7e492997!important;
+  }
+  .woi-crystal-dock button:focus:not(:focus-visible) {outline:none!important}
+  @media(prefers-reduced-motion:reduce) {
+    :is(.woi-chat-search,.woi-friends-search,.find-people-search,.woi-group-search,.woi-input-wrap):is(:hover,:focus-within) {animation:none!important}
+    .woi-chat-composer button,.woi-chat-composer button svg,.woi-account-v3-actions .woi-account-v3-action {transition:none!important}
+  }
+}
+
+@layer amber {
+  .woi-chat-composer .lensFoot textarea,.woi-message-action-menu :is(textarea,input),.woi-forward-target,
+  .woi-emoji-categories,.edTools,.edOpts,.woi-action-header,.woi-group-member-select,.woi-groupchat-add-form button {
+    color:#ffedcf!important;background:var(--glass)!important;border-color:#ffdaae77!important;
+    box-shadow:var(--lip)!important;border-image:none!important;
+  }
+  .woi-logout-actions button,.woi-welcome-button,.woi-auth-switch button,.mvHeader,.woi-input-wrap,
+  .woi-emoji-toggle,.lensCard button,.woi-crystal-dock .woi-profile-button {border-image:none!important}
+  .woi-auth-switch button,.woi-welcome-button,.woi-input-wrap,.woi-logout-actions button {
+    filter:none!important;outline-color:#ffdfac!important;
+  }
+  .woi-chat-composer .gemVoice canvas {filter:none!important}
+  .gemVoice audio,.mvStage video {accent-color:#ffe1ac}
+  .woi-groupchat-message-content .woi-message-bubble[data-attachment] {box-sizing:border-box!important}
+  .woi-chat-composer .woi-emoji-toggle:focus-visible,.woi-chat-composer .gemMic:focus-visible {
+    outline:2px solid #ffe5b6!important;outline-offset:2px;
+  }
+  .woi-chat-composer .gemMic:hover,.woi-chat-composer .woi-emoji-toggle:hover {
+    box-shadow:var(--lip),0 0 12px #ffd19680!important;
+  }
+}

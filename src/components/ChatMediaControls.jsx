@@ -166,7 +166,7 @@ export default function ChatMediaControls({
 
       g.clearRect(0, 0, 200, 32)
 
-      g.fillStyle = '#8affd5'
+      g.fillStyle = '#ffd59d'
 
       bars.forEach((h, i) => {
         g.fillRect(i * 4, 16 - h / 2, 2, h)
@@ -468,7 +468,10 @@ export default function ChatMediaControls({
   function capturePhoto() {
     const video = cameraRef.current
 
-    if (!video?.videoWidth) return
+    if (!video?.videoWidth || !video.videoHeight || video.readyState < 2) {
+      setReady(false)
+      return
+    }
 
     const version = generation.current
 
@@ -949,6 +952,7 @@ export default function ChatMediaControls({
             muted
             playsInline
             onCanPlay={() => setReady(true)}
+            onPlaying={() => setReady(true)}
           />
 
           {!ready && !error && (
