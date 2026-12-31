@@ -9,7 +9,7 @@ from friendships.services import (
     send_friend_request,
     review_friend_request,
 )
-from messaging.models import PersonalMessage
+from messaging.models import PersonalMessage, ChatGroup
 from messaging.services import (
     send_personal_message,
     mark_messages_as_read,
@@ -113,6 +113,26 @@ class WebSocketReceiptTests(WebSocketTestCase):
         return PersonalMessage.objects.get(
             pk=message_id
         )
+
+    async def test_group_typing_scope(self):
+        group = await ChatGroup.objects.acreate(name="Team", created_by=self.user_a)
+        await group.members.aadd(self.user_a, self.user_b)
+        try:
+            sender = await self.connect_user(self.user_a)
+            receiver = await self.connect_user(self.user_b)
+            outsider = await self.connect_user(self.outsider)
+            packet = {"type": "typing", "group_id": group.pk, "is_typing": True}
+            await outsider.send_json_to(packet)
+            self.assertTrue(await outsider.receive_nothing(timeout=0.15))
+            for active in (True, False):
+                await sender.send_json_to({**packet, "is_typing": active})
+                event = await self.receive_event(receiver, "typing_update")
+                self.assertEqual(event["group_id"], group.pk)
+                self.assertEqual(event["user_id"], self.user_a.pk)
+                self.assertEqual(event["is_typing"], active)
+            self.assertTrue(await outsider.receive_nothing(timeout=0.15))
+        finally:
+            await self.cleanup_connections()
 
     async def test_typing_started_and_stopped(self):
         try:

@@ -17,6 +17,8 @@ export function useChatMedia(chat, item, { eager = false, viewportRef, attempt =
     let resource
     let observer
     let timer
+    let retryTimer
+    let retries = 0
     function install(blob) {
       if (controller.signal.aborted) return
       resource = retainChatMediaURL(blob)
@@ -24,7 +26,13 @@ export function useChatMedia(chat, item, { eager = false, viewportRef, attempt =
       setSlow(false)
       clearTimeout(timer)
     }
-    function fail() {
+    function fail(error) {
+      if (!controller.signal.aborted && retries < 1 && (!error?.status || error.status >= 500)) {
+        retries++
+        clearTimeout(timer)
+        retryTimer = setTimeout(load, 450)
+        return
+      }
       if (!controller.signal.aborted) {
         clearTimeout(timer)
         setSlow(false)
@@ -38,13 +46,16 @@ export function useChatMedia(chat, item, { eager = false, viewportRef, attempt =
         messageAttachmentAPI.get, attempt > 0).then(install).catch(fail)
     }
 
-    setUrl('')
-    setError(false)
-    setSlow(false)
     const hit = !attempt && readChatMedia(userId, chat, item.id, type)
-    if (hit) install(hit)
-    else if (attempt || eager || !viewportRef?.current || !window.IntersectionObserver) load()
-    else {
+    queueMicrotask(() => {
+      if (controller.signal.aborted) return
+      setError(false)
+      setSlow(false)
+      if (hit) install(hit)
+      else setUrl('')
+    })
+    if (!hit && (attempt || eager || !viewportRef?.current || !window.IntersectionObserver)) load()
+    else if (!hit) {
       observer = new IntersectionObserver(entries => {
         if (entries.some(entry => entry.isIntersecting)) {
           observer.disconnect()
@@ -55,6 +66,7 @@ export function useChatMedia(chat, item, { eager = false, viewportRef, attempt =
     }
     return () => {
       controller.abort()
+      clearTimeout(retryTimer)
       clearTimeout(timer)
       observer?.disconnect()
       resource?.release()

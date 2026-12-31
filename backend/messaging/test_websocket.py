@@ -691,7 +691,7 @@ class WebSocketPresenceTests(WebSocketTestCase):
 
         self.connections = []
 
-    async def connect_user(self, user):
+    async def connect_user(self, user, activity=False):
         communicator = WebsocketCommunicator(
             application,
             "/ws/chat/",
@@ -708,6 +708,7 @@ class WebSocketPresenceTests(WebSocketTestCase):
 
         await communicator.send_json_to({
             "type": "authenticate",
+            "activity": activity,
             "token": str(AccessToken.for_user(user)),
         })
 
@@ -733,6 +734,39 @@ class WebSocketPresenceTests(WebSocketTestCase):
     async def cleanup_connections(self):
         for communicator in self.connections[:]:
             await self.disconnect_user(communicator)
+
+    @override_settings(CHAT_AWAY_SECONDS=0.05)
+    async def test_chat_activity_and_logout(self):
+        try:
+            observer, _ = await self.connect_user(self.user_a)
+            target, _ = await self.connect_user(self.user_b, activity=True)
+            self.assertIs((await observer.receive_json_from())["is_online"], True)
+            for active, expected in [(False, None), (True, True)]:
+                await target.send_json_to({"type": "chat_activity", "active": active})
+                self.assertIs((await observer.receive_json_from())["is_online"], expected)
+            await target.send_json_to({"type": "signing_out"})
+            await self.disconnect_user(target)
+            self.assertIs((await observer.receive_json_from())["is_online"], False)
+        finally:
+            await self.cleanup_connections()
+
+    async def test_sleep_and_return_on_second_device(self):
+        try:
+            observer, _ = await self.connect_user(self.user_a)
+            phone, _ = await self.connect_user(self.user_b, activity=True)
+            self.assertIs((await observer.receive_json_from())["is_online"], True)
+            laptop, _ = await self.connect_user(self.user_b, activity=True)
+            await self.disconnect_user(phone)
+            self.assertTrue(await observer.receive_nothing(timeout=0.1))
+            await self.disconnect_user(laptop)
+            self.assertIsNone((await observer.receive_json_from())["is_online"])
+            laptop, _ = await self.connect_user(self.user_b, activity=True)
+            self.assertIs((await observer.receive_json_from())["is_online"], True)
+            await laptop.send_json_to({"type": "signing_out"})
+            await self.disconnect_user(laptop)
+            self.assertIs((await observer.receive_json_from())["is_online"], False)
+        finally:
+            await self.cleanup_connections()
 
     async def test_online_presence(self):
         try:

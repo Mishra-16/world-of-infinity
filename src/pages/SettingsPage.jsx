@@ -159,7 +159,7 @@ function SettingsPage({
           onClick={onBack}
           disabled={isSaving}
         >
-          ← Back
+          <span className="outsideArrow" aria-hidden="true">←</span>Back
         </button>
 
         <h1>Settings</h1>

@@ -217,7 +217,7 @@
   .sceneGrid span {position:relative;background:none!important;filter:none!important}
   .sceneGrid span::before,.sceneGrid span::after,.crystalScene.tinted::after {
     content:""!important;position:absolute;inset:0;pointer-events:none;
-    background:var(--drop-art,url('./assets/walnut-desktop.png')) center/cover no-repeat;
+    background:var(--drop-art,url('./assets/scene-desktop.webp')) center/cover no-repeat;
   }
   .sceneGrid span::before,.crystalScene.tinted::before {
     filter:brightness(1.19) contrast(1.08) saturate(1.28) hue-rotate(var(--tint))!important;
@@ -230,13 +230,13 @@
   }
   .sceneGrid span[data-original=true]::after {display:none}
   @container (aspect-ratio < 3/4) {
-    .crystalScene.tinted::after {--drop-art:url('./assets/walnut-mobile.png');--facets:url('./assets/facets-mobile.svg')}
+    .crystalScene.tinted::after {--drop-art:url('./assets/scene-mobile.webp');--facets:url('./assets/facets-mobile.svg')}
   }
   @container (3/4 <= aspect-ratio < 6/5) {
-    .crystalScene.tinted::after {--drop-art:url('./assets/walnut-tablet.png');--facets:url('./assets/facets-tablet.svg')}
+    .crystalScene.tinted::after {--drop-art:url('./assets/scene-tablet.webp');--facets:url('./assets/facets-tablet.svg')}
   }
   @container (aspect-ratio >= 6/5) {
-    .crystalScene.tinted::after {--drop-art:url('./assets/walnut-desktop.png')}
+    .crystalScene.tinted::after {--drop-art:url('./assets/scene-desktop.webp')}
   }
 }
 

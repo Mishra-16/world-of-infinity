@@ -25,7 +25,7 @@ function WelcomePage({ username, onEnter }) {
 
     const infinityTimer = setTimeout(() => {
       setStage(3)
-    }, reducedMotion ? 0 : 1300)
+    }, reducedMotion ? 0 : 350)
 
     return () => {
       clearTimeout(openingTimer)
@@ -50,7 +50,7 @@ function WelcomePage({ username, onEnter }) {
 
     enterTimer.current = setTimeout(() => {
       onEnter()
-    }, 320)
+    }, 100)
   }
 
   return (

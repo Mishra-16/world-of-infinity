@@ -1,3 +1,4 @@
+import "./Fluid.css"
 import './Directory.css'
 import './Studio.css'
 import './Auric.css'

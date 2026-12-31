@@ -50,7 +50,7 @@ class ProfileUpdateSerializer(serializers.ModelSerializer):
 
     about = serializers.CharField(
         required=False,
-        max_length=160,
+        max_length=50,
         allow_blank=True,
         trim_whitespace=True
     )

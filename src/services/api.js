@@ -22,11 +22,15 @@ async function refreshAccessToken() {
     throw new Error('Session expired.')
   }
 
-  refreshPromise = (async () => {
+  const rotate = async () => {
+    const latest = getSession()
+    if (!latest || latest.user.id !== session.user.id) throw new Error('Session changed.')
+    if (latest.refresh !== session.refresh) return latest.access
     const response = await fetch(
       `${API_BASE_URL}/auth/token/refresh/`,
       {
         method: 'POST',
+        signal: AbortSignal.timeout?.(75000),
 
         headers: {
           'Content-Type': 'application/json',
@@ -72,7 +76,10 @@ async function refreshAccessToken() {
     saveSession(updatedSession)
 
     return updatedSession.access
-  })()
+  }
+  refreshPromise = session.remember && navigator.locks
+    ? navigator.locks.request('infinity-refresh', rotate)
+    : rotate()
 
   try {
     return await refreshPromise
@@ -255,6 +262,7 @@ export const authAPI = {
 
   login: (data) =>
     apiRequest('/auth/login/', {
+      signal: AbortSignal.timeout?.(75000),
       method: 'POST',
       body: data,
       authenticated: false,
@@ -262,6 +270,7 @@ export const authAPI = {
 
   getCurrentUser: (token) =>
     apiRequest('/auth/me/', {
+      signal: AbortSignal.timeout?.(75000),
       token,
     }),
 

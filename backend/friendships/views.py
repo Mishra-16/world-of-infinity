@@ -40,13 +40,16 @@ class UserSearchView(APIView):
 
         users = User.objects.filter(
             Q(username__icontains=query)
-            | Q(display_name__icontains=query),
+            | Q(display_name__icontains=query)
+            | Q(email__iexact=query),
             is_active=True
         ).exclude(
             pk=request.user.pk
         ).order_by(
             Case(
+                When(email__iexact=query, then=-1),
                 When(username__iexact=query, then=0),
+                When(display_name__iexact=query, then=0),
                 When(username__istartswith=query, then=1),
                 When(username__icontains=query, then=2),
                 default=3,

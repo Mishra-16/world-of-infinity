@@ -22,7 +22,7 @@ export function getMessagePreferences(userId) {
   } catch {
     return {
       notificationsEnabled: true,
-      soundEnabled: false,
+      soundEnabled: true,
     }
   }
 }
@@ -103,25 +103,29 @@ function wave() {
 }
 
 let player
+let tone
 export async function playMessageSound(allowed = () => true) {
   if (!allowed()) return false
   try {
-    if (!player) player = new Audio(wave())
-    player.currentTime = 0
-    await player.play()
+    if (!await unlockMessageSound()) throw new Error('Audio unavailable')
+    if (!allowed()) return false
+    const ctx = audioContext
+    tone ??= fetch(wave()).then(r => r.arrayBuffer()).then(raw => ctx.decodeAudioData(raw))
+      .catch(error => { tone = undefined; throw error })
+    const buffer = await tone
+    if (!allowed() || ctx.state !== 'running') return false
+    const source = ctx.createBufferSource()
+    source.buffer = buffer
+    source.connect(ctx.destination)
+    source.onended = () => source.disconnect()
+    source.start()
     return true
   } catch {
+    if (!allowed()) return false
     try {
-      if (!await unlockMessageSound() || !allowed()) return false
-      const ctx = audioContext
-      const raw = await (await fetch(wave())).arrayBuffer()
-      const buffer = await ctx.decodeAudioData(raw)
-      if (!allowed() || ctx.state !== 'running') return false
-      const source = ctx.createBufferSource()
-      source.buffer = buffer
-      source.connect(ctx.destination)
-      source.onended = () => source.disconnect()
-      source.start()
+      if (!player) player = new Audio(wave())
+      player.currentTime = 0
+      await player.play()
       return true
     } catch { return false }
   }

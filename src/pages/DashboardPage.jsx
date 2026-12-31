@@ -1,6 +1,6 @@
 import { readLocation, rememberLocation } from '../services/dashboardLocation'
 import { clearConversation, applyClearedHistory } from '../services/clearConversation'
-import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
+import { useState, useEffect, useRef, useCallback, useMemo, useEffectEvent } from 'react'
 import infinityLogo from '../assets/infinity-logo.png'
 import './DashboardPage.css'
 import '../components/WalnutGlass.css'
@@ -339,10 +339,10 @@ function DashboardPage({
   const deliveryAttempts = useRef(new Map())
   const readRequests = useRef(new Set())
 
-  const sendTyping = useCallback((receiverId, isTyping) => {
+  const sendTyping = useCallback((receiverId, isTyping, group = false) => {
     return socketRef.current?.send({
       type: 'typing',
-      receiver_id: receiverId,
+      [group ? 'group_id' : 'receiver_id']: receiverId,
       is_typing: isTyping,
     }) ?? false
   }, [])
@@ -507,7 +507,7 @@ function DashboardPage({
           })
         }
       }
-    }, 350)
+    }, 180)
 
     return () => {
       cancelled = true
@@ -547,6 +547,9 @@ function DashboardPage({
             : Promise.resolve([]),
         ])
 
+        if (![requests, friends, approvals].every(Array.isArray)) {
+          throw new Error('Invalid friendship response')
+        }
         if (!cancelled) {
           setFriendsReady(true)
           setFriendshipData({
@@ -759,7 +762,7 @@ if (event.type === 'friendship_update') {
             typeof event.source !== 'string'
           ) return
 
-          const key = `${event.user_id}:${event.source}`
+          const key = `${event.group_id || 0}:${event.user_id}:${event.source}`
 
           clearTimeout(typingTimers.get(key))
 
@@ -780,12 +783,12 @@ if (event.type === 'friendship_update') {
 
           setTypingBySource((previous) => ({
             ...previous,
-            [key]: event.user_id,
+            [key]: {group: event.group_id, id: event.user_id},
           }))
 
           typingTimers.set(
             key,
-            setTimeout(removeTyping, 5000)
+            setTimeout(removeTyping, 3000)
           )
 
           return
@@ -831,7 +834,7 @@ if (event.type === 'friendship_update') {
           const snapshot = {}
 
           for (const user of event.users) {
-            snapshot[user.user_id] = user.is_online === true
+            snapshot[user.user_id] = user.is_online ?? null
           }
 
           setPresenceByUser(snapshot)
@@ -843,7 +846,7 @@ if (event.type === 'friendship_update') {
 
           setPresenceByUser((previous) => ({
             ...previous,
-            [event.user_id]: event.is_online === true,
+            [event.user_id]: event.is_online ?? null,
           }))
 
           return
@@ -949,6 +952,22 @@ if (event.type === 'friendship_update') {
       disconnect()
     }
   }, [userId, refreshUnreadCount])
+
+  const inChat = activePage === 'Messages' || (activePage === 'Groups' && selectedGroupId != null)
+  useEffect(() => {
+    function report() {
+      socketRef.current?.send({ type: 'chat_activity', active: inChat && !document.hidden && document.hasFocus() })
+    }
+    report()
+    document.addEventListener('visibilitychange', report)
+    window.addEventListener('focus', report)
+    window.addEventListener('blur', report)
+    return () => {
+      document.removeEventListener('visibilitychange', report)
+      window.removeEventListener('focus', report)
+      window.removeEventListener('blur', report)
+    }
+  }, [connectionVersion, inChat])
 
   // Synchronize unread messages
   useEffect(() => {
@@ -1526,23 +1545,25 @@ async function handleMediaSend(kind, id, file, type, caption) {
   }
 
   // Reuse normal access checks after a reload, even before socket recovery.
+  const restorePersonal = useEffectEvent(id => handleLoadConversation(id))
+  const restoreGroup = useEffectEvent(id => handleLoadGroupConversation(id))
   const restoredOnce = useRef(false)
   useEffect(() => {
     if (restoredOnce.current) return
     if (initialLocation.page !== activePage) {
-      setHistoryReady(true)
       restoredOnce.current = true
+      queueMicrotask(() => setHistoryReady(true))
       return
     }
     if (activePage === 'Messages' && initialLocation.friend != null &&
         selectedFriendId === initialLocation.friend &&
         approvedFriends.some(friend => friend.id === selectedFriendId)) {
       restoredOnce.current = true
-      void handleLoadConversation(selectedFriendId).finally(() => setHistoryReady(true))
+      queueMicrotask(() => restorePersonal(selectedFriendId).finally(() => setHistoryReady(true)))
     } else if (activePage === 'Groups' && selectedGroup &&
         selectedGroup.id === initialLocation.group) {
       restoredOnce.current = true
-      void handleLoadGroupConversation(selectedGroup.id).finally(() => setHistoryReady(true))
+      queueMicrotask(() => restoreGroup(selectedGroup.id).finally(() => setHistoryReady(true)))
     }
   }, [initialLocation, activePage, selectedFriendId, approvedFriends, selectedGroup,
       conversations, groupConversations])
@@ -1672,9 +1693,9 @@ async function handleMediaSend(kind, id, file, type, caption) {
   }
 
   const restoringChat = (!friendshipError && !historyReady && activePage === initialLocation.page && (
-      (activePage === 'Messages' && selectedFriendId === initialLocation.friend &&
+      (activePage === 'Messages' && selectedFriendId != null && selectedFriendId === initialLocation.friend &&
         (!friendsReady || approvedFriends.some(friend => friend.id === selectedFriendId))) ||
-      (activePage === 'Groups' && selectedGroupId === initialLocation.group &&
+      (activePage === 'Groups' && selectedGroupId != null && selectedGroupId === initialLocation.group &&
         (!groupsReady || !!selectedGroup))
     )) || undefined
   useEffect(() => {
@@ -1697,7 +1718,7 @@ async function handleMediaSend(kind, id, file, type, caption) {
 
         <MessageNotificationHost
           userId={userId}
-          hidePopup={activePage === 'Messages' || (activePage === 'Groups' && selectedGroupId != null)}
+          hidePopup={inChat}
         />
 
         {activePage !== 'Messages' && (
@@ -1874,7 +1895,7 @@ async function handleMediaSend(kind, id, file, type, caption) {
             <AccountPage
               currentUser={currentUser}
               onNavigate={navigateToPage}
-              onLogout={onLogout}
+              onLogout={() => { socketRef.current?.send({type:'signing_out'}); return onLogout() }}
             />
 
           ) : activePage === 'Your Profile' ? (
@@ -1896,7 +1917,7 @@ async function handleMediaSend(kind, id, file, type, caption) {
               isAdmin={isAdmin}
               onBack={() => setActivePage('Account')}
               onAdminApprovals={() => setActivePage('Admin approvals')}
-              onLogout={onLogout}
+              onLogout={() => { socketRef.current?.send({type:'signing_out'}); return onLogout() }}
             />
 
           ) : activePage === 'Groups' ? (
@@ -1904,6 +1925,8 @@ async function handleMediaSend(kind, id, file, type, caption) {
             selectedGroup ? (
 
               <GroupChatPage
+                onTyping={sendTyping}
+                typingUserIds={Object.values(typingBySource).filter(t => t.group === selectedGroup.id).map(t => t.id)}
                 onClearChat={handleClearConversation}
                 key={selectedGroup.id}
                 group={selectedGroup}
@@ -1954,7 +1977,7 @@ async function handleMediaSend(kind, id, file, type, caption) {
               }
               onLoadConversation={handleLoadConversation}
               onTyping={sendTyping}
-              typingUserIds={Object.values(typingBySource)}
+              typingUserIds={Object.values(typingBySource).filter(t => !t.group).map(t => t.id)}
               receiptById={receiptById}
               searchQuery={searchQuery}
               onSearchChange={setSearchQuery}
@@ -2047,7 +2070,7 @@ async function handleMediaSend(kind, id, file, type, caption) {
 
                 {item.page === 'Messages' && unreadCount > 0 && (
                   <span
-                    className="woi-unread-count"
+                    key={unreadCount} className="woi-unread-count"
                     aria-label={`${unreadCount} unread messages`}
                   >
                     {unreadCount > 99 ? '99+' : unreadCount}

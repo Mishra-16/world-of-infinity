@@ -16,7 +16,7 @@ from django.db.models import Q
 from django.contrib.auth import get_user_model
 
 from friendships.services import are_friends, get_friends
-from .models import PersonalMessage, GroupMessage
+from .models import PersonalMessage, GroupMessage, ChatGroup
 from .serializers import (
     PersonalMessageSerializer,
     GroupMessageSerializer,
@@ -29,7 +29,8 @@ from .presence import (
     register_connection,
     unregister_connection,
     renew_connection,
-    get_online_user_ids,
+    activity_states,
+    record_activity,
 )
 
 
@@ -111,7 +112,8 @@ class ChatConsumer(AsyncJsonWebsocketConsumer):
             )
 
             try:
-                became_online = await asyncio.to_thread(
+                before = (await asyncio.to_thread(activity_states, [user.pk]))[user.pk]
+                await asyncio.to_thread(
                     register_connection,
                     user.pk,
                     self.channel_name,
@@ -123,11 +125,11 @@ class ChatConsumer(AsyncJsonWebsocketConsumer):
 
             self.presence_registered = True
 
-            if became_online:
-                await broadcast_presence(
-                    user.pk,
-                    True
-                )
+            self.activity_client = content.get("activity") is True
+            self.chat_active = False
+            self.signing_out = False
+            self.away_task = None
+            await self.set_activity(content.get("away") is not True, previous=before)
 
             self.expiry_task = asyncio.create_task(
                 self.close_on_expiry()
@@ -155,6 +157,22 @@ class ChatConsumer(AsyncJsonWebsocketConsumer):
             await self.close(code=4401)
             return
 
+        if content.get("type") == "signing_out":
+            self.signing_out = True
+            await self.close(code=1000)
+            return
+
+        if content.get("type") == "chat_activity":
+            if content.get("active") is True:
+                if self.away_task:
+                    self.away_task.cancel()
+                    self.away_task = None
+                if not self.chat_active:
+                    await self.set_activity(True)
+            elif content.get("active") is False and self.chat_active and not self.away_task:
+                self.away_task = asyncio.create_task(self.expire_activity())
+            return
+
         if content.get("type") == "ping":
             await self.send_json({
                 "type": "pong",
@@ -176,83 +194,83 @@ class ChatConsumer(AsyncJsonWebsocketConsumer):
 
             return
 
+    @database_sync_to_async
+    def typing_members(self, group_id, sender, recipient=None):
+        # Check both endpoints again on delivery in case membership changed.
+        group = ChatGroup.objects.filter(
+            pk=group_id, members__pk=sender, members__is_active=True,
+            members__show_online_status=True
+        )
+        if recipient is not None:
+            return group.filter(members__pk=recipient, members__is_active=True, members__show_online_status=True).exists()
+        return list(get_user_model().objects.filter(
+            chat_groups__in=group, is_active=True, show_online_status=True
+        ).exclude(pk=sender).values_list("pk", flat=True))
+
     async def handle_typing(self, content):
         from uuid import uuid4
 
-        receiver_id = content.get("receiver_id")
-        is_typing = content.get("is_typing")
-
-        if (
-            type(receiver_id) is not int
-            or receiver_id <= 0
-            or receiver_id == self.user.pk
-            or type(is_typing) is not bool
-        ):
+        group = content.get("group_id")
+        target = group if group is not None else content.get("receiver_id")
+        active = content.get("is_typing")
+        if (type(target) is not int or not 0 < target <= 9223372036854775807
+                or type(active) is not bool or (group is None and target == self.user.pk)):
             return
-
+        key = (group, target)
         now = time.monotonic()
-
-        if is_typing:
-            last_sent = getattr(
-                self, "last_typing_start", float("-inf")
-            )
-
-            if now - last_sent < 1:
+        if active:
+            if getattr(self, "typing_target", None) == key and now - getattr(self, "last_typing_start", float("-inf")) < 0.25:
                 return
-
             self.last_typing_start = now
-
-        elif getattr(self, "typing_target", None) != receiver_id:
+        elif getattr(self, "typing_target", None) != key:
             return
 
-        if not await self.can_view_presence(receiver_id):
+        if group is not None:
+            recipients = await self.typing_members(group, self.user.pk)
+        elif await self.can_view_presence(target):
+            recipients = [target]
+        else:
             return
-
         if time.time() >= self.token_expiry:
             await self.close(code=4401)
             return
-
         if not hasattr(self, "typing_source"):
             self.typing_source = uuid4().hex
-
-        self.typing_target = receiver_id if is_typing else None
-
+        self.typing_target = key if active else None
+        event = {
+            "type": "typing.update", "user_id": self.user.pk,
+            "is_typing": active, "source": self.typing_source,
+            "expires_at": time.time() + 3,
+        }
+        if group is not None:
+            event["group_id"] = group
         try:
-            await self.channel_layer.group_send(
-                user_channel_group(receiver_id),
-                {
-                    "type": "typing.update",
-                    "user_id": self.user.pk,
-                    "is_typing": is_typing,
-                    "source": self.typing_source,
-                    "expires_at": time.time() + 5,
-                }
-            )
-
+            for start in range(0, len(recipients), 16):
+                await asyncio.gather(*(
+                    self.channel_layer.group_send(user_channel_group(uid), event)
+                    for uid in recipients[start:start + 16]
+                ))
         except (RedisError, ChannelFull):
             logger.exception("Typing broadcast failed.")
 
     async def typing_update(self, event):
         if self.user is None:
             return
-
         if time.time() >= self.token_expiry:
             await self.close(code=4401)
             return
-
         if event["expires_at"] <= time.time():
             return
-
-        if not await self.can_view_presence(
-            event["user_id"]
-        ):
+        group = event.get("group_id")
+        if group is not None:
+            if not await self.typing_members(group, event["user_id"], self.user.pk):
+                return
+        elif not await self.can_view_presence(event["user_id"]):
             return
-
         await self.send_json({
-            "type": "typing_update",
-            "user_id": event["user_id"],
-            "is_typing": event["is_typing"],
-            "source": event["source"],
+            "type": "typing_update", "user_id": event["user_id"],
+            "is_typing": event["is_typing"], "source": event["source"],
+            **({"group_id": group} if group is not None else {}),
         })
 
     @database_sync_to_async
@@ -447,17 +465,17 @@ class ChatConsumer(AsyncJsonWebsocketConsumer):
     @database_sync_to_async
     def get_presence_snapshot(self):
 
-        online_ids = get_online_user_ids()
-
         friends = get_friends(self.user).filter(
             is_active=True,
             show_online_status=True
         )
 
+        friends = list(friends)
+        states = activity_states([friend.id for friend in friends])
         return [
             {
                 "user_id": friend.id,
-                "is_online": friend.id in online_ids,
+                "is_online": states[friend.id],
             }
             for friend in friends
         ]
@@ -503,6 +521,29 @@ class ChatConsumer(AsyncJsonWebsocketConsumer):
             "is_online": event["is_online"],
         })
 
+    async def expire_activity(self):
+        await asyncio.sleep(getattr(settings, "CHAT_AWAY_SECONDS", 120))
+        await self.channel_layer.send(self.channel_name, {"type": "chat.idle"})
+
+    async def chat_idle(self, event):
+        if self.away_task and self.presence_registered:
+            self.away_task = None
+            await self.set_activity(False)
+
+    async def set_activity(self, active, previous=..., disconnect=False):
+        uid = self.user.pk
+        def change():
+            prior = activity_states([uid])[uid] if previous is ... else previous
+            logout = self.signing_out or not self.activity_client
+            record_activity(uid, self.channel_name, active, disconnect, logout)
+            state = activity_states([uid])[uid]
+            return prior, state
+
+        previous, state = await asyncio.to_thread(change)
+        self.chat_active = active
+        if previous != state:
+            await broadcast_presence(uid, state)
+
     async def presence_heartbeat(self):
         while self.presence_registered:
             await asyncio.sleep(
@@ -517,6 +558,8 @@ class ChatConsumer(AsyncJsonWebsocketConsumer):
                 return
 
             try:
+                if not self.chat_active:
+                    await asyncio.to_thread(record_activity, self.user.pk, self.channel_name, False)
                 renewed = await asyncio.to_thread(
                     renew_connection,
                     self.user.pk,
@@ -593,6 +636,7 @@ class ChatConsumer(AsyncJsonWebsocketConsumer):
             "auth_timeout_task",
             "expiry_task",
             "heartbeat_task",
+            "away_task",
         ):
             task = getattr(self, task_name, None)
 
@@ -610,17 +654,14 @@ class ChatConsumer(AsyncJsonWebsocketConsumer):
             if self.presence_registered and self.user is not None:
                 self.presence_registered = False
 
-                became_offline = await asyncio.to_thread(
+                before = (await asyncio.to_thread(activity_states, [self.user.pk]))[self.user.pk]
+                await asyncio.to_thread(
                     unregister_connection,
                     self.user.pk,
                     self.channel_name,
                 )
 
-                if became_offline:
-                    await broadcast_presence(
-                        self.user.pk,
-                        False,
-                    )
+                await self.set_activity(False, previous=before, disconnect=True)
 
         except RedisError:
             logger.exception("Presence cleanup failed.")

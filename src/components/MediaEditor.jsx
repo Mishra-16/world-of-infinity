@@ -10,6 +10,7 @@ import './MediaEditor.css'
 
 
 const mediaPaths = {
+  Crop:'M6 2v16h16M2 6h16v16',
   Undo:'M9 5 4 10l5 5M4 10h10a6 6 0 0 1 6 6v3',
   Redo:'m15 5 5 5-5 5m5-5H10a6 6 0 0 0-6 6v3',
   Enhance:'m10 3 2.2 6.8L19 12l-6.8 2.2L10 21l-2.2-6.8L1 12l6.8-2.2ZM19 2v5m-2.5-2.5h5',
@@ -423,13 +424,15 @@ export default function MediaEditor({
   caption,
   setCaption,
   sending,
-  submit
+  submit, replacePhoto
 }) {
 
   const photo = draft.kind === 'image'
 
   const source = useRef(null)
   const canvas = useRef(null)
+  const [crop, setCrop] = useState(null)
+  const anchor = useRef(null)
   const stroke = useRef(null)
   const job = useRef(null)
 
@@ -489,6 +492,70 @@ export default function MediaEditor({
 
   }, [ready, ops, playing])
 
+
+  useEffect(() => {
+    const dialog = canvas.current.closest('dialog')
+    const viewport = window.visualViewport
+    if (!dialog || !viewport) return
+    function fit() {
+      dialog.style.setProperty('--visibleHeight', viewport.height + 'px')
+      dialog.style.setProperty('--visibleTop', viewport.offsetTop + 'px')
+    }
+    fit()
+    viewport.addEventListener('resize', fit)
+    viewport.addEventListener('scroll', fit)
+    return () => {
+      viewport.removeEventListener('resize', fit)
+      viewport.removeEventListener('scroll', fit)
+    }
+  }, [])
+
+  // Render the guide only on the preview. Export from the clean source.
+  useEffect(() => {
+    if (!ready || !photo) return
+    const c = canvas.current
+    paint(c,source.current,ops)
+    if (!crop) return
+    const [x,y,r,b] = cropPixels(c)
+    const g = c.getContext('2d')
+    g.save()
+    g.beginPath()
+    g.rect(0,0,c.width,c.height)
+    g.rect(x,y,r-x,b-y)
+    g.fillStyle = '#100702a6'
+    g.fill('evenodd')
+    g.lineWidth = Math.max(2,c.width/220)
+    g.strokeStyle = 'white'
+    g.strokeRect(x,y,r-x,b-y)
+    g.restore()
+    function cropPixels(el) {
+      return crop.map((v,i) => Math.round(v*(i%2 ? el.height : el.width)/100))
+    }
+  }, [crop,ready,photo,ops])
+
+  function cropPoint(event) {
+    return point(event).map((v,i) => Math.round(100*v/(i ? canvas.current.height : canvas.current.width)))
+  }
+
+  async function finishCrop() {
+    const c = canvas.current
+    const [x,y,r,b] = crop.map((v,i) => Math.round(v*(i%2 ? c.height : c.width)/100))
+    if (r-x < 2 || b-y < 2) return setNote('Select a larger area.')
+    setBusy(true)
+    try {
+      const out = document.createElement('canvas')
+      out.width = r-x
+      out.height = b-y
+      paint(c,source.current,ops)
+      out.getContext('2d').drawImage(c,-x,-y)
+      const blob = await picture(out, 'image/jpeg')
+      if (canvas.current === c) replacePhoto(new File([blob],'crop.jpg',{type:blob.type}))
+    } catch (error) {
+      setBusy(false)
+      setCrop([...crop])
+      setNote(error.message)
+    }
+  }
 
   // INITIALIZE PREVIEW
 
@@ -636,6 +703,12 @@ export default function MediaEditor({
 
     setNote('')
 
+    if (name === 'Crop') {
+      document.activeElement?.blur()
+      setTool('')
+      setCrop([5,5,95,95])
+      return
+    }
     if (name === 'Undo') {
 
       setRedo([...redo, ops.at(-1)])
@@ -797,6 +870,7 @@ export default function MediaEditor({
 
       if (name === 'Send') {
 
+        document.activeElement?.blur()
         await submit(file)
 
       } else {
@@ -833,11 +907,11 @@ export default function MediaEditor({
 
   return (
 
-    <div className="ed">
+    <div className="ed" data-cropping={!!crop}>
 
       <div className="edTools">
 
-        {tools.map(([name, icon]) => (
+        {(photo ? [...tools, ["Crop","Crop"]] : tools).map(([name, icon]) => (
 
           <button
 
@@ -1072,11 +1146,22 @@ export default function MediaEditor({
 
           ref={canvas}
 
-          onPointerDown={start}
-
-          onPointerMove={move}
+          onPointerDown={e => {
+            if (!crop) return start(e)
+            if (!e.isPrimary || locked) return
+            e.currentTarget.setPointerCapture(e.pointerId)
+            anchor.current = cropPoint(e)
+          }}
+          onPointerMove={e => {
+            if (!crop) return move(e)
+            if (!anchor.current || !e.isPrimary) return
+            const [x,y] = anchor.current
+            const [r,b] = cropPoint(e)
+            if (x !== r && y !== b) setCrop([Math.min(x,r),Math.min(y,b),Math.max(x,r),Math.max(y,b)])
+          }}
 
           onPointerCancel={() => {
+            if (crop) { anchor.current=null; return }
 
             stroke.current = null
 
@@ -1089,6 +1174,7 @@ export default function MediaEditor({
           }}
 
           onPointerUp={e => {
+            if (crop) { anchor.current=null; return }
 
             if (
               stroke.current &&
@@ -1185,6 +1271,16 @@ export default function MediaEditor({
       )}
 
 
+      {crop && <div className="cropPanel">
+        {['Left','Top','Right','Bottom'].map((name,i) =>
+          <label key={name}>{name}
+            <input type="range" min={i<2 ? 0 : crop[i-2]+1} max={i<2 ? crop[i+2]-1 : 100}
+              value={crop[i]} disabled={locked}
+              onChange={e => setCrop(crop.map((v,j)=> i===j ? Number(e.target.value) : v))}/>
+          </label>)}
+        <button type="button" disabled={locked} onClick={()=>setCrop(null)}>Cancel</button>
+        <button type="button" disabled={locked} onClick={finishCrop}>Done</button>
+      </div>}
       <div className="lensFoot">
 
         <textarea

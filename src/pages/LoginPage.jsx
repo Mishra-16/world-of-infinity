@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { unlockMessageSound } from '../services/messageNotifications'
+import { useEffect, useState } from 'react'
 import { authAPI } from '../services/api'
 
 import InfinityJewel from '../components/InfinityJewel'
@@ -44,6 +45,7 @@ function AuthField({
 
         <input
           id={id}
+          name={id}
           type={
             passwordField
               ? visible ? 'text' : 'password'
@@ -51,6 +53,9 @@ function AuthField({
           }
           value={value}
           onChange={onChange}
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
           autoComplete={autoComplete}
           maxLength={maxLength}
           aria-invalid={Boolean(error)}
@@ -101,7 +106,18 @@ function AuthField({
   )
 }
 
+let prepared = false
 function LoginPage({ onLogin }) {
+  const [remember, setRemember] = useState(false)
+  useEffect(() => {
+    if (prepared) return
+    prepared = true
+    // Wake the service while the visitor fills in the form. No credentials.
+    const base = import.meta.env.VITE_API_BASE_URL
+    if (base) fetch(base + '/ready/', {
+      method:'HEAD', credentials:'omit', signal:AbortSignal.timeout?.(75000)
+    }).catch(() => {})
+  }, [])
   const [isSignup, setIsSignup] = useState(false)
 
   const [identifier, setIdentifier] = useState('')
@@ -114,12 +130,13 @@ function LoginPage({ onLogin }) {
   const [buttonPulse, setButtonPulse] = useState(false)
 
   async function handleSubmit(e) {
+    void unlockMessageSound()
     e.preventDefault()
 
     if (isLoading) return
 
     const newErrors = {}
-    const cleanIdentifier = identifier.trim()
+    const cleanIdentifier = identifier.replace(/[\u200B-\u200F\u2060\uFEFF]/g, '').trim()
 
     if (!cleanIdentifier) {
       newErrors.identifier =
@@ -190,7 +207,7 @@ function LoginPage({ onLogin }) {
         password,
       })
 
-      onLogin(data)
+      onLogin(data, remember)
 
     } catch (error) {
       const data = error.data || {}
@@ -205,7 +222,9 @@ function LoginPage({ onLogin }) {
         password: getMessage(data.password),
         confirmPassword: getMessage(data.confirm_password),
         general:
-          getMessage(data.detail) ||
+          (!isSignup && error.status === 401
+            ? 'Sign-in failed. Check your username or email and password. Local and live accounts may differ.'
+            : getMessage(data.detail)) ||
           getMessage(data.non_field_errors) ||
           (error.status
             ? 'Please check your details and try again.'
@@ -333,6 +352,10 @@ function LoginPage({ onLogin }) {
             />
           )}
 
+          {!isSignup && <label className="rememberDevice">
+            <input type="checkbox" checked={remember} onChange={e => setRemember(e.target.checked)} />
+            Keep me signed in on this device
+          </label>}
           <FieldError message={errors.general} />
 
           {notice && (
@@ -351,7 +374,7 @@ function LoginPage({ onLogin }) {
             onAnimationEnd={() => setButtonPulse(false)}
           >
             {isLoading
-              ? 'Please wait...'
+              ? (isSignup ? 'Creating account…' : 'Signing in…')
               : isSignup
                 ? 'Create account'
                 : 'Enter the world of Infinity'}

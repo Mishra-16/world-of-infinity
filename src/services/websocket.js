@@ -13,6 +13,7 @@ export function connectChatSocket({
   let reconnectTimer = null
   let stopped = false
   let reconnectAttempts = 0
+  let outsideSince = Date.now()
   let authenticated = false
 
   async function connect() {
@@ -38,6 +39,8 @@ export function connectChatSocket({
       socket.onopen = () => {
         socket.send(JSON.stringify({
           type: 'authenticate',
+          activity: true,
+          away: !!outsideSince && Date.now() - outsideSince >= 120000,
           token: latestSession.access,
         }))
       }
@@ -101,7 +104,10 @@ export function connectChatSocket({
     reconnectTimer = setTimeout(connect, delay)
   }
 
-    function send(payload) {
+  function send(payload) {
+    if (payload.type === 'chat_activity') {
+      outsideSince = payload.active ? 0 : outsideSince || Date.now()
+    }
     if (
       stopped ||
       !authenticated ||
@@ -112,6 +118,7 @@ export function connectChatSocket({
 
     try {
       socket.send(JSON.stringify(payload))
+      if (payload.type === "signing_out") stopped = true
       return true
     } catch {
       return false

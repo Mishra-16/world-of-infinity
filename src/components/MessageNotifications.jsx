@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import Icon from './Icon'
 
 import {
@@ -115,7 +116,7 @@ export function MessageNotificationHost({ userId, hidePopup = false }) {
   useEffect(() => {
     let live = true
     let timer
-    if (hidePopup) setNotice(null)
+    if (hidePopup) queueMicrotask(() => { if (live) setNotice(null) })
 
     function unlockAudio() {
       if (getMessagePreferences(userId).soundEnabled) {
@@ -141,7 +142,7 @@ export function MessageNotificationHost({ userId, hidePopup = false }) {
         }, 4500)
       }
 
-      if (preferences.notificationsEnabled && preferences.soundEnabled) {
+      if (preferences.soundEnabled) {
         void playMessageSound(() => live).then(ok => { if (live) setBlocked(!ok) })
       }
     }
@@ -188,7 +189,7 @@ export function MessageNotificationHost({ userId, hidePopup = false }) {
 
   if (hidePopup || !notice) return null
 
-  return (
+  return createPortal(
     <div
       className="crystalNotice" role="status"
       style={{
@@ -252,6 +253,6 @@ export function MessageNotificationHost({ userId, hidePopup = false }) {
         <Icon name="close" size={18} />
       </button>
 
-    </div>
+    </div>, document.body
   )
 }

@@ -291,7 +291,7 @@
   );
 
   opacity: 0;
-  transform: translateY(16px);
+  transform: none;
 }
 
 .woi-welcome-subtitle {
@@ -317,24 +317,24 @@
 
 .woi-welcome-stage-1 .woi-welcome-greeting,
 .woi-welcome-stage-3 .woi-welcome-greeting {
-  animation: woi-text-reveal 650ms ease-out both;
+  animation: woi-text-reveal 180ms ease-out both;
 }
 
 .woi-welcome-stage-1 .woi-welcome-heading,
 .woi-welcome-stage-3 .woi-welcome-heading {
   animation:
-    woi-text-reveal 850ms 200ms ease-out both,
+    woi-text-reveal 220ms 60ms ease-out both,
     woi-metallic-shimmer 5s 1s ease-in-out infinite;
 }
 
 .woi-welcome-stage-3 .woi-welcome-subtitle {
-  animation: woi-text-reveal 600ms ease-out both;
+  animation: woi-text-reveal 180ms ease-out both;
 }
 
 @keyframes woi-text-reveal {
   from {
     opacity: 0;
-    transform: translateY(16px);
+    transform: none;
   }
 
   to {

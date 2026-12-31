@@ -79,7 +79,7 @@ export default function useChatViewport(
 
     if (!history?.clientHeight) return
 
-    history.scrollTop = history.scrollHeight
+    history.scrollTo({top:history.scrollHeight, behavior:'instant'})
     lastTop.current = history.scrollTop
 
   }, [stopJump])
@@ -324,6 +324,20 @@ export default function useChatViewport(
       Number(lastId) > Number(previousId ?? 0) &&
       String(lastSenderId) === String(userId)
 
+    // Mobile scroll events may arrive after a message or a resize callback.
+    // Observe any upward movement before replacing the unread boundary.
+    if (!conversationChanged && !ownNewMessage && followLatestRef.current) {
+      handleHistoryScroll()
+    }
+
+    if (visible && !conversationChanged && previousId != null &&
+        Number(lastId) > Number(previousId) && (followLatestRef.current || ownNewMessage) &&
+        !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const row = historyRef.current?.querySelector(`[data-original-key="${Number(lastId)}"]`)
+      row?.animate?.([{ opacity: 0.6, translate: '0 4px' }, { opacity: 1, translate: '0 0' }],
+        { duration: 160, easing: 'ease-out' })
+    }
+
     previousConversationRef.current =
       conversationId
 
@@ -350,6 +364,8 @@ export default function useChatViewport(
     messages.length,
     lastId,
     lastSenderId,
+    lastMessage?.reactions?.length,
+    handleHistoryScroll,
     userId,
     visible,
     scrollToBottom,
@@ -366,11 +382,13 @@ export default function useChatViewport(
     if (!history || !visible) return
 
     function focusComposer(event) {
-      if (event.target.matches('.woi-message-textarea') && followLatestRef.current) {
+      if (event.target.matches('.woi-message-textarea')) {
+        if (event.type !== 'focusout' && !followLatestRef.current) scrollToBottom()
         preserveLatest()
       }
     }
     const panel = history.closest('.woi-chat-window')
+    panel?.addEventListener('input', focusComposer)
     panel?.addEventListener('focusin', focusComposer)
     panel?.addEventListener('focusout', focusComposer)
     const viewport = window.visualViewport
@@ -381,6 +399,9 @@ export default function useChatViewport(
     viewport?.addEventListener('scroll', settleKeyboard)
 
     function syncBottom() {
+      if (followLatestRef.current && history.scrollTop < lastTop.current - 3) {
+        handleHistoryScroll()
+      }
 
       if (
         followLatestRef.current &&
@@ -421,6 +442,7 @@ export default function useChatViewport(
     const changes = new MutationObserver(records => {
 
       for (const record of records) {
+        if (record.target !== history) continue
 
         record.removedNodes.forEach(node => {
 
@@ -442,6 +464,7 @@ export default function useChatViewport(
 
     changes.observe(history, {
       childList: true,
+      subtree: true,
     })
 
 
@@ -499,6 +522,7 @@ export default function useChatViewport(
 
       stopJump()
 
+      panel?.removeEventListener('input', focusComposer)
       panel?.removeEventListener('focusin', focusComposer)
       panel?.removeEventListener('focusout', focusComposer)
       viewport?.removeEventListener('resize', settleKeyboard)

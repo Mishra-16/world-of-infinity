@@ -3,7 +3,7 @@ import { authAPI } from '../services/api'
 import AccountNavigation from '../components/AccountNavigation'
 import './ProfilePage.css'
 
-const ABOUT_LIMIT = 160
+const ABOUT_LIMIT = 50
 const MAX_PICTURE = 5 * 1024 * 1024
 
 function ProfileIcon({ name, size = 20 }) {
@@ -47,6 +47,8 @@ function getPictureUrl(value) {
 
 function ProfilePage({ currentUser, isAdmin, onProfileUpdated, onBack, onNavigate }) {
   const [editor, setEditor] = useState('')
+  const [erase, setErase] = useState(false)
+  const [emojiOpen, setEmojiOpen] = useState(false)
   const [draft, setDraft] = useState('')
   const [photoMenu, setPhotoMenu] = useState(false)
   const [modal, setModal] = useState('')
@@ -74,7 +76,7 @@ function ProfilePage({ currentUser, isAdmin, onProfileUpdated, onBack, onNavigat
   const aboutSupported = Object.hasOwn(currentUser, 'about')
 
   const rows = [
-    { key: 'about', icon: 'info', label: 'About', value: currentUser.about || '', placeholder: 'Add something about yourself' },
+    { key: 'about', icon: 'info', label: 'About', value: currentUser.about || '', placeholder: 'Share a thought' },
     { key: 'display_name', icon: 'user', label: 'Name', value: currentUser.display_name || '', placeholder: 'Add your display name' },
     { key: 'username', icon: 'at', label: 'Username', value: currentUser.username || '', placeholder: 'Choose your username' },
     { key: 'email', icon: 'mail', label: 'Registered email', value: currentUser.email || '', placeholder: 'No email registered' },
@@ -130,6 +132,8 @@ function ProfilePage({ currentUser, isAdmin, onProfileUpdated, onBack, onNavigat
     if (busyRef.current) return
     setPhotoMenu(false)
     clearFeedback()
+    setErase(false)
+    setEmojiOpen(false)
     setDraft(row.value)
     setEditor(row.key)
   }
@@ -142,7 +146,7 @@ function ProfilePage({ currentUser, isAdmin, onProfileUpdated, onBack, onNavigat
     clearFeedback()
   }
 
-  async function saveEdit(event) {
+  async function saveEdit(event, deleting = false) {
     event.preventDefault()
     if (busyRef.current || !editor || editor === 'email') return
     if (editor === 'about' && !aboutSupported) {
@@ -150,15 +154,15 @@ function ProfilePage({ currentUser, isAdmin, onProfileUpdated, onBack, onNavigat
       return
     }
     const field = editor
-    const value = draft.trim()
+    const value = deleting ? '' : draft.trim()
     const previous = String(currentUser[field] ?? '')
     clearFeedback()
     if (field === 'display_name' && value.length > 100) {
       setError('Name must not exceed 100 characters.')
       return
     }
-    if (field === 'about' && value.length > ABOUT_LIMIT) {
-      setError('About must not exceed 160 characters.')
+    if (field === 'about' && Array.from(value).length > ABOUT_LIMIT) {
+      setError('About must not exceed 50 characters.')
       return
     }
     if (field === 'username' && !/^[a-zA-Z0-9_]{3,20}$/.test(value)) {
@@ -267,7 +271,7 @@ function ProfilePage({ currentUser, isAdmin, onProfileUpdated, onBack, onNavigat
       <div className="woi-profile-v3-content">
       <header className="woi-profile-heading">
         <button className="woi-profile-back" type="button" onClick={onBack} disabled={isBusy}>
-          <ProfileIcon name="back" size={18}/> Back
+          <span aria-hidden="true" className="outsideArrow">←</span>Back
         </button>
         <h1>Your Profile</h1>
       </header>
@@ -275,6 +279,7 @@ function ProfilePage({ currentUser, isAdmin, onProfileUpdated, onBack, onNavigat
       <div className="woi-profile-v3-grid">
       <article className="woi-profile-glass-card woi-profile-v3-identity">
         <div className="woi-profile-identity">
+            {currentUser.about && <div className="aboutThought">{currentUser.about}</div>}
           <div className="woi-profile-photo-area" ref={photoAreaRef}>
             <button className="woi-profile-photo" type="button" ref={photoButtonRef}
               aria-label="Profile picture options" aria-expanded={photoMenu}
@@ -343,7 +348,7 @@ function ProfilePage({ currentUser, isAdmin, onProfileUpdated, onBack, onNavigat
                   <p className="woi-profile-value">{row.value || row.placeholder}</p>
                   <p className="woi-profile-note">Email editing is reserved for a future update. Your registered email has not been changed.</p>
                   <div className="woi-profile-edit-actions">
-                    <button type="button" className="woi-profile-button" onClick={cancelEdit}>Close</button>
+                    <button type="button" className="woi-profile-button cancelProfile" onClick={cancelEdit}>Close</button>
                   </div>
                 </div>
               ) : (
@@ -351,9 +356,32 @@ function ProfilePage({ currentUser, isAdmin, onProfileUpdated, onBack, onNavigat
                   if (e.key === 'Escape') { e.preventDefault(); cancelEdit() }
                 }}>
                   {row.key === 'about' ? (
-                    <textarea id={'woi-profile-edit-' + row.key} ref={editRef} rows={3}
-                      value={draft} maxLength={ABOUT_LIMIT} disabled={isBusy}
-                      placeholder={row.placeholder} onChange={e => { setDraft(e.target.value); clearFeedback() }}/>
+                    <div className="thoughtEditor">
+                      <label htmlFor="woi-profile-edit-about">What's happening?</label>
+                      <div className="thoughtInput">
+                        <button type="button" aria-label="Choose emoji" aria-expanded={emojiOpen} onClick={() => setEmojiOpen(!emojiOpen)}>☺</button>
+                        <input id="woi-profile-edit-about" ref={editRef} value={draft} disabled={isBusy}
+                          placeholder="About yourself" onChange={e => {
+                            setErase(false)
+                            const next = Array.from(e.target.value)
+                            if (next.length <= ABOUT_LIMIT || next.length < Array.from(draft).length) setDraft(e.target.value)
+                            clearFeedback()
+                          }}/>
+                        <button type="button" aria-label="Clear draft" onClick={() => {setErase(false); setDraft(''); editRef.current.focus()}}>×</button>
+                      </div>
+                      {emojiOpen && <div className="thoughtChoices">{['😊','💛','⚡','🔥','✈️','🌀','🌙','✨','💬','🎧'].map(icon =>
+                        <button type="button" key={icon} disabled={Array.from(draft + icon).length > ABOUT_LIMIT}
+                          onClick={() => {setErase(false); setDraft(draft + icon); setEmojiOpen(false); editRef.current.focus()}}>{icon}</button>)}</div>}
+                      <div className="thoughtChoices">{['🟢 Free to chat','⏰ Slow to respond','👋 Hanging with friends','✈️ Travelling','🔥 Excited!'].map(text =>
+                        <button type="button" key={text} onClick={() => {setErase(false); setDraft(text)}}>{text}</button>)}</div>
+                      {!!row.value && !erase && <button type="button" className="eraseThought" aria-label="Delete About" onClick={() => setErase(true)}>
+                        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg>
+                      </button>}
+                      {erase && <div role="alert" className="thoughtChoices"><span className="eraseQuestion">Delete saved About?</span>
+                        <button type="button" disabled={isBusy} onClick={() => setErase(false)}>Cancel</button>
+                        <button type="button" className="confirmErase" disabled={isBusy} onClick={e => saveEdit(e,true)}>Delete</button>
+                      </div>}
+                    </div>
                   ) : (
                     <input id={'woi-profile-edit-' + row.key} ref={editRef} type="text"
                       value={draft} maxLength={row.key === 'username' ? Math.max(20, row.value.length) : 100}
@@ -362,14 +390,14 @@ function ProfilePage({ currentUser, isAdmin, onProfileUpdated, onBack, onNavigat
                       spellCheck={row.key !== 'username'} placeholder={row.placeholder}
                       onChange={e => { setDraft(e.target.value); clearFeedback() }}/>
                   )}
-                  {row.key === 'about' && <small className="woi-profile-counter">{draft.length}/{ABOUT_LIMIT}</small>}
+                  {row.key === 'about' && <small className="woi-profile-counter">{Array.from(draft).length}/{ABOUT_LIMIT}</small>}
                   {row.key === 'username' && <small className="woi-profile-note">3–20 letters, numbers or underscores.</small>}
                   {row.key === 'about' && !aboutSupported && <small className="woi-profile-note">Apply the About backend changes and refresh before saving.</small>}
                   <div className="woi-profile-edit-actions">
-                    <button type="button" className="woi-profile-button" disabled={isBusy} onClick={cancelEdit}>Cancel</button>
+                    <button type="button" className="woi-profile-button cancelProfile" disabled={isBusy} onClick={cancelEdit}>Cancel</button>
                     <button type="submit" className="woi-profile-button woi-profile-primary"
-                      disabled={isBusy || draft.trim() === row.value || (row.key === 'about' && !aboutSupported)}>
-                      {busy === 'save' ? 'Saving…' : 'Save changes'}
+                      disabled={isBusy || (row.key !== 'about' && draft.trim() === row.value) || (row.key === 'about' && !aboutSupported)}>
+                      {busy === 'save' ? 'Saving…' : 'Save'}
                     </button>
                   </div>
                   {error && <p className="woi-profile-feedback is-error" role="alert">{error}</p>}
@@ -416,7 +444,7 @@ function ProfilePage({ currentUser, isAdmin, onProfileUpdated, onBack, onNavigat
           {modal === 'remove' && <p>Are you sure you want to remove your current profile picture?</p>}
           {photoError && <p role="alert" className="woi-profile-feedback is-error">{photoError}</p>}
           {modal !== 'view' && <div className="woi-profile-edit-actions">
-            <button type="button" className="woi-profile-button" disabled={isBusy} onClick={closePhotoDialog}>Cancel</button>
+            <button type="button" className="woi-profile-button cancelProfile" disabled={isBusy} onClick={closePhotoDialog}>Cancel</button>
             <button type="button" className={'woi-profile-button ' + (modal === 'remove' ? 'woi-profile-danger-button' : 'woi-profile-primary')}
               disabled={isBusy || (modal === 'upload' && (!fileDraft || invalidPreview))}
               onClick={() => updatePicture(modal)}>

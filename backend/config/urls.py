@@ -5,7 +5,7 @@ from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
 from django.core.files.storage import default_storage
-from django.http import FileResponse, Http404
+from django.http import FileResponse, Http404, HttpResponse
 from django.views.decorators.http import require_safe
 
 from botocore.exceptions import ClientError
@@ -95,6 +95,7 @@ def public_profile_picture(request, filename):
 
         response["X-Content-Type-Options"] = "nosniff"
 
+        response["Cache-Control"] = "private, max-age=300"
         return response
 
     except ClientError as error:
@@ -112,10 +113,17 @@ def public_profile_picture(request, filename):
         raise Http404("Image not found.") from None
 
 
+@require_safe
+def ready(request):
+    # A public wake-up request must never consume a login attempt.
+    return HttpResponse(status=204, headers={"Cache-Control": "no-store"})
+
+
 # Application URLs
 
 urlpatterns = [
 
+    path("api/ready/", ready),
     path("admin/", admin.site.urls),
 
     path("api/auth/", include("accounts.urls")),

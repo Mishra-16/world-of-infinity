@@ -448,3 +448,15 @@ class FriendshipAPITests(APITestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data, [])
+
+class DirectoryLookupTests(APITestCase):
+    def test_lookup_by_profile_fields(self):
+        viewer = User.objects.create_user(username='viewer', email='viewer@example.org')
+        member = User.objects.create_user(username='searchable', display_name='River Stone',
+                                          email='contact@example.org')
+        self.client.force_authenticate(user=viewer)
+        for query in ['@Searchable', 'River Stone', 'CONTACT@example.org']:
+            result = self.client.get('/api/friendships/search/', {'q': query})
+            self.assertEqual(result.data[0]['id'], member.pk)
+            self.assertNotIn('email', result.data[0])
+        self.assertEqual(self.client.get('/api/friendships/search/', {'q': 'contact@'}).data, [])

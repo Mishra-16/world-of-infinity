@@ -1,9 +1,11 @@
+import TypingLine from '../components/TypingLine'
+import useTyping from '../components/useTyping'
 import { previewAngle } from '../components/chatScene'
 import { useChatInteractions } from '../components/ChatInteraction'
 import { ChatSendButton, useTextOutbox } from '../components/ChatTextSend'
 import ClearChatButton from '../components/ClearChatButton'
 import ChatDays from '../components/ChatDays'
-import { useState, useRef, useEffect, useCallback } from 'react'
+import { useState, useEffect } from 'react'
 
 import Icon from '../components/Icon'
 import AvatarContent from '../components/AvatarContent'
@@ -58,11 +60,7 @@ function MessagesPage({
   const outbox = useTextOutbox(onSendMessage, selectedFriendId)
   const isSending = outbox.pending
 
-  const typingRef = useRef({
-    friendId: null,
-    lastSent: 0,
-    timer: null,
-  })
+  const {typing, stopTyping} = useTyping(selectedFriendId, onTyping)
 
   const selectedFriend = approvedFriends.find(
     (friend) => friend.id === selectedFriendId
@@ -101,59 +99,9 @@ function MessagesPage({
   replyDraft.prefix
 )
 
-  const stopTyping = useCallback(() => {
-    const current = typingRef.current
-
-    clearTimeout(current.timer)
-
-    if (current.friendId !== null) {
-      onTyping?.(current.friendId, false)
-    }
-
-    typingRef.current = {
-      friendId: null,
-      lastSent: 0,
-      timer: null,
-    }
-  }, [onTyping])
-
-  useEffect(() => {
-    return () => stopTyping()
-  }, [selectedFriendId, stopTyping])
-
   function handleDraftChange(event) {
-    const value = event.target.value
-
-    setMessage(value)
-
-    if (!selectedFriend || !value.trim()) {
-      stopTyping()
-      return
-    }
-
-    if (
-      typingRef.current.friendId !== null &&
-      typingRef.current.friendId !== selectedFriend.id
-    ) {
-      stopTyping()
-    }
-
-    const current = typingRef.current
-    const now = event.timeStamp
-
-    if (
-      current.friendId === null ||
-      now - current.lastSent >= 1500
-    ) {
-      if (onTyping?.(selectedFriend.id, true)) {
-        current.friendId = selectedFriend.id
-        current.lastSent = now
-      }
-    }
-
-    clearTimeout(current.timer)
-
-    current.timer = setTimeout(stopTyping, 2000)
+    setMessage(event.target.value)
+    typing(event.target.value)
   }
 
   function renderReceipt(item) {
@@ -218,7 +166,7 @@ function MessagesPage({
     scrollToBottom()
   }
 
-  const query = searchQuery.trim().toLowerCase()
+  const query = searchQuery.trim().replace(/^@+/, '').trim().toLowerCase()
 
   const hiddenKey = id => 'infinity:hidden-chat:' + userId + ':' + id
   function listed(friend) {
@@ -251,7 +199,7 @@ function MessagesPage({
     (friend) =>
       `${friend.displayName} ${friend.username}`
         .toLowerCase()
-        .includes(query)
+        .includes(query) || searchUsers.some(user => user.id === friend.id)
   )
 
   const approvedIds = new Set(
@@ -576,9 +524,12 @@ function closeConversation() {
                       key={item.id}
                       item={item}
                       userId={userId}
-                      onAction={onMessageAction}
+                      onAction={(id, payload) => {
+                            if (payload.action === 'react') scrollToBottom()
+                            return onMessageAction(id, payload)
+                          }}
                       onVisit={visitOriginal}
-                      onReply={replyDraft.select}
+                      onReply={(...args) => { scrollToBottom(); replyDraft.select(...args) }}
                       forwardTargets={forwardTargets}
                       onForward={onForward}
                       forwardSelection={forwardSelection}
@@ -595,12 +546,8 @@ function closeConversation() {
                   )}
                 </ChatDays>
 
-                {typingUserIds.includes(selectedFriend.id) && (
-                  <div className="woiTypingBubble" role="status"
-                    aria-label={selectedFriend.displayName + ' is typing'}>
-                    <i aria-hidden="true"/><i aria-hidden="true"/><i aria-hidden="true"/>
-                  </div>
-                )}
+                <TypingLine active={typingUserIds.includes(selectedFriend.id)} label={selectedFriend.displayName + ' is typing'}/>
+
 
                 {messages.length === 0 && !typingUserIds.includes(selectedFriend.id) && (
                   <div className="woi-chat-empty">
@@ -667,6 +614,7 @@ function closeConversation() {
                   )
 
                   if (ok) {
+                    stopTyping()
                     setMessage('')
                     replyDraft.clear()
                     scrollToBottom()

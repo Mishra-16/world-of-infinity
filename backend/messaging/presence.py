@@ -1,3 +1,4 @@
+import time
 from functools import lru_cache
 from threading import Lock
 
@@ -197,3 +198,77 @@ def get_online_user_ids():
 
     with _presence_lock:
         return set(_connections)
+
+# Connected sockets still receive messages while away. Keep chat activity
+# separate so any foreground device can keep its owner online.
+_idle = {}
+_absent = {}
+
+
+def activity_key(uid):
+    return f"{settings.PRESENCE_KEY_PREFIX}:idle:{uid}"
+
+
+def activity_states(ids):
+    """True for any active connection, None for away, False for logged out."""
+    now = time.time()
+    if settings.REDIS_URL:
+        client = get_redis_client(settings.REDIS_URL)
+        pipe = client.pipeline(transaction=False)
+        for uid in ids:
+            connections, _ = get_presence_keys(uid)
+            pipe.zrangebyscore(connections, now, "+inf")
+            pipe.zrangebyscore(activity_key(uid), now, "+inf")
+            pipe.exists(activity_key(uid) + ":absent")
+        results = iter(pipe.execute())
+        states = {}
+        for uid in ids:
+            live, idle, absent = next(results), next(results), next(results)
+            states[uid] = True if set(live).difference(idle) else None if live or absent else False
+        return states
+
+    with _presence_lock:
+        for uid in list(_absent):
+            if _absent[uid] <= now:
+                del _absent[uid]
+        states = {}
+        for uid in ids:
+            live = _connections.get(uid, set())
+            if live.difference(_idle.get(uid, ())):
+                states[uid] = True
+            else:
+                states[uid] = None if live or uid in _absent else False
+        return states
+
+
+def record_activity(uid, channel, active, disconnected=False, logout=False):
+    lifetime = int(settings.SIMPLE_JWT["REFRESH_TOKEN_LIFETIME"].total_seconds())
+    if settings.REDIS_URL:
+        key = activity_key(uid)
+        now = time.time()
+        pipe = get_redis_client(settings.REDIS_URL).pipeline()
+        pipe.zremrangebyscore(key, "-inf", now)
+        if active or disconnected:
+            pipe.zrem(key, channel)
+        else:
+            pipe.zadd(key, {channel: now + settings.PRESENCE_TTL})
+            pipe.expire(key, settings.PRESENCE_TTL)
+        if disconnected:
+            if logout:
+                pipe.delete(key + ":absent")
+            else:
+                pipe.set(key + ":absent", "1", ex=lifetime)
+        pipe.execute()
+    else:
+        with _presence_lock:
+            if not active and not disconnected:
+                _idle.setdefault(uid, set()).add(channel)
+            elif uid in _idle:
+                _idle[uid].discard(channel)
+                if not _idle[uid]:
+                    del _idle[uid]
+            if disconnected:
+                if logout:
+                    _absent.pop(uid, None)
+                else:
+                    _absent[uid] = time.time() + lifetime

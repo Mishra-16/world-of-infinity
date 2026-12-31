@@ -36,6 +36,16 @@ const [restoreAttempt, setRestoreAttempt] = useState(0)
 
   const isAdmin = session?.user?.is_owner === true
 
+  // Prepare the first dashboard even when we skip login on return.
+  useEffect(() => {
+    const art = import.meta.glob('../assets/q-*.webp', {eager:true, import:'default'})
+    for (const url of Object.values(art)) {
+      const image = new Image()
+      image.fetchPriority = 'low'
+      image.src = url
+    }
+  }, [])
+
   // Restore the authenticated session
 
 useEffect(() => {
@@ -117,7 +127,6 @@ useEffect(() => {
     }
   }
 
-  setRestoreError('')
   restoreSession()
 
   return () => {
@@ -134,14 +143,14 @@ useEffect(() => {
 
   // Login
 
-  function handleLogin(data) {
+  function handleLogin(data, remember) {
     const newSession = {
       user: data.user,
       access: data.access,
       refresh: data.refresh,
     }
 
-    saveSession(newSession)
+    saveSession(newSession, remember)
 
     setSession(newSession)
 
@@ -242,9 +251,9 @@ useEffect(() => {
             color: '#fff1db', background: '#27140d',
           }}
         >
-          <div hidden={!restoreError} style={{ textAlign: 'center' }}>
+          <div style={{ textAlign: 'center' }}>
             <p>
-              {restoreError}
+              {restoreError || 'Restoring your session…'}
             </p>
 
             {restoreError && (

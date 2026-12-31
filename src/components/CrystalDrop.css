@@ -11,14 +11,14 @@
   --drop-bright:inset 0 0 0 1px #fff7de,inset 0 0 0 3px #ae7e5744,inset 0 0 9px #fff,0 1px 4px #21100680,0 0 15px #edba7d3d;
 }
 #infinity-dashboard:is([data-section="Messages"],[data-section="Groups"]) {
-  --drop-art:url('../assets/walnut-desktop.png');
+  --drop-art:url('../assets/scene-desktop.webp');
   background:linear-gradient(#27120767,#1a0c0580),url('../assets/q-walnut.webp') center/cover no-repeat #24130b!important;
 }
 @media(max-width:1100px), (orientation:portrait) {
-  #infinity-dashboard:is([data-section="Messages"],[data-section="Groups"]) {--drop-art:url('../assets/walnut-tablet.png')}
+  #infinity-dashboard:is([data-section="Messages"],[data-section="Groups"]) {--drop-art:url('../assets/scene-tablet.webp')}
 }
 @media(max-width:600px) and (orientation:portrait) {
-  #infinity-dashboard:is([data-section="Messages"],[data-section="Groups"]) {--drop-art:url('../assets/walnut-mobile.png')}
+  #infinity-dashboard:is([data-section="Messages"],[data-section="Groups"]) {--drop-art:url('../assets/scene-mobile.webp')}
 }
 #infinity-dashboard:is([data-section="Messages"],[data-section="Groups"]) :is(.dashboard-main,.dashboard-content,.woi-chats,.woi-groups-page,.woi-groups-layout,.woi-groupchat-layout) {
   background:transparent!important;border-image:none!important;box-shadow:none!important;
@@ -120,13 +120,13 @@ body .woiClearDialog .woiClearActions .woiClearConfirm {background:#7e3329!impor
   transition:filter .28s,transform .28s;
 }
 @container (aspect-ratio < 3/4) {
-  .crystalScene::before {--drop-art:url('../assets/walnut-mobile.png')}
+  .crystalScene::before {--drop-art:url('../assets/scene-mobile.webp')}
 }
 @container (3/4 <= aspect-ratio < 6/5) {
-  .crystalScene::before {--drop-art:url('../assets/walnut-tablet.png')}
+  .crystalScene::before {--drop-art:url('../assets/scene-tablet.webp')}
 }
 @container (aspect-ratio >= 6/5) {
-  .crystalScene::before {--drop-art:url('../assets/walnut-desktop.png')}
+  .crystalScene::before {--drop-art:url('../assets/scene-desktop.webp')}
 }
 .woi-chats:not(.woi-chats--selected) .crystalScene::before {
   filter:blur(20px) brightness(.85);transform:scale(1.14);

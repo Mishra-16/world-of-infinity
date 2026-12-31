@@ -981,6 +981,13 @@ export default function ChatMediaControls({
         caption={caption}
         setCaption={setCaption}
         sending={sending}
+        replacePhoto={file => {
+          if (file.size > LIMITS.image * 1048576) throw new Error('Crop exceeds the image size limit.')
+          const url = URL.createObjectURL(file)
+          URL.revokeObjectURL(urlRef.current)
+          urlRef.current = url
+          setDraft({file, url, kind:'image'})
+        }}
         submit={file => send({ ...draft, file }, caption)}
       />
 

@@ -1,3 +1,5 @@
+import TypingLine from '../components/TypingLine'
+import useTyping from '../components/useTyping'
 import { useChatInteractions } from '../components/ChatInteraction'
 import { ChatSendButton, useTextOutbox } from '../components/ChatTextSend'
 import ClearChatButton from '../components/ClearChatButton'
@@ -45,11 +47,13 @@ function GroupChatPage({
   onMediaSend,
   onSendMessage,
   onMessageAction,
+  onTyping, typingUserIds = [],
   onClearChat,
   forwardTargets = [],
   onForward,
   onBack,
 }) {
+  const writers = group.memberDetails.filter(m => m.id !== userId && typingUserIds.includes(m.id))
   const messages = allMessages.filter(
     item => !item.hidden
   )
@@ -63,6 +67,7 @@ function GroupChatPage({
     group.id
   )
 
+  const {typing, stopTyping} = useTyping(group.id, onTyping, true)
   const [message, setMessage] = useState('')
   const replyDraft = useReplyDraft(group.id)
   const interactions = useChatInteractions()
@@ -181,6 +186,7 @@ function GroupChatPage({
 
     focusChatComposer(e.currentTarget)
     setMessageError('')
+    stopTyping()
     setMessage('')
     replyDraft.clear()
     outbox.enqueue(outgoingMessage, cleanMessage)
@@ -547,9 +553,12 @@ function GroupChatPage({
                           kind="group"
                           item={item}
                           userId={userId}
-                          onAction={onMessageAction}
+                          onAction={(id, payload) => {
+                            if (payload.action === 'react') scrollToBottom()
+                            return onMessageAction(id, payload)
+                          }}
                           onVisit={visitOriginal}
-                          onReply={replyDraft.select}
+                          onReply={(...args) => { scrollToBottom(); replyDraft.select(...args) }}
                           forwardTargets={forwardTargets}
                           onForward={onForward}
                           forwardSelection={forwardSelection}
@@ -566,7 +575,9 @@ function GroupChatPage({
                 }}
               </ChatDays>
 
-              {messages.length === 0 && (
+              <TypingLine active={writers.length > 0} members={writers}/>
+
+              {messages.length === 0 && !writers.length && (
 
                 <div className="woi-chat-empty">
 
@@ -642,6 +653,7 @@ function GroupChatPage({
                   )
 
                   if (ok) {
+                    stopTyping()
                     setMessage('')
                     replyDraft.clear()
                     scrollToBottom()
@@ -653,11 +665,13 @@ function GroupChatPage({
 
               <MessageComposerInput
               placeholder="Type a message..."
+              onBlur={stopTyping}
               aria-label="Type a group message"
               value={message}
               maxLength={2000}
 
               onChange={(e) => {
+                typing(e.target.value)
                 setMessage(e.target.value)
                 setMessageError('')
               }}

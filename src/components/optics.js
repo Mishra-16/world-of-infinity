@@ -14,7 +14,7 @@ export function bindOptics() {
   function track(e) {
     if (!e.isPrimary) return
     const target = e.pointerType === 'mouse' ? e.target : document.elementFromPoint(e.clientX,e.clientY)
-    const next = target?.closest(items)
+    const next = target?.closest(".woi-password-toggle") ? null : target?.closest(items)
     // Leave navigation state and emoji selection intact. Only one node gets the lens.
     if (over === next) return
     reset()

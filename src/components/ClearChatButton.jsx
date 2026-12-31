@@ -1,3 +1,4 @@
+import preview from "../assets/scene-preview.webp"
 import { shades } from './chatScene'
 import { ChatDialog, activeChatEditor } from './ChatInteraction'
 import { useLayoutEffect, useEffect, useRef, useState } from 'react'
@@ -13,6 +14,10 @@ function Trash() {
 }
 
 export default function ClearChatButton({ userId, kind, conversationId, disabled, onClearChat, onCleared, onDelete }) {
+  useEffect(() => {
+    const thumbnail = new Image()
+    thumbnail.src = preview
+  }, [])
   const ref = useRef(null)
   const triggerRef = useRef(null)
   const storageKey = `infinity:scene:${userId}:${kind}:${conversationId}`
@@ -36,6 +41,7 @@ export default function ClearChatButton({ userId, kind, conversationId, disabled
   }, [tone, storageKey])
   const pending = useRef(false)
   const mounted = useRef(false)
+  const [selection, setSelection] = useState("Chat theme")
   const [menu, setMenu] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [theme, setTheme] = useState(false)
@@ -108,7 +114,8 @@ export default function ClearChatButton({ userId, kind, conversationId, disabled
     </button>
     {menu && createPortal(<div ref={menuRef} className="crystalOptions woi-message-action-menu" style={where}>
       {['Chat theme','Clear chat','Delete chat'].map((label)=>
-        <button type="button" key={label} className={label === 'Delete chat' ? "is-danger" : undefined} onClick={()=>{
+        <button type="button" key={label} data-current={label === selection} className={label === 'Delete chat' ? "is-danger" : undefined} onClick={()=>{
+          if (label !== 'Delete chat') setSelection(label)
           setMenu(false)
           setError('')
           setDeleting(label === 'Delete chat')
@@ -128,7 +135,7 @@ export default function ClearChatButton({ userId, kind, conversationId, disabled
             <div className="sceneGrid">
               {Object.entries(shades).map(([name, angle]) =>
                 <button key={name} type="button" aria-pressed={tone === name} onClick={() => setTone(name)}>
-                  <span data-original={angle === 0} style={{'--tint': angle + 'deg'}} />
+                  <img src={preview} alt="" loading="eager" style={{filter: angle ? `brightness(1.19) contrast(1.08) saturate(1.28) hue-rotate(${angle}deg)` : "brightness(1.34)"}} />
                   {tone === name && '✓ '}{name}
                 </button>)}
             </div>
@@ -149,7 +156,7 @@ export default function ClearChatButton({ userId, kind, conversationId, disabled
           {error && <p className="woiClearError" role="alert">{error}</p>}
           <div className="woiClearActions">
             <button type="button" autoFocus={!activeChatEditor()} disabled={busy} onClick={close}>Cancel</button>
-            <button type="button" className="woiClearConfirm" disabled={busy} onClick={confirm}>
+            <button type="button" className="woiClearConfirm" data-delete={deleting} disabled={busy} onClick={confirm}>
               {busy ? 'Working…' : deleting ? 'Delete chat' : 'Clear chat'}
             </button>
           </div>

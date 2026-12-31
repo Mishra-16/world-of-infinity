@@ -40,7 +40,7 @@
   }
   .woiClearDialog:has(.sceneCard) {width:min(580px,94vw)!important}
   .sceneCard {
-    padding:clamp(14px,4vw,28px);background:linear-gradient(#291007a6,#210c05dd),url('./assets/walnut-desktop.png') center/cover;
+    padding:clamp(14px,4vw,28px);background:linear-gradient(#291007a6,#210c05dd),url('./assets/scene-desktop.webp') center/cover;
     color:#ffefd7;border:1px solid #ffdbac99;border-radius:22px;text-align:center;
   }
   .sceneCard h2 {font:32px Georgia;margin:0}
@@ -51,7 +51,7 @@
     color:#fff0d6!important;overflow:hidden;border-radius:14px!important;font-size:13px!important;cursor:pointer;
   }
   .sceneGrid button:is([aria-pressed=true],:hover) {outline:2px solid #ffe2af!important}
-  .sceneGrid span {display:block;aspect-ratio:1.55;background:url('./assets/walnut-desktop.png') center/cover;margin-bottom:7px}
+  .sceneGrid span {display:block;aspect-ratio:1.55;background:url('./assets/scene-desktop.webp') center/cover;margin-bottom:7px}
   .studioViewer[open] {
     position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important;
     max-height:none!important;max-width:none!important;margin:0!important;box-sizing:border-box;
