@@ -64,7 +64,7 @@ def clean_failed_attachment(message):
             logger.exception("Unable to clean up failed chat attachment.")
 
 
-def send_personal_message(sender, receiver, content, *, attachment=None, attachment_kind=""):
+def send_personal_message(sender, receiver, content, *, attachment=None, attachment_kind="", is_forwarded=False, album_id=None):
     validate_user(sender)
     if not receiver.is_active:
         raise ValidationError("This account is inactive.")
@@ -90,7 +90,7 @@ def send_personal_message(sender, receiver, content, *, attachment=None, attachm
                 raise PermissionDenied("You can only message approved friends.")
 
             message = PersonalMessage(
-                sender=sender, receiver=receiver, content=content
+                sender=sender, receiver=receiver, content=content, is_forwarded=is_forwarded, album_id=album_id
             )
             store_attachment(message, validated)
             message.save(force_insert=True)
@@ -210,7 +210,7 @@ def remove_group_member(creator, group, member):
     return group
 
 
-def send_group_message(sender, group, content, *, attachment=None, attachment_kind=""):
+def send_group_message(sender, group, content, *, attachment=None, attachment_kind="", is_forwarded=False, album_id=None):
     validate_group_member(sender, group)
     content, validated = prepare_attachment(content, attachment, attachment_kind)
     message = None
@@ -219,7 +219,7 @@ def send_group_message(sender, group, content, *, attachment=None, attachment_ki
             group = ChatGroup.objects.select_for_update().get(pk=group.pk)
             sender = get_user_model().objects.get(pk=sender.pk)
             validate_group_member(sender, group)
-            message = GroupMessage(group=group, sender=sender, content=content)
+            message = GroupMessage(group=group, sender=sender, content=content, is_forwarded=is_forwarded, album_id=album_id)
             store_attachment(message, validated)
             message.save(force_insert=True)
             broadcast_group_message(message)

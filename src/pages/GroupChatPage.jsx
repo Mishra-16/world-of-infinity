@@ -1,3 +1,6 @@
+import useMessageSearch from '../components/useMessageSearch'
+import { MemberFilter } from '../components/LensField'
+import { filterMembers } from '../components/filterMembers'
 import TypingLine from '../components/TypingLine'
 import useTyping from '../components/useTyping'
 import { useChatInteractions } from '../components/ChatInteraction'
@@ -50,7 +53,7 @@ function GroupChatPage({
   onTyping, typingUserIds = [],
   onClearChat,
   forwardTargets = [],
-  onForward,
+  onForward, onForwardComplete, pinCache, setPinCache,
   onBack,
 }) {
   const writers = group.memberDetails.filter(m => m.id !== userId && typingUserIds.includes(m.id))
@@ -64,11 +67,12 @@ function GroupChatPage({
 
   const pinState = useChatPin(
     'group',
-    group.id
+    group.id, pinCache, setPinCache
   )
 
   const {typing, stopTyping} = useTyping(group.id, onTyping, true)
   const [message, setMessage] = useState('')
+  const lookup = useMessageSearch(group.id)
   const replyDraft = useReplyDraft(group.id)
   const interactions = useChatInteractions()
   const outbox = useTextOutbox(onSendMessage, group.id)
@@ -76,6 +80,7 @@ function GroupChatPage({
   const [messageError, setMessageError] = useState('')
   const [showMembers, setShowMembers] = useState(false)
   const [showAddForm, setShowAddForm] = useState(false)
+  const [memberQuery, setMemberQuery] = useState('')
   const [selectedMemberId, setSelectedMemberId] = useState('')
   const [isManagingMembers, setIsManagingMembers] = useState(false)
   const [memberError, setMemberError] = useState('')
@@ -240,11 +245,12 @@ function GroupChatPage({
                 className="woi-group-glass-button
                   woi-group-primary
                   woi-groupchat-small-button"
-                aria-expanded={showAddForm}
+                data-dismiss={showAddForm ? '' : undefined} aria-expanded={showAddForm}
                 disabled={isManagingMembers}
-                onClick={() =>
+                onClick={() => {
+                  setMemberQuery('')
                   setShowAddForm((previous) => !previous)
-                }
+                }}
               >
                 {showAddForm ? 'Close' : 'Add members'}
               </button>
@@ -262,6 +268,8 @@ function GroupChatPage({
 
                 <>
 
+                  <MemberFilter value={memberQuery} disabled={isManagingMembers}
+                    onChange={value => { setMemberQuery(value); setSelectedMemberId('') }} />
                   <div className="woi-group-member-select">
                     <select
                       className="woi-group-name-input"
@@ -277,7 +285,7 @@ function GroupChatPage({
                         Select a friend
                       </option>
 
-                      {availableFriends.map((friend) => (
+                      {filterMembers(availableFriends, memberQuery).map((friend) => (
                         <option
                           key={friend.id}
                           value={friend.id}
@@ -302,7 +310,7 @@ function GroupChatPage({
                       Add member
                     </button>
 
-                    <button
+                    <button data-dismiss=""
                       type="button"
                       className="woi-group-glass-button
                         memberCancel woi-groupchat-small-button"
@@ -448,7 +456,8 @@ function GroupChatPage({
               Members
             </button>
 
-            <ClearChatButton userId={userId}
+            {lookup.control}
+              <ClearChatButton userId={userId}
               key={group.id}
               kind="group"
               conversationId={group.id}
@@ -459,7 +468,7 @@ function GroupChatPage({
             />
           </header>
 
-          <PinnedMessageBar onVisit={visitOriginal}
+          <PinnedMessageBar key={group.id} onVisit={visitOriginal}
             pinState={pinState}
             messages={allMessages}
             userId={userId}
@@ -506,7 +515,7 @@ function GroupChatPage({
               onScroll={handleHistoryScroll}
             >
 
-              <ChatDays messages={messages}>
+              <ChatDays selection={forwardSelection} messages={lookup.filter(messages)}>
                 {(item, index) => {
 
                   // Determine message direction by permanent ID
@@ -553,10 +562,7 @@ function GroupChatPage({
                           kind="group"
                           item={item}
                           userId={userId}
-                          onAction={(id, payload) => {
-                            if (payload.action === 'react') scrollToBottom()
-                            return onMessageAction(id, payload)
-                          }}
+                          onAction={onMessageAction}
                           onVisit={visitOriginal}
                           onReply={(...args) => { scrollToBottom(); replyDraft.select(...args) }}
                           forwardTargets={forwardTargets}
@@ -609,6 +615,11 @@ function GroupChatPage({
           {forwardSelection.active ? (
 
             <ForwardSelectionBar
+                onComplete={target => {
+                  lookup.close()
+                  scrollToBottom()
+                  onForwardComplete(target)
+                }}
               selection={forwardSelection}
               targets={forwardTargets}
               onForward={onForward}
@@ -632,9 +643,9 @@ function GroupChatPage({
                 disabled={isSending}
                 initialCaption={message}
 
-                onSend={async (file, type, caption) => {
+                onSend={async (file, type, caption, album, followup) => {
 
-                  const text = replyDraft.prefix
+                  const text = !followup && replyDraft.prefix
                     ? replyDraft.prefix + (
                         caption || ({
                           image: 'Photo',
@@ -649,7 +660,7 @@ function GroupChatPage({
                     group.id,
                     file,
                     type,
-                    text
+                    text, { album }
                   )
 
                   if (ok) {

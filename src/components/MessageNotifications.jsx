@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useLayoutEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import Icon from './Icon'
 
@@ -113,7 +113,7 @@ export function MessageNotificationHost({ userId, hidePopup = false }) {
   const [notice, setNotice] = useState(null)
   const [blocked, setBlocked] = useState(false)
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     let live = true
     let timer
     if (hidePopup) queueMicrotask(() => { if (live) setNotice(null) })

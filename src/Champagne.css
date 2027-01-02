@@ -66,11 +66,10 @@
   .rxBadge button small {font:600 12px/1 system-ui!important;color:#ffebcb!important}
   :is(.woi-quick-reactions,.woi-reaction-grid,.woi-emoji-grid) button {scale:1!important;transform:none!important}
   :is(.woi-quick-reactions,.woi-reaction-grid,.woi-emoji-grid,.rxBadge) button > span,
-  :is(.rxFace,.woi-emoji-toggle) svg {
+  .rxFace svg {
     display:inline-block;pointer-events:none;transform-origin:center;transition:scale 135ms ease-out!important;
   }
-  :is(.woi-quick-reactions,.woi-reaction-grid,.woi-emoji-grid,.rxBadge) button:is(:hover,:focus-visible,:active,[data-loupe]) > span,
-  :is(.rxFace,.woi-emoji-toggle):is(:hover,:focus-visible,:active,[aria-expanded=true]) svg {scale:1.24!important}
+  .woi-emoji-grid button:is(:hover,:focus-visible,:active,[data-loupe]) > span {scale:1.24!important}
   @media(prefers-reduced-motion:reduce) {
     :is(.woi-auth-submit,.woi-auth-switch button,.woi-welcome-button,.rxFace svg,.woi-emoji-toggle svg,button > span) {transition:none!important}
   }

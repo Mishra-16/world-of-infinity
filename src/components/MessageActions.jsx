@@ -1,3 +1,4 @@
+import LensField from './LensField'
 import VoiceNote from './VoiceNote'
 import { useChatMedia } from './useChatMedia'
 import { activeChatEditor } from './ChatInteraction'
@@ -34,12 +35,10 @@ function ReactionPicker({ onPick, disabled }) {
 
   return (
     <>
-      <div className="woi-reaction-search">
-        <Icon name="search" size={19} />
+      <LensField className="woi-reaction-search" onClear={() => setQuery('')}>
         <input type="search" aria-label="Search reactions" placeholder="Search emojis..." value={query}
           onChange={e => setQuery(e.target.value)} />
-        {query && <button type="button" aria-label="Clear search" onClick={() => setQuery('')}>×</button>}
-      </div>
+      </LensField>
       <div className="woi-reaction-categories">
         {groups.map(([name], i) => (
           <button type="button" key={name} title={name} aria-label={name}
@@ -64,7 +63,7 @@ function ActionIcon({ name }) {
     layoutPhoto: <><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="9" r="1.5"/><path d="m4 17 5-5 3 3 3-3 5 5"/></>,
     copy: <><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></>,
     react: <><circle cx="12" cy="12" r="9"/><path d="M8 14a4 4 0 0 0 8 0M9 9h.01M15 9h.01"/></>,
-    forward: <path d="m15 6 6 6-6 6m6-6H10a6 6 0 0 0-6 6"/>,
+    forward: <path d="M2 19q0-9 9-9h3m-5-5 5 5-5 5m7-10 5 5-5 5"/>,
     edit: <><path d="m14 5 5 5M4 20l1-5L16 4a2 2 0 0 1 4 4L9 19z"/></>,
     delete: <><path d="M3 6h18M9 6V3h6v3M5 6l1 14h12l1-14M10 10v6M14 10v6"/></>,
     pin: <><path d="m15 3 6 6-4 1-4 4v4l-2 2-3-5-5-3 2-2h4l4-4z"/><path d="m8 16-5 5"/></>,
@@ -95,7 +94,7 @@ export function splitReply(value) {
 }
 
 
-function QuoteCard({ parts, userId, jump = false, onVisit }) {
+function QuoteCard({ parts, userId, messages, jump = false, onVisit }) {
   const [notice, setNotice] = useState('')
   const timer = useRef(null)
   useEffect(() => () => clearTimeout(timer.current), [])
@@ -112,14 +111,20 @@ function QuoteCard({ parts, userId, jump = false, onVisit }) {
 
   if (!parts.quote) return null
 
+  // Resolve only visible originals from this conversation, never a URL from quoted text.
+  const media = parts.originalId && messages?.find(message =>
+    message.attachment && !message.hidden && !message.deletedAt &&
+    String(message.id) === String(parts.originalId) &&
+    String(message.senderId) === String(parts.senderId)
+  )
   if (!parts.originalId) {
     jump = false
   }
   return (
-    <div className="woi-quote-card" data-mine={String(parts.senderId) === String(userId)}
+    <div className="woi-quote-card" data-media-quote={media ? true : undefined} data-mine={String(parts.senderId) === String(userId)}
       role={jump ? 'button' : undefined}
       tabIndex={jump ? 0 : undefined}
-      title={jump ? 'Go to original message' : undefined}
+      aria-label={jump ? 'Go to original message: ' + parts.quote : undefined}
       onClick={jump ? visit : undefined}
       onKeyDown={jump ? event => {
         if (event.key === 'Enter' || event.key === ' ') {
@@ -127,6 +132,7 @@ function QuoteCard({ parts, userId, jump = false, onVisit }) {
           visit(event)
         }
       } : undefined}>
+      {media && <ReplyMedia key={media.id} item={media} />}
       <strong>{parts.senderId != null && String(parts.senderId) === String(userId) ? 'You' : parts.sender || 'Quoted message'}</strong>
       <span>{parts.quote}</span>
       {notice && <small role="status">{notice}</small>}
@@ -142,9 +148,10 @@ export function useReplyDraft(conversationId) {
     originalId: active.originalId, senderId: active.senderId, sender: active.sender, text: quote,
   }) + ']\n\n' : ''
   return {
-    quote, prefix, mine: active?.mine, sender: active?.label || '',
+    quote, prefix, media: active?.media, mine: active?.mine, sender: active?.label || '',
     originalId: active?.originalId, senderId: active?.senderId,
     select: (item, userId) => setReply({
+      media: item.attachment && !item.hidden ? item : null,
       conversationId, originalId: item.id, mine: String(item.senderId) === String(userId),
       senderId: item.senderId,
       sender: String(item.sender || 'Message').slice(0, 150),
@@ -153,6 +160,19 @@ export function useReplyDraft(conversationId) {
     }),
     clear: () => setReply(null),
   }
+}
+
+export function ReplyMedia({ item }) {
+  const { url } = useChatMedia(item.groupId == null ? 'personal' : 'group', item, { eager: true })
+  return <span className="replyMedia" aria-hidden="true">
+    {item.attachment.kind === 'audio' ? (
+      <svg width="30" height="24" viewBox="0 0 30 24" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+        <path d="M3 10v4 M7 6v12 M11 3v18 M15 8v8 M19 5v14 M23 7v10 M27 10v4" />
+      </svg>
+    ) : item.attachment.kind === 'video' ? (
+      <>{url && <video muted playsInline preload="metadata" src={url + '#t=0.1'} />}<b>▶</b></>
+    ) : url ? <img src={url} alt="" /> : '▧'}
+  </span>
 }
 
 export function ReplyPreview({ reply, onVisit }) {
@@ -167,6 +187,7 @@ export function ReplyPreview({ reply, onVisit }) {
 
   return (
     <div className="woi-reply-preview woi-reply-composer-card" data-mine={reply.mine}>
+      {reply.media && <ReplyMedia key={reply.originalId} item={reply.media} />}
       <div role="button" tabIndex={0} className="woi-visit-original"
         aria-label={`Go to original message from ${reply.sender}: ${reply.quote}`}
         onPointerDown={keepComposerFocus}
@@ -474,8 +495,10 @@ export default function MessageActions({
   function startSwipe(e) {
     if (!e.isPrimary || e.button !== 0 || !e.currentTarget.contains(e.target)) return
     blockTap.current = 0
+    // Keep native playback, seek controls and other actions independent of reply.
+    if (e.target.matches('video') && e.clientY >= e.target.getBoundingClientRect().bottom - 42) return
     if (!swipeOK || e.target.closest(
-      'button,a,input,textarea,select,video,audio,dialog,[role="button"]:not(.woi-quote-card),[contenteditable]'
+      'button,a,input,textarea,select,audio,dialog,[role="button"]:not(.woi-quote-card):not(img),[contenteditable]'
     )) return
     if (window.getSelection()?.toString() && e.currentTarget.contains(window.getSelection()?.anchorNode)) return
     swipe.current = {
@@ -518,7 +541,7 @@ export default function MessageActions({
     const dx = e.clientX - s.x
     const dy = Math.abs(e.clientY - s.y)
     // Fast flicks can end before the first pointermove reaches React.
-    if (!s.active && !(s.touch && e.type === 'pointerup' &&
+    if (!s.active && !(e.type === 'pointerup' &&
         dx >= s.threshold && dx > dy)) return
     const el = e.currentTarget
     el.classList.remove('woiDragging', 'woiReady')
@@ -529,13 +552,13 @@ export default function MessageActions({
   }
 
   function reply() {
-    const field = buttonRef.current?.closest('.woi-chat-window')?.querySelector('.woi-message-textarea')
+    const chatWindow = buttonRef.current?.closest('.woi-chat-window')
     // Commit the preview before Safari measures the focused input.
     flushSync(() => {
       onReply(item, userId)
       close()
     })
-    field?.focus({ preventScroll: true })
+    chatWindow?.querySelector('.woi-message-textarea')?.focus({ preventScroll: true })
   }
 
   async function copy() {
@@ -627,7 +650,7 @@ export default function MessageActions({
 
       {mode === 'picker' && <>
         <div className="woi-action-heading"><strong>Choose reaction</strong>
-          <button type="button" disabled={busy} onClick={() => open()} aria-label="Back to actions">×</button>
+          <button data-dismiss="" type="button" disabled={busy} onClick={() => open()} aria-label="Back to actions">×</button>
         </div>
         <ReactionPicker disabled={busy || !available} onPick={react}/>
       </>}
@@ -643,7 +666,7 @@ export default function MessageActions({
 
           <div className="woi-edit-preview">
             <div className="woi-edit-preview-bubble">
-              <QuoteCard parts={messageParts} userId={userId}/>
+              <QuoteCard messages={messages} parts={messageParts} userId={userId}/>
               <p>{messageParts.body}</p>
               <small>{item.time}</small>
             </div>
@@ -686,7 +709,7 @@ export default function MessageActions({
             </div>
           </>}
           <div className="woi-dialog-buttons">
-            <button type="button" className="woi-action-option" disabled={busy} onClick={() => close(true)}>Cancel</button>
+            <button data-dismiss="" type="button" className="woi-action-option" disabled={busy} onClick={() => close(true)}>Cancel</button>
             <button type="button" className="woi-action-option woi-action-primary" disabled={busy || !available}
               onClick={() => perform(() => mode === 'pin' ? pinState.setPin(item.id, pinDuration) : pinState.unpin(item.id))}>
               {mode === 'pin' ? 'Pin' : 'Unpin'}
@@ -709,7 +732,7 @@ export default function MessageActions({
               onClick={() => run({action:'delete_everyone'})}>
               <ActionIcon name="delete"/> Delete for everyone
             </button>}
-            <button type="button" className="woi-action-option" disabled={busy}
+            <button data-dismiss="" type="button" className="woi-action-option" disabled={busy}
               onClick={() => close(true)}>Cancel</button>
           </div>
         </>
@@ -724,17 +747,14 @@ export default function MessageActions({
               aria-label="Cancel forwarding" onClick={() => close(true)}><Icon name="close" size={20}/></button>
           </header>
           <div className="woi-forward-preview">
-            <QuoteCard parts={messageParts} userId={userId}/>
+            <QuoteCard messages={messages} parts={messageParts} userId={userId}/>
             <p>{messageParts.body}</p>
           </div>
 
-          <div className="woi-reaction-search">
-            <Icon name="search" size={19}/>
+          <LensField className="woi-reaction-search" onClear={() => setRecipientQuery('')}>
             <input type="search" aria-label="Search friends or groups" placeholder="Search friends or groups..."
               value={recipientQuery} disabled={busy} onChange={e=>setRecipientQuery(e.target.value)}/>
-            {recipientQuery && <button type="button" aria-label="Clear search" disabled={busy}
-              onClick={()=>setRecipientQuery('')}>×</button>}
-          </div>
+          </LensField>
 
           <div className="woi-forward-list">
             {visibleTargets.map(t => {
@@ -754,7 +774,7 @@ export default function MessageActions({
 
           {target && <p className="woi-forward-selected">Selected: {target.label}</p>}
           <div className="woi-dialog-buttons">
-            <button type="button" className="woi-action-option" disabled={busy}
+            <button data-dismiss="" type="button" className="woi-action-option" disabled={busy}
               onClick={()=>close(true)}>Cancel</button>
             <button type="button" className="woi-action-option woi-action-primary" disabled={busy || !target || !available}
               onClick={()=>perform(async()=>{
@@ -822,7 +842,8 @@ export default function MessageActions({
       {swipeOK && <span className="woiSwipeIcon" aria-hidden="true">
         <ActionIcon name="reply"/>
       </span>}
-      {available && <QuoteCard parts={messageParts} userId={userId} jump={!selecting && !mode} onVisit={onVisit}/>}
+      {available && item.forwarded && <small className="forwardTag"><ActionIcon name="forward"/> Forwarded</small>}
+      {available && <QuoteCard messages={messages} parts={messageParts} userId={userId} jump={!selecting && !mode} onVisit={onVisit}/>}
       {available && item.attachment && !item.hidden && (
         
         <MediaViewer
@@ -836,6 +857,7 @@ export default function MessageActions({
               open(pinState?.pin?.message_id === item.id ? 'unpin' : 'pin')
             },
             Forward: () => {
+              if (forwardSelection) return forwardSelection.start(item.id)
               setTargetKey('')
               setRecipientQuery('')
               open('forward')
@@ -947,10 +969,19 @@ function ChatAttachment({ item, selecting, recent }) {
   const kind = item.attachment.kind
   const chat = item.groupId == null ? 'personal' : 'group'
   const ref = useRef(null)
-  const eager = useRef(recent)
-  const { url, error, slow } = useChatMedia(chat, item, {
-    eager: eager.current, viewportRef: ref, attempt,
+  const [eager] = useState(recent)
+  const { url, error } = useChatMedia(chat, item, {
+    eager, viewportRef: ref, attempt,
   })
+
+  function fitMedia(event) {
+    const media = event.currentTarget
+    const width = media.videoWidth || media.naturalWidth
+    const height = media.videoHeight || media.naturalHeight
+    if (!height || !width || media.closest('.photoTiles')) return
+    const bubble = media.closest('.woi-message-bubble')
+    bubble?.style.setProperty('--media-ratio', String(width / height))
+  }
 
   const style = {
     width: '100%',
@@ -963,6 +994,8 @@ function ChatAttachment({ item, selecting, recent }) {
 
     <div
       ref={ref}
+      data-preview-kind={kind}
+      className={kind === 'video' && url && !selecting ? 'swipeVideo' : undefined}
       style={{
         gridColumn: '1 / -1',
         width: 'min(54vw, 320px)',
@@ -976,6 +1009,11 @@ function ChatAttachment({ item, selecting, recent }) {
 
       onClick={e => {
         if (!selecting) e.stopPropagation()
+        if (!selecting && kind === 'video' && e.target === e.currentTarget) {
+          const video = e.currentTarget.querySelector('video')
+          if (video?.paused) video.play().catch(() => {})
+          else video?.pause()
+        }
       }}
     >
 
@@ -991,7 +1029,7 @@ function ChatAttachment({ item, selecting, recent }) {
       ) : !url ? (
 
         <span className="woi-media-placeholder" role="status">
-          {slow ? `Loading ${item.mediaLabel?.toLowerCase() || 'media'}…` : item.mediaLabel}
+          {item.mediaLabel}
         </span>
 
       ) : kind === 'image' ? (
@@ -999,11 +1037,13 @@ function ChatAttachment({ item, selecting, recent }) {
         <img
           src={url}
           style={style}
+          onLoad={fitMedia}
           decoding="auto"
-          fetchPriority={eager.current ? 'high' : 'auto'}
+          fetchPriority={eager ? 'high' : 'auto'}
           role={selecting ? undefined : 'button'}
           tabIndex={selecting ? undefined : 0}
           aria-label={selecting ? undefined : 'Open photo'}
+          draggable={false}
           alt="Shared photo"
         />
 
@@ -1017,7 +1057,8 @@ function ChatAttachment({ item, selecting, recent }) {
           src={url}
           controls
           playsInline
-          preload="metadata"
+          onLoadedMetadata={fitMedia}
+          preload={eager ? "auto" : "metadata"}
           style={style}
         />
 

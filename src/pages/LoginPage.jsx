@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { authAPI } from '../services/api'
 
 import InfinityJewel from '../components/InfinityJewel'
-import logo from '../assets/infinity-logo.png'
+import logo from '../assets/brand-small.webp?inline'
 
 import './LoginPage.css'
 
@@ -118,7 +118,10 @@ function LoginPage({ onLogin }) {
       method:'HEAD', credentials:'omit', signal:AbortSignal.timeout?.(75000)
     }).catch(() => {})
   }, [])
-  const [isSignup, setIsSignup] = useState(false)
+  const [isSignup, setIsSignup] = useState(() => history.state?.signup === true)
+  useEffect(() => {
+    history.replaceState({ ...history.state, signup: isSignup }, '')
+  }, [isSignup])
 
   const [identifier, setIdentifier] = useState('')
   const [password, setPassword] = useState('')
@@ -129,11 +132,33 @@ function LoginPage({ onLogin }) {
   const [notice, setNotice] = useState('')
   const [buttonPulse, setButtonPulse] = useState(false)
 
+  const key = isSignup ? 'signupRetry' : 'loginRetry'
+  const [deadlines, setDeadlines] = useState(() => {
+    try {
+      return {loginRetry:Number(sessionStorage.loginRetry), signupRetry:Number(sessionStorage.signupRetry)}
+    } catch { return {} }
+  })
+  const [now, setNow] = useState(Date.now)
+  const deadline = deadlines[key] || 0
+  const seconds = Math.max(0, Math.ceil((deadline - now) / 1000))
+  const blocked = seconds > 0
+  useEffect(() => {
+    if (!blocked) return
+    const tick = () => setNow(Date.now())
+    tick()
+    const timer = setInterval(tick, 250)
+    document.addEventListener('visibilitychange', tick)
+    return () => {
+      clearInterval(timer)
+      document.removeEventListener('visibilitychange', tick)
+    }
+  }, [blocked, deadline])
+
   async function handleSubmit(e) {
     void unlockMessageSound()
     e.preventDefault()
 
-    if (isLoading) return
+    if (isLoading || blocked) return
 
     const newErrors = {}
     const cleanIdentifier = identifier.replace(/[\u200B-\u200F\u2060\uFEFF]/g, '').trim()
@@ -211,6 +236,17 @@ function LoginPage({ onLogin }) {
 
     } catch (error) {
       const data = error.data || {}
+      if (error.status === 429) {
+        const delay = error.retrySeconds || Number(String(data.detail).match(/(\d+)\s*seconds?/i)?.[1])
+        if (delay > 0) {
+          const start = Date.now()
+          const until = start + delay * 1000
+          try { sessionStorage.setItem(key, String(until)) } catch { /* Keep in memory. */ }
+          setNow(start)
+          setDeadlines(old => ({...old, [key]:until}))
+          return
+        }
+      }
 
       const getMessage = (value) =>
         Array.isArray(value) ? value.join(' ') : value
@@ -356,7 +392,7 @@ function LoginPage({ onLogin }) {
             <input type="checkbox" checked={remember} onChange={e => setRemember(e.target.checked)} />
             Keep me signed in on this device
           </label>}
-          <FieldError message={errors.general} />
+          <FieldError message={blocked ? `Too many attempts. Try again in ${seconds} second${seconds === 1 ? '' : 's'}.` : errors.general} />
 
           {notice && (
             <small className="woi-auth-notice" role="status">
@@ -369,7 +405,7 @@ function LoginPage({ onLogin }) {
               `woi-auth-submit ${buttonPulse ? 'woi-auth-pulse' : ''}`
             }
             type="submit"
-            disabled={isLoading}
+            disabled={isLoading || blocked}
             onClick={() => setButtonPulse(true)}
             onAnimationEnd={() => setButtonPulse(false)}
           >

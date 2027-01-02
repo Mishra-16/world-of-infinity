@@ -1,3 +1,10 @@
+import accountArt from '../assets/wall-walnut.webp'
+import profileArt from '../assets/wall-silk.webp'
+import settingsArt from '../assets/wall-obsidian.webp'
+import overviewArt from '../assets/amber-overview.webp'
+import friendsArt from '../assets/amber-friends.webp'
+import adminArt from '../assets/amber-admin.webp'
+import LensField from '../components/LensField'
 import { readLocation, rememberLocation } from '../services/dashboardLocation'
 import { clearConversation, applyClearedHistory } from '../services/clearConversation'
 import { useState, useEffect, useRef, useCallback, useMemo, useEffectEvent } from 'react'
@@ -11,6 +18,7 @@ import UserCard from '../components/UserCard'
 
 import AdminApprovalsPage from './AdminApprovalsPage'
 import MessagesPage from './MessagesPage'
+import AvatarContent from '../components/AvatarContent'
 import GroupsPage from './GroupsPage'
 import GroupChatPage from './GroupChatPage'
 import SettingsPage from './SettingsPage'
@@ -66,6 +74,7 @@ function formatPersonalMessage(item) {
     id: item.id,
     text: item.content,
     attachment: item.attachment,
+    forwarded: item.is_forwarded, album: item.album_id,
     mediaLabel: ({
       image: 'Photo',
       audio: 'Voice message',
@@ -139,6 +148,7 @@ function formatGroupMessage(item) {
 
     text: item.content,
     attachment: item.attachment,
+    forwarded: item.is_forwarded, album: item.album_id,
     mediaLabel: ({
       image: 'Photo',
       audio: 'Voice message',
@@ -311,6 +321,20 @@ function DashboardPage({
 
   const userId = currentUser.id
 
+  // Warm only the permitted wallpapers, without inserting image overlays.
+  useEffect(() => {
+    const files = [overviewArt, friendsArt, accountArt, profileArt, settingsArt]
+    if (isAdmin) files.push(adminArt)
+    const images = files.map(url => {
+      const image = new Image()
+      image.fetchPriority = 'low'
+      image.src = url
+      image.decode?.().catch(() => {})
+      return image
+    })
+    return () => { images.length = 0 }
+  }, [isAdmin])
+
   const [initialLocation] = useState(() => readLocation(userId, isAdmin))
   const [activePage, setActivePage] = useState(initialLocation.page)
   const [searchQuery, setSearchQuery] = useState('')
@@ -372,6 +396,7 @@ function DashboardPage({
     }
   }, [])
 
+  const [pinCache, setPinCache] = useState({})
   const [selectedFriendId, setSelectedFriendId] = useState(initialLocation.friend)
 
   const [isTabVisible, setIsTabVisible] = useState(
@@ -381,6 +406,12 @@ function DashboardPage({
   const [groups, setGroups] = useState([])
   const [selectedGroupId, setSelectedGroupId] = useState(initialLocation.group)
   useEffect(() => {
+    if (activePage !== 'Groups' || selectedGroupId != null) {
+      if (history.state?.groupView) history.replaceState({ ...history.state, groupView: null }, '')
+    }
+    if (activePage !== 'Your Profile' && history.state?.profileDraft) {
+      history.replaceState({...history.state, profileDraft:null}, '')
+    }
     rememberLocation(userId, activePage, selectedFriendId, selectedGroupId)
   }, [userId, activePage, selectedFriendId, selectedGroupId])
   const [groupConversations, setGroupConversations] = useState({})
@@ -430,13 +461,32 @@ function DashboardPage({
     const timer = setTimeout(() => {
       void warm()
       void warm()
-    }, 100)
+    }, 0)
     return () => {
       clearTimeout(timer)
       controller.abort()
     }
   }, [userId, recentMediaKey, isTabVisible])
 
+
+  const previewJob = useRef(null)
+  useEffect(() => () => previewJob.current?.abort(), [userId, activePage])
+
+  function warmRow(kind, id) {
+    if (navigator.connection?.saveData || ['slow-2g','2g'].includes(navigator.connection?.effectiveType)) return
+    const rows = (kind === 'group' ? groupConversations : conversations)[id]
+    if (!rows?.length) return
+    previewJob.current?.abort()
+    const job = new AbortController()
+    previewJob.current = job
+    const batch = { [id]: rows }
+    const files = recentMediaCandidates(kind === 'personal' ? batch : {}, kind === 'group' ? batch : {}, kind, id)
+    for (const file of files.slice(0, 2)) {
+      if (readChatMedia(userId, kind, file.id, file.type)) continue
+      void loadChatMedia(userId, kind, file.id, file.type, job.signal, messageAttachmentAPI.get)
+        .catch(() => {}) // Opening the chat provides the normal retry UI.
+    }
+  }
 
   function navigateToPage(page) {
   if (page === 'Groups') {
@@ -507,13 +557,13 @@ function DashboardPage({
           })
         }
       }
-    }, 180)
+    }, 120)
 
     return () => {
       cancelled = true
       clearTimeout(timer)
     }
-  }, [lookup])
+  }, [lookup, activePage])
 
   function normalizeUser(user) {
   return {
@@ -540,7 +590,13 @@ function DashboardPage({
       try {
         const [requests, friends, approvals] = await Promise.all([
           friendshipAPI.getRequests(),
-          friendshipAPI.getFriends(),
+          friendshipAPI.getFriends().then(list => {
+            if (!cancelled && Array.isArray(list)) {
+              setFriendshipData(old => ({...old, friends:list}))
+              setFriendsReady(true)
+            }
+            return list
+          }),
 
           isAdmin
             ? friendshipAPI.getPendingApprovals()
@@ -576,6 +632,20 @@ function DashboardPage({
 
   const approvedFriends =
     friendshipData.friends.map(normalizeUser)
+
+  // Warm a bounded set of portraits before opening a conversation.
+  const portraits = JSON.stringify([...new Set([
+    ...approvedFriends.map(friend => friend.avatarUrl),
+    ...groups.flatMap(group => group.memberDetails.map(member => member.avatarUrl)),
+  ].filter(Boolean))].slice(0, 20))
+  useEffect(() => {
+    if (navigator.connection?.saveData) return
+    for (const url of JSON.parse(portraits)) {
+      const image = new Image()
+      image.fetchPriority = 'auto'
+      image.src = url
+    }
+  }, [portraits])
 
   const sentRequests = friendshipData.requests
     .filter(
@@ -953,7 +1023,8 @@ if (event.type === 'friendship_update') {
     }
   }, [userId, refreshUnreadCount])
 
-  const inChat = activePage === 'Messages' || (activePage === 'Groups' && selectedGroupId != null)
+  const inChat = (activePage === 'Messages' && selectedFriendId != null) ||
+    (activePage === 'Groups' && selectedGroupId != null)
   useEffect(() => {
     function report() {
       socketRef.current?.send({ type: 'chat_activity', active: inChat && !document.hidden && document.hasFocus() })
@@ -1239,11 +1310,19 @@ if (event.type === 'friendship_update') {
     }
   }
 
+  function recentActivity(rows) {
+    const latest = (rows || []).reduce((time, row) =>
+      row.hidden || row.deletedAt ? time : Math.max(time, Date.parse(row.createdAt) || 0), 0)
+    return latest
+  }
+
   const forwardTargets = [
   ...approvedFriends.map(friend => ({
     kind: 'personal',
     id: friend.id,
     label: friend.displayName || friend.username,
+    username: friend.username, avatar: friend.avatarUrl,
+    recent: recentActivity(conversations[friend.id]),
   })),
 
   ...groups
@@ -1251,12 +1330,19 @@ if (event.type === 'friendship_update') {
     .map(group => ({
       kind: 'group',
       id: group.id,
-      label: group.name,
+      label: group.name, recent: recentActivity(groupConversations[group.id]),
     })),
 ]
 
 
-async function handleMediaSend(kind, id, file, type, caption) {
+  // Use the same activity timestamps for the lists and the recipient picker.
+  const activity = new Map(forwardTargets.map(t => [t.kind + ':' + t.id, t.recent]))
+  function newestFirst(rows, kind) {
+    const time = row => activity.get(kind + ':' + row.id) || 0
+    return [...rows].sort((a,b) => time(b) - time(a))
+  }
+
+async function handleMediaSend(kind, id, file, type, caption, meta) {
 
     const personal = kind === 'personal'
 
@@ -1268,7 +1354,7 @@ async function handleMediaSend(kind, id, file, type, caption) {
       id,
       file,
       type,
-      caption
+      caption, meta
     )
 
     const update = personal
@@ -1291,7 +1377,20 @@ async function handleMediaSend(kind, id, file, type, caption) {
     return true
   }
 
-  async function handleForwardMessage(target, text, source) {
+  function openForwardedChat(target) {
+    setSearchQuery('')
+    if (target.kind === 'group') {
+      setSelectedGroupId(target.id)
+      setActivePage('Groups')
+      handleLoadGroupConversation(target.id)
+    } else {
+      setSelectedFriendId(target.id)
+      setActivePage('Messages')
+      handleLoadConversation(target.id)
+    }
+  }
+
+  async function handleForwardMessage(target, text, source, album) {
 
     if (source?.attachment) {
 
@@ -1305,12 +1404,12 @@ async function handleMediaSend(kind, id, file, type, caption) {
         target.id,
         file,
         source.attachment.kind,
-        text
+        text, { forwarded: true, album }
       )
     }
   return target.kind === 'personal'
-    ? handleSendMessage(target.id, text)
-    : handleSendGroupMessage(target.id, text)
+    ? handleSendMessage(target.id, text, Boolean(source))
+    : handleSendGroupMessage(target.id, text, Boolean(source))
 }
 
   async function handleClearConversation(kind, conversationId) {
@@ -1378,7 +1477,7 @@ async function handleMediaSend(kind, id, file, type, caption) {
   }
 
   // Send personal message
-  async function handleSendMessage(targetUserId, messageText) {
+  async function handleSendMessage(targetUserId, messageText, forwarded = false) {
     const cleanMessage = messageText.trim()
 
     const friend = approvedFriends.find(
@@ -1399,7 +1498,7 @@ async function handleMediaSend(kind, id, file, type, caption) {
     try {
       const item = await messagingAPI.sendMessage(
         friend.id,
-        cleanMessage
+        cleanMessage, forwarded
       )
 
       const newMessage = formatPersonalMessage(item)
@@ -1648,7 +1747,7 @@ async function handleMediaSend(kind, id, file, type, caption) {
   }
 
   // Send group message
-  async function handleSendGroupMessage(groupId, messageText) {
+  async function handleSendGroupMessage(groupId, messageText, forwarded = false) {
     const cleanMessage = messageText.trim()
 
     if (!cleanMessage || cleanMessage.length > 2000) {
@@ -1671,7 +1770,7 @@ async function handleMediaSend(kind, id, file, type, caption) {
     try {
       const item = await groupAPI.sendMessage(
         groupId,
-        cleanMessage
+        cleanMessage, forwarded
       )
 
       const newMessage = formatGroupMessage(item)
@@ -1767,35 +1866,21 @@ async function handleMediaSend(kind, id, file, type, caption) {
               <div className="find-people-heading">
                 <span className="section-label">World of Infinity</span>
                 <h1>Find people</h1>
-                <p>Enter a username to find someone and send a friend request.</p>
+                <p>Search by username, name or full email address.</p>
               </div>
 
-              <div className="find-people-search">
-
-                <Icon name="search" size={21} />
-
+              <LensField className="find-people-search" onClear={() => setSearchQuery('')}>
                 <input
                   type="search"
                   spellCheck={false} autoCapitalize="none"
-                  placeholder="Search by username..."
+                  placeholder="Username, name or email"
                   value={searchQuery}
                   onChange={(e) =>
                     setSearchQuery(e.target.value)
                   }
-                  aria-label="Search users by username"
+                  aria-label="Search by username, name or email"
                 />
-
-                {searchQuery && (
-                  <button
-                    type="button"
-                    className="find-people-clear directoryClear" aria-label="Clear search"
-                    onClick={() => setSearchQuery('')}
-                  >
-                    <Icon name="close" size={18} />
-                  </button>
-                )}
-
-              </div>
+              </LensField>
 
               {lookup ? (
 
@@ -1810,7 +1895,8 @@ async function handleMediaSend(kind, id, file, type, caption) {
                     </span>
                   </div>
 
-                  {waiting ? null : filteredUsers.length > 0 ? (
+                  <div className="directoryResults" aria-busy={waiting}>
+                  {filteredUsers.length > 0 ? (
 
                     <div className="user-results-grid">
 
@@ -1837,23 +1923,21 @@ async function handleMediaSend(kind, id, file, type, caption) {
 
                       <Icon name="search" size={30} />
 
-                      <h3>{searchError || 'No users found'}</h3>
+                      <h3>{waiting ? 'Searching…' : searchError || 'No users found'}</h3>
 
-                      {!searchError && <p>Check the spelling or try another username.</p>}
+                      {!waiting && !searchError && <p>Check the spelling or enter the full email address.</p>}
 
                     </div>
 
                   )}
-
+                  </div>
                 </>
-
               ) : (
-
                 <button type="button" className="directoryFriends"
                   onClick={() => { setSearchQuery(''); navigateToPage('Friends') }}>
                   <Icon name="users" size={22} />
                   <span>View friends and requests</span>
-                  <Icon name="arrow" size={20} />
+                  <span className="friendsArrow"><Icon name="arrow" size={20} /></span>
                 </button>
 
               )}
@@ -1936,6 +2020,7 @@ async function handleMediaSend(kind, id, file, type, caption) {
                 }
                 forwardTargets={forwardTargets}
                 onMediaSend={handleMediaSend} onForward={handleForwardMessage}
+                onForwardComplete={openForwardedChat} pinCache={pinCache} setPinCache={setPinCache}
                 approvedFriends={approvedFriends}
                 onAddMember={handleAddGroupMember}
                 onRemoveMember={handleRemoveGroupMember}
@@ -1948,9 +2033,9 @@ async function handleMediaSend(kind, id, file, type, caption) {
 
             ) : (
 
-              <GroupsPage
+              <GroupsPage userId={userId} onPreview={warmRow}
                 approvedFriends={approvedFriends}
-                groups={groups}
+                groups={newestFirst(groups, 'group')}
                 onCreateGroup={handleCreateGroup}
                 onOpenGroup={(groupId) => {
                   setSelectedGroupId(groupId)
@@ -1962,16 +2047,17 @@ async function handleMediaSend(kind, id, file, type, caption) {
 
           ) : activePage === 'Messages' ? (
 
-            <MessagesPage
+            <MessagesPage onPreview={warmRow}
                 onClearChat={handleClearConversation}
               userId={userId}
-              approvedFriends={approvedFriends}
+              approvedFriends={newestFirst(approvedFriends, 'personal')}
               conversations={conversations}
               selectedFriendId={selectedFriendId}
               setSelectedFriendId={setSelectedFriendId}
               onSendMessage={handleSendMessage}
               forwardTargets={forwardTargets}
               onMediaSend={handleMediaSend} onForward={handleForwardMessage}
+                onForwardComplete={openForwardedChat} pinCache={pinCache} setPinCache={setPinCache}
               onMessageAction={(id, payload) =>
                 handleMessageAction('personal', id, payload)
               }
@@ -2105,7 +2191,7 @@ async function handleMediaSend(kind, id, file, type, caption) {
             }
             onClick={() => setActivePage('Account')}
           >
-            {username.charAt(0).toUpperCase()}
+            <AvatarContent user={{ username, avatarUrl: getProfilePictureUrl(currentUser.profile_picture) }} />
           </button>
 
         </div>

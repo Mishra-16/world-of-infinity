@@ -56,10 +56,45 @@ body .woiHoldShade [data-walnut-menu][data-lift] > :is(.woi-action-list,.woi-qui
 #infinity-dashboard .woi-chat-history .woi-message-bubble[data-reply-target] {
   outline:2px solid #ffd797!important;box-shadow:0 0 14px #ffcc82b0,inset 0 0 0 3px #cc844c!important;
 }
-/* The composer remains one form. Its glass ends before the right-hand control. */
-#infinity-dashboard .woi-chat-window form.woi-chat-composer:has(.gemTools):not([data-forwarding]) {
+#infinity-dashboard .woi-chat-window {
   --action-size:clamp(40px,5vw,46px);
   --rail:calc(var(--action-size) + 8px);
+}
+@layer fieldControls {
+  #infinity-dashboard .woi-chat-window .woi-reply-composer-card {
+    box-sizing:border-box!important;
+    width:calc(100% - 2 * var(--rail))!important;
+    align-self:center!important;
+    margin:0 auto 6px!important;
+    min-width:0!important;
+    padding:7px 8px 7px 16px!important;
+    gap:6px!important;
+  }
+  #infinity-dashboard .woi-quote-card[data-media-quote] {
+    display:grid!important;
+    grid-template-columns:38px minmax(0,1fr)!important;
+    align-items:center!important;
+    gap:3px 8px!important;
+    min-width:min(148px,100%)!important;
+  }
+  #infinity-dashboard .woi-quote-card[data-media-quote] > .replyMedia {
+    grid-row:1 / 3;
+    position:relative;
+    display:grid!important;
+    place-items:center;
+    width:38px!important;
+    height:38px!important;
+    overflow:hidden;
+    border-radius:8px;
+    pointer-events:none;
+  }
+  #infinity-dashboard .woi-quote-card[data-media-quote] > strong {
+    min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  #infinity-dashboard .woi-quote-card[data-media-quote] > small {grid-column:1 / -1}
+}
+/* The composer remains one form. Its glass ends before the right-hand control. */
+#infinity-dashboard .woi-chat-window form.woi-chat-composer:has(.gemTools):not([data-forwarding]) {
   position:relative!important;display:flex!important;align-items:center!important;
   box-sizing:border-box!important;min-height:48px!important;gap:4px!important;
   padding:2px calc(var(--rail) + 10px) 2px calc(var(--rail) + 4px)!important;

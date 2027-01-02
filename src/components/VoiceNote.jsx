@@ -33,7 +33,7 @@ export default function VoiceNote({ url, sender }) {
   const ready = Number.isFinite(duration) && duration > 0
   if (fallback) return <audio controls src={url} style={{width:'100%',minWidth:0}}/>
   return <div className="woiVoiceNote">
-    <audio ref={player} src={url} preload="metadata" hidden
+    <audio ref={player} src={url} preload="auto" hidden
       onDurationChange={e=>setDuration(e.currentTarget.duration)}
       onLoadedMetadata={e=>setDuration(e.currentTarget.duration)}
       onPlay={e=>{setPlaying(true); void analyse(e.currentTarget)}}

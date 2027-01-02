@@ -192,7 +192,7 @@ function Slide({ item, kind, userId, run, close }) {
   const [retry, setRetry] = useState(0)
 
   const photo = item.attachment.kind === "image"
-  const { url, error: failed, slow } = useChatMedia(kind, item, { eager: true, attempt: retry })
+  const { url, error: failed } = useChatMedia(kind, item, { eager: true, attempt: retry })
   const error = displayError || (failed ? "Unable to load media." : "")
 
   useEffect(() => {
@@ -231,7 +231,7 @@ function Slide({ item, kind, userId, run, close }) {
           </div>
         ) : !url ? (
           <div role="status" className="mvLoading">
-            {slow ? "Loading…" : photo ? "Photo" : "Video"}
+            {photo ? "Photo" : "Video"}
           </div>
         ) : photo ? (
           <img

@@ -59,6 +59,9 @@ class MessageActionFields(models.Model):
         default=0
     )
 
+    is_forwarded = models.BooleanField(default=False)
+    album_id = models.UUIDField(null=True, blank=True)
+
     # Media fields are shared by personal and group messages.
     # Existing text messages retain empty attachment fields.
     attachment = models.FileField(

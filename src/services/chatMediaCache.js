@@ -122,7 +122,7 @@ export function recentMediaCandidates(conversations, groups, activeKind, activeI
       const items = messages.filter(item => !item.hidden && !item.deletedAt &&
         ['image', 'audio', 'video'].includes(item.attachment?.kind) &&
         Number(item.attachment.size) > 0 && Number(item.attachment.size) <= 8 * 1024 * 1024)
-      for (const item of items.slice(active ? -4 : -1)) {
+      for (const item of items.slice(active ? -6 : -1)) {
         all.push({ chat, id: item.id, type: item.attachment.kind,
           size: Number(item.attachment.size), createdAt: item.createdAt, active })
       }

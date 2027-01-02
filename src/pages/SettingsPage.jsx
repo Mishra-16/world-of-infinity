@@ -315,7 +315,7 @@ function SettingsPage({
                     : 'Update password'}
                 </button>
 
-                <button
+                <button data-dismiss=""
                   type="button"
                   className="admin-reject-button"
                   disabled={isSaving}

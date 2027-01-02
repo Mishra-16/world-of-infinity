@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 
 import Icon from '../components/Icon'
-import qMark from '../assets/q-mark.webp'
+import qMark from '../assets/brand-small.webp?inline'
 
 
 import './OverviewPage.css'

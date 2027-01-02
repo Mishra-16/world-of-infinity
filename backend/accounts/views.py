@@ -91,6 +91,15 @@ class CurrentUserView(APIView):
 
     def patch(self, request):
 
+        # A single-column update needs no extra SELECT FOR UPDATE round trip.
+        if set(request.data) == {"about"}:
+            serializer = ProfileUpdateSerializer(
+                request.user, data=request.data, partial=True
+            )
+            serializer.is_valid(raise_exception=True)
+            user = serializer.save()
+            return Response(UserSerializer(user, context={"request": request}).data)
+
         try:
 
             with transaction.atomic():

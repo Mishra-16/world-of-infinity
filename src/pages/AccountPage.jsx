@@ -101,7 +101,7 @@ function AccountPage({ currentUser, onNavigate, onLogout }) {
         <h2 id="logout-title">Confirm logout</h2>
         <p id="logout-description">Are you sure you want to log out of your account?</p>
         <div className="woi-logout-actions">
-          <button type="button" onClick={() => logoutDialogRef.current?.close()}>
+          <button className="neutralCancel" type="button" onClick={() => logoutDialogRef.current?.close()}>
             Cancel
           </button>
           <button type="button" className="woi-confirm-logout" onClick={handleLogout}>

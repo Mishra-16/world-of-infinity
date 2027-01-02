@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import Icon from '../components/Icon'
 
 import InfinityJewel from '../components/InfinityJewel'
-import logo from '../assets/infinity-logo.png'
+import logo from '../assets/brand-small.webp?inline'
 
 import './WelcomePage.css'
 

@@ -42,6 +42,8 @@ class PersonalConversationView(APIView):
         try:
             message = send_personal_message(
                 request.user, friend, data["content"],
+                is_forwarded=data.get("is_forwarded", False),
+                album_id=data.get("album_id"),
                 attachment=data.get("attachment"),
                 attachment_kind=data.get("attachment_kind", ""),
             )
@@ -120,6 +122,8 @@ class GroupConversationView(APIView):
         try:
             message = send_group_message(
                 request.user, group, data["content"],
+                is_forwarded=data.get("is_forwarded", False),
+                album_id=data.get("album_id"),
                 attachment=data.get("attachment"),
                 attachment_kind=data.get("attachment_kind", ""),
             )

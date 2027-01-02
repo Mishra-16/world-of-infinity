@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import AvatarContent from './AvatarContent'
 import infinityLogo from '../assets/infinity-logo.png'
 import './AccountNavigation.css'
 
@@ -19,18 +19,13 @@ function pictureURL(value) {
 }
 
 export function AccountAvatar({ currentUser, className = '' }) {
-  const [failedURL, setFailedURL] = useState('')
   const name = currentUser?.display_name || currentUser?.username || 'User'
   const picture = pictureURL(currentUser?.profile_picture)
 
   return (
     <span className={`woi-preferences-avatar ${className}`}
       role="img" aria-label={`${name}'s profile picture`}>
-      {picture && failedURL !== picture ? (
-        <img src={picture} alt="" onError={() => setFailedURL(picture)} />
-      ) : (
-        name.trim().charAt(0).toUpperCase() || 'U'
-      )}
+      <AvatarContent user={{ displayName:name, avatarUrl:picture }} />
     </span>
   )
 }

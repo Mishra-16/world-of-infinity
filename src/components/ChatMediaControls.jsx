@@ -1,3 +1,4 @@
+import { newAlbum } from './album'
 import { ChatDialog } from './ChatInteraction'
 import LensPreview from './MediaEditor'
 import { useEffect, useRef, useState } from 'react'
@@ -95,6 +96,7 @@ export default function ChatMediaControls({
 
   const rootRef = useRef(null)
   const dialogRef = useRef(null)
+  const batch = useRef(null)
   const galleryRef = useRef(null)
   
   const captureRef = useRef(null)
@@ -279,6 +281,7 @@ export default function ChatMediaControls({
 
     urlRef.current = ''
 
+    batch.current = null
     setDraft(null)
     setMode('')
     setMenu(false)
@@ -326,11 +329,23 @@ export default function ChatMediaControls({
 
     const input = event.target
 
-    const file = input.files?.[0]
+    const files = Array.from(input.files || [])
+    const file = files[0]
+    batch.current = null
 
     input.value = ''
 
     if (!file) return
+    if (files.length > 1) {
+      if (files.some(f => !['image/jpeg','image/png','image/webp'].includes(f.type) || !f.size || f.size > LIMITS.image * 1048576)) {
+        setMenu(false)
+        setDraft(null)
+        setError('For multiple uploads, choose JPEG, PNG or WebP photos up to 10 MB each.')
+        setMode('preview')
+        return
+      }
+      batch.current = { id:newAlbum(), files, next:0 }
+    }
 
     const id = ++generation.current
 
@@ -688,6 +703,19 @@ export default function ChatMediaControls({
     setError('')
 
     try {
+      const queue = batch.current
+      if (queue) {
+        queue.files[0] = draft.file
+        while (queue.next < queue.files.length) {
+          const index = queue.next
+          const ok = await onSend(queue.files[index], 'image', index ? '' : caption.trim(), queue.id, index > 0)
+          if (!ok) throw new Error('Photo upload failed. Retry to continue.')
+          queue.next++
+        }
+        sendLock.current = false
+        close()
+        return
+      }
       const success = await onSend(
         draft.file,
         draft.kind,
@@ -725,6 +753,7 @@ export default function ChatMediaControls({
       <input
         hidden
         ref={galleryRef}
+        multiple
         type="file"
         accept="image/jpeg,image/png,image/webp,video/mp4,.mp4"
         onChange={pick}
@@ -929,7 +958,7 @@ export default function ChatMediaControls({
       <strong>
         {mode === 'camera'
           ? 'Take photo'
-          : TITLES[draft?.kind] || 'Preview'}
+          : batch.current ? batch.current.files.length + ' photos' : TITLES[draft?.kind] || 'Preview'}
       </strong>
 
       <small>
@@ -940,6 +969,9 @@ export default function ChatMediaControls({
 
     </div>
 
+    {draft && batch.current && <div className="batchStrip" aria-label="Photos to send">
+      {batch.current.files.map((file,i) => <PhotoThumb key={i} file={i ? file : draft.file} />)}
+    </div>}
     {mode === 'camera' ? (
 
       <>
@@ -1014,3 +1046,13 @@ export default function ChatMediaControls({
 
 // RELIABLE PHOTO AND VIDEO PREVIEW
 
+
+function PhotoThumb({file}) {
+  const ref = useRef(null)
+  useEffect(() => {
+    const url = URL.createObjectURL(file)
+    ref.current.src = url
+    return () => URL.revokeObjectURL(url)
+  },[file])
+  return <img alt="" ref={ref}/>
+}

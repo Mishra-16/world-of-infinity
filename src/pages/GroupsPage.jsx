@@ -1,4 +1,6 @@
-import { useState } from 'react'
+import LensField, { MemberFilter } from '../components/LensField'
+import { filterMembers } from '../components/filterMembers'
+import { useState, useEffect } from 'react'
 import Icon from '../components/Icon'
 import './GroupsPage.css'
 import AvatarContent from '../components/AvatarContent'
@@ -43,12 +45,22 @@ function GroupsPage({
   approvedFriends = [],
   groups = [],
   onCreateGroup,
-  onOpenGroup,
+  onOpenGroup, userId,
+  onPreview,
 }) {
-  const [previewGroupId, setPreviewGroupId] = useState(null)
-  const [groupName, setGroupName] = useState('')
-  const [selectedMembers, setSelectedMembers] = useState([])
-  const [showCreateForm, setShowCreateForm] = useState(false)
+  const saved = history.state?.groupView
+  const [previewGroupId, setPreviewGroupId] = useState(() => saved?.userId === userId ? saved?.id ?? null : null)
+  const draft = saved?.userId === userId && saved.creating ? saved : null
+  const [memberQuery, setMemberQuery] = useState('')
+  const [groupName, setGroupName] = useState(draft?.name ?? '')
+  const [selectedMembers, setSelectedMembers] = useState(draft?.members ?? [])
+  const [showCreateForm, setShowCreateForm] = useState(() => saved?.userId === userId && saved?.creating === true)
+  useEffect(() => {
+    try {
+      const groupView = { userId, id:previewGroupId, creating:showCreateForm, name:groupName, members:selectedMembers }
+      history.replaceState({...history.state, groupView}, '')
+    } catch { /* The form remains usable if history writes are restricted. */ }
+  }, [userId, previewGroupId, showCreateForm, groupName, selectedMembers])
   const [error, setError] = useState('')
   const [isCreating, setIsCreating] = useState(false)
 
@@ -122,6 +134,7 @@ function GroupsPage({
         return
       }
 
+      setMemberQuery('')
       setGroupName('')
       setSelectedMembers([])
       setShowCreateForm(false)
@@ -134,6 +147,7 @@ function GroupsPage({
   }
 
   function handleCancel() {
+    setMemberQuery('')
     setGroupName('')
     setSelectedMembers([])
     setShowCreateForm(false)
@@ -180,6 +194,8 @@ function GroupsPage({
                   <button
                     type="button"
                     key={group.id}
+                onPointerEnter={e => { if (e.pointerType === 'mouse') onPreview?.('group', group.id) }}
+                onFocus={() => onPreview?.('group', group.id)}
                     className={`woi-group-row ${
                       active ? 'is-selected' : ''
                     }`}
@@ -247,20 +263,21 @@ function GroupsPage({
                 Group name
               </label>
 
-              <input
-                id="woi-group-name"
-                className="woi-group-name-input"
-                type="text"
-                placeholder="Enter group name..."
-                value={groupName}
-                maxLength={50}
-                disabled={isCreating}
-                onChange={(e) => {
-                  setGroupName(e.target.value)
-                  setError('')
-                }}
-              />
-
+              <LensField className="groupNameField" onClear={() => { setGroupName(''); setError('') }}>
+                <input
+                  id="woi-group-name"
+                  className="woi-group-name-input"
+                  type="text"
+                  placeholder="Enter group name..."
+                  value={groupName}
+                  maxLength={50}
+                  disabled={isCreating}
+                  onChange={(e) => {
+                    setGroupName(e.target.value)
+                    setError('')
+                  }}
+                />
+              </LensField>
               <div className="woi-group-form-heading">
 
                 <h3>Select members</h3>
@@ -273,9 +290,11 @@ function GroupsPage({
 
               {approvedFriends.length > 0 ? (
 
+                <>
+                <MemberFilter value={memberQuery} onChange={setMemberQuery} disabled={isCreating} />
                 <div className="woi-group-create-members">
 
-                  {approvedFriends.map((friend) => (
+                  {filterMembers(approvedFriends, memberQuery).map((friend) => (
 
                     <label
                       key={friend.id}
@@ -317,6 +336,7 @@ function GroupsPage({
                   ))}
 
                 </div>
+                </>
 
               ) : (
 
@@ -351,7 +371,7 @@ function GroupsPage({
                   {isCreating ? 'Creating...' : 'Create group'}
                 </button>
 
-                <button
+                <button data-dismiss=""
                   type="button"
                   className="woi-group-glass-button"
                   onClick={handleCancel}

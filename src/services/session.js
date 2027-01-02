@@ -43,6 +43,8 @@ export function getSession() {
 }
 
 export function clearSession() {
+  try { history.replaceState({...history.state, profileDraft:null, groupView:null}, '') }
+  catch { /* Continue clearing credentials if history is unavailable. */ }
   forgetLocation()
   clearChatMedia()
   if (!sessionStorage.getItem(SESSION_KEY) && deviceOwner && remembered()?.user?.id === deviceOwner) {

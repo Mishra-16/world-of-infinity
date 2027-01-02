@@ -63,12 +63,14 @@ class PersonalMessageSerializer(MessageStateSerializer):
         fields = [
             "id", "sender", "receiver", "content", "is_delivered",
             "is_read", "created_at", "edited_at", "deleted_for_everyone_at",
-            "hidden_for_me", "reactions", "action_version", "attachment",
+            "hidden_for_me", "reactions", "action_version", "attachment", "is_forwarded", "album_id",
         ]
         read_only_fields = fields
 
 
 class SendMessageSerializer(serializers.Serializer):
+    is_forwarded = serializers.BooleanField(default=False)
+    album_id = serializers.UUIDField(required=False, allow_null=True)
     content = serializers.CharField(
         max_length=2000, allow_blank=True, trim_whitespace=True,
         required=False, default="",
@@ -81,6 +83,8 @@ class SendMessageSerializer(serializers.Serializer):
 
     def validate(self, data):
         attachment = data.get("attachment")
+        if data.get("album_id") and (not attachment or data.get("attachment_kind") != "image"):
+            raise serializers.ValidationError("Albums require a photo.")
         kind = data.get("attachment_kind", "")
         if bool(attachment is not None) != bool(kind):
             raise serializers.ValidationError(
@@ -109,7 +113,7 @@ class GroupMessageSerializer(MessageStateSerializer):
         fields = [
             "id", "group", "sender", "content", "created_at", "edited_at",
             "deleted_for_everyone_at", "hidden_for_me", "reactions",
-            "action_version", "attachment",
+            "action_version", "attachment", "is_forwarded", "album_id",
         ]
         read_only_fields = fields
 

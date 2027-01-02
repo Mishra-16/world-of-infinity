@@ -1,5 +1,5 @@
+import LensField from './LensField'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import Icon from './Icon'
 import catalog from '../assets/emoji-catalog.json'
 import './EmojiPicker.css'
 
@@ -19,7 +19,7 @@ const groups = Object.entries(catalog.groups)
 
 const allEmojis = groups.flatMap(([, emojis]) => emojis)
 
-export default function EmojiPicker({ disabled, onPick }) {
+export default function EmojiPicker({ disabled, onPick, persistent = false }) {
   const [open, setOpen] = useState(false)
   const [category, setCategory] = useState(groups[0][0])
   const [query, setQuery] = useState('')
@@ -29,7 +29,6 @@ export default function EmojiPicker({ disabled, onPick }) {
   const toggleRef = useRef(null)
   const categoriesRef = useRef(null)
   const gridRef = useRef(null)
-  const searchRef = useRef(null)
 
   const panelId = useId()
 
@@ -50,7 +49,7 @@ export default function EmojiPicker({ disabled, onPick }) {
     if (!open) return
 
     function outsideClick(event) {
-      if (!rootRef.current?.contains(event.target)) {
+      if (!persistent && !rootRef.current?.contains(event.target)) {
         setOpen(false)
       }
     }
@@ -72,7 +71,7 @@ export default function EmojiPicker({ disabled, onPick }) {
       document.removeEventListener('pointerdown', outsideClick)
       document.removeEventListener('keydown', escape)
     }
-  }, [open])
+  }, [open, persistent])
 
   useEffect(() => {
     if (gridRef.current) {
@@ -145,14 +144,10 @@ export default function EmojiPicker({ disabled, onPick }) {
           aria-label="Emoji picker"
         >
 
-          {/* Emoji search */}
+          {persistent && <button className="emojiExit" type="button" aria-label="Close emojis" onClick={() => setOpen(false)}>×</button>}
 
-          <div className="woi-chat-search woi-emoji-search">
-
-            <Icon name="search" size={20} />
-
+          <LensField className="woi-chat-search woi-emoji-search" onClear={() => { setQuery(''); setError('') }}>
             <input
-              ref={searchRef}
               type="search"
               aria-label="Search emojis"
               placeholder="Search emojis..."
@@ -167,25 +162,7 @@ export default function EmojiPicker({ disabled, onPick }) {
                 }
               }}
             />
-
-            {query && (
-              <button
-                type="button"
-                className="woi-search-clear"
-                aria-label="Clear emoji search"
-                onClick={() => {
-                  setQuery('')
-
-                  searchRef.current?.focus({
-                    preventScroll: true
-                  })
-                }}
-              >
-                <Icon name="close" size={16} />
-              </button>
-            )}
-
-          </div>
+          </LensField>
 
           {/* Horizontally scrollable emoji categories */}
 
@@ -225,7 +202,7 @@ export default function EmojiPicker({ disabled, onPick }) {
                 title={name}
                 onClick={event => {
                   if (onPick(emoji, event.timeStamp)) {
-                    setOpen(false)
+                    if (!persistent) setOpen(false)
                     setQuery('')
                     setError('')
                   } else {

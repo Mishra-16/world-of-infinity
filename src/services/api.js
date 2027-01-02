@@ -222,6 +222,10 @@ export async function apiRequest(
     )
 
     error.status = response.status
+    if (response.status === 429) {
+      const retry = response.headers.get('Retry-After')
+      error.retrySeconds = Number(retry) || Math.ceil((Date.parse(retry) - Date.now()) / 1000)
+    }
     error.data = data
 
     throw error
@@ -379,7 +383,7 @@ const CHAT_MEDIA_LIMITS = {
   video: 25 * 1024 * 1024,
 }
 
-function buildMediaBody(file, kind, content = '') {
+function buildMediaBody(file, kind, content = '', meta = {}) {
 
   if (!Object.hasOwn(CHAT_MEDIA_LIMITS, kind)) {
     throw new Error(
@@ -411,6 +415,8 @@ function buildMediaBody(file, kind, content = '') {
   const data = new FormData()
 
   data.append('content', content)
+  if (meta.forwarded) data.append('is_forwarded', 'true')
+  if (meta.album) data.append('album_id', meta.album)
 
   data.append('attachment_kind', kind)
 
@@ -424,19 +430,29 @@ function buildMediaBody(file, kind, content = '') {
 }
 
 
+// Restoration and socket recovery can request the same history simultaneously.
+const pendingHistories = new Map()
+function loadHistory(path) {
+  const key = JSON.stringify([getSession()?.user?.id, path])
+  if (!pendingHistories.has(key)) {
+    pendingHistories.set(key, apiRequest(path).finally(() => pendingHistories.delete(key)))
+  }
+  return pendingHistories.get(key)
+}
+
 // PERSONAL MESSAGING API
 
 export const messagingAPI = {
 
   getConversation: (friendId) =>
-    apiRequest(`/messaging/personal/${friendId}/`),
+    loadHistory(`/messaging/personal/${friendId}/`),
 
-  sendMessage: (friendId, content) =>
+  sendMessage: (friendId, content, forwarded = false) =>
     apiRequest(`/messaging/personal/${friendId}/`, {
       method: 'POST',
 
       body: {
-        content,
+        content, is_forwarded: forwarded,
       },
     }),
 
@@ -444,7 +460,7 @@ export const messagingAPI = {
     friendId,
     file,
     kind,
-    content = ''
+    content = '', meta
   ) =>
     apiRequest(`/messaging/personal/${friendId}/`, {
       method: 'POST',
@@ -452,7 +468,7 @@ export const messagingAPI = {
       body: buildMediaBody(
         file,
         kind,
-        content
+        content, meta
       ),
     }),
 
@@ -488,16 +504,14 @@ export const groupAPI = {
     }),
 
   getMessages: (groupId) =>
-    apiRequest(
-      `/messaging/groups/${groupId}/messages/`
-    ),
+    loadHistory(`/messaging/groups/${groupId}/messages/`),
 
-  sendMessage: (groupId, content) =>
+  sendMessage: (groupId, content, forwarded = false) =>
     apiRequest(`/messaging/groups/${groupId}/messages/`, {
       method: 'POST',
 
       body: {
-        content,
+        content, is_forwarded: forwarded,
       },
     }),
 
@@ -505,7 +519,7 @@ export const groupAPI = {
     groupId,
     file,
     kind,
-    content = ''
+    content = '', meta
   ) =>
     apiRequest(`/messaging/groups/${groupId}/messages/`, {
       method: 'POST',
@@ -513,7 +527,7 @@ export const groupAPI = {
       body: buildMediaBody(
         file,
         kind,
-        content
+        content, meta
       ),
     }),
 

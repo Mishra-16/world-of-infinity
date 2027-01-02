@@ -1,3 +1,5 @@
+import useMessageSearch from '../components/useMessageSearch'
+import LensField from '../components/LensField'
 import TypingLine from '../components/TypingLine'
 import useTyping from '../components/useTyping'
 import { previewAngle } from '../components/chatScene'
@@ -36,11 +38,12 @@ function MessagesPage({
   selectedFriendId,
   setSelectedFriendId,
   onMediaSend,
+  onPreview,
   onSendMessage,
   onMessageAction,
   onClearChat,
   forwardTargets = [],
-  onForward,
+  onForward, onForwardComplete, pinCache, setPinCache,
   onLoadConversation,
   onTyping,
   typingUserIds = [],
@@ -55,6 +58,7 @@ function MessagesPage({
   onAddFriend,
 }) {
   const [message, setMessage] = useState('')
+  const lookup = useMessageSearch(selectedFriendId)
   const replyDraft = useReplyDraft(selectedFriendId)
   const interactions = useChatInteractions()
   const outbox = useTextOutbox(onSendMessage, selectedFriendId)
@@ -79,7 +83,7 @@ function MessagesPage({
 
   const pinState = useChatPin(
     'personal',
-    selectedFriendId
+    selectedFriendId, pinCache, setPinCache
   )
 
   const {
@@ -238,36 +242,18 @@ function closeConversation() {
 
         <h1 className="woi-chats-title">Chats</h1>
 
-      <div className="woi-chat-search">
-
-        <Icon name="search" size={23} />
-
+      <LensField className="woi-chat-search" onClear={() => onSearchChange('')}>
         <input
           type="search"
           spellCheck={false} autoCapitalize="none"
-          placeholder="Search people or chats"
+          placeholder="Search chats"
           aria-label="Search people or chats"
           value={searchQuery}
           onChange={(event) =>
             onSearchChange(event.target.value)
           }
         />
-
-        {searchQuery.length > 0 && (
-          <button
-            type="button"
-            className="woi-search-clear directoryClear"
-            aria-label="Clear search"
-            onClick={event => {
-              event.currentTarget.parentElement.querySelector('input')?.focus()
-              onSearchChange('')
-            }}
-          >
-            <Icon name="close" size={17} />
-          </button>
-        )}
-
-      </div>
+      </LensField>
 
         <div className="woi-conversation-scroll">
 
@@ -284,6 +270,8 @@ function closeConversation() {
               <button
                 type="button"
                 key={friend.id}
+                onPointerEnter={e => { if (e.pointerType === 'mouse') onPreview?.('personal', friend.id) }}
+                onFocus={() => onPreview?.('personal', friend.id)}
                 className={`woi-conversation ${
                   selectedFriendId === friend.id
                     ? 'is-selected'
@@ -457,6 +445,7 @@ function closeConversation() {
 
               </div>
 
+              {lookup.control}
               <ClearChatButton userId={userId}
               key={selectedFriend.id}
               kind="personal"
@@ -471,7 +460,7 @@ function closeConversation() {
             />
           </header>
 
-          <PinnedMessageBar onVisit={visitOriginal}
+          <PinnedMessageBar key={selectedFriendId} onVisit={visitOriginal}
               pinState={pinState}
               messages={(conversations[selectedFriend.id] || [])}
               userId={userId}
@@ -516,7 +505,7 @@ function closeConversation() {
                 onScroll={handleHistoryScroll}
               >
 
-                <ChatDays messages={messages}>
+                <ChatDays selection={forwardSelection} messages={lookup.filter(messages)}>
                   {item => (
                     <MessageActions
                       messages={messages}
@@ -524,10 +513,7 @@ function closeConversation() {
                       key={item.id}
                       item={item}
                       userId={userId}
-                      onAction={(id, payload) => {
-                            if (payload.action === 'react') scrollToBottom()
-                            return onMessageAction(id, payload)
-                          }}
+                      onAction={onMessageAction}
                       onVisit={visitOriginal}
                       onReply={(...args) => { scrollToBottom(); replyDraft.select(...args) }}
                       forwardTargets={forwardTargets}
@@ -570,6 +556,11 @@ function closeConversation() {
             {forwardSelection.active ? (
 
               <ForwardSelectionBar
+                onComplete={target => {
+                  lookup.close()
+                  scrollToBottom()
+                  onForwardComplete(target)
+                }}
                 selection={forwardSelection}
                 targets={forwardTargets}
                 onForward={onForward}
@@ -593,9 +584,9 @@ function closeConversation() {
                 disabled={isSending}
                 initialCaption={message}
 
-                onSend={async (file, type, caption) => {
+                onSend={async (file, type, caption, album, followup) => {
 
-                  const text = replyDraft.prefix
+                  const text = !followup && replyDraft.prefix
                     ? replyDraft.prefix + (
                         caption || ({
                           image: 'Photo',
@@ -610,7 +601,7 @@ function closeConversation() {
                     selectedFriend.id,
                     file,
                     type,
-                    text
+                    text, { album }
                   )
 
                   if (ok) {

@@ -13,7 +13,7 @@ const format = new Intl.DateTimeFormat("en-GB", {
 
 
 export default function ChatDays({
-  messages,
+  selection, messages,
   children
 }) {
 
@@ -72,7 +72,16 @@ export default function ChatDays({
 
   // Group messages by calendar date
 
-  return messages.map((item, index) => {
+  const rows = []
+  messages.forEach((item,index) => {
+    const last = rows.at(-1)
+    const photo = item.album && item.attachment?.kind === 'image' && !item.deletedAt && !item.hidden
+    if (!selection?.active && photo && last?.album === item.album && last.item.senderId === item.senderId &&
+        new Date(last.item.createdAt).toDateString() === new Date(item.createdAt).toDateString()) {
+      last.photos.push(item)
+    } else rows.push({item, index, album:photo ? item.album : null, photos:[item]})
+  })
+  return rows.map(({item, index, photos}) => {
 
     const date = new Date(item.createdAt)
 
@@ -108,9 +117,26 @@ export default function ChatDays({
           </div>
         )}
 
-        {children(item, index)}
+        {photos.length > 1 ? <PhotoSet selection={selection} photos={photos} index={index} render={children}/> : children(item, index)}
 
       </Fragment>
     )
   })
+}
+
+function PhotoSet({selection, photos, index, render}) {
+  const [expanded, setExpanded] = useState(false)
+  return <div className={expanded ? 'photoStack' : 'photoTiles'} data-count={photos.length}>
+    {photos.map((item,offset) => <div key={item.id} className="photoTile">
+      {render(item,index+offset)}
+      {!expanded && offset === 3 && photos.length > 4 &&
+        <button className="morePhotos" type="button" onClick={()=>setExpanded(true)}>+{photos.length-4}</button>}
+    </div>)}
+    <div className="albumControls">
+    <button type="button" className="albumToggle" onClick={()=>selection.start(photos.map(item=>item.id))}>Forward All</button>
+    <button type="button" className="albumToggle" onClick={()=>setExpanded(!expanded)}>
+      {expanded ? 'Show grid' : 'View all ' + photos.length + ' photos'}
+    </button>
+    </div>
+  </div>
 }

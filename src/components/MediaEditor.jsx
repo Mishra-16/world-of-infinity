@@ -1,3 +1,4 @@
+import LensField from './LensField'
 import emojiData from '../assets/emoji-catalog.json'
 import {
   useState,
@@ -1278,7 +1279,7 @@ export default function MediaEditor({
               value={crop[i]} disabled={locked}
               onChange={e => setCrop(crop.map((v,j)=> i===j ? Number(e.target.value) : v))}/>
           </label>)}
-        <button type="button" disabled={locked} onClick={()=>setCrop(null)}>Cancel</button>
+        <button data-dismiss="" type="button" disabled={locked} onClick={()=>setCrop(null)}>Cancel</button>
         <button type="button" disabled={locked} onClick={finishCrop}>Done</button>
       </div>}
       <div className="lensFoot">
@@ -1362,7 +1363,7 @@ function MoreEmoji({
 
       <button
         type="button"
-        aria-expanded={open}
+        data-dismiss={open ? '' : undefined} aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
 
@@ -1380,35 +1381,37 @@ function MoreEmoji({
 
         <>
 
-          <input
+          <LensField className="" onClear={() => { setQ(''); setLimit(60) }}>
+            <input
 
-            type="search"
+              type="search"
 
-            aria-label="Search emojis"
+              aria-label="Search emojis"
 
-            placeholder="Search emojis…"
+              placeholder="Search emojis…"
 
-            value={q}
+              value={q}
 
-            onKeyDown={e => {
+              onKeyDown={e => {
 
-              if (e.key === 'Enter') {
+                if (e.key === 'Enter') {
 
-                e.preventDefault()
+                  e.preventDefault()
 
-              }
+                }
 
-            }}
+              }}
 
-            onChange={e => {
+              onChange={e => {
 
-              setQ(e.target.value)
+                setQ(e.target.value)
 
-              setLimit(60)
+                setLimit(60)
 
-            }}
+              }}
 
-          />
+            />
+          </LensField>
 
           <div>
 

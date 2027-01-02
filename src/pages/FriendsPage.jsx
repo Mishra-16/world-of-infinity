@@ -1,3 +1,4 @@
+import LensField from '../components/LensField'
 import Icon from '../components/Icon'
 import glassCard from '../assets/friends-glass-card.png'
 import glassPanel from '../assets/friends-glass-panel.png'
@@ -153,34 +154,18 @@ function FriendsPage({
 
         <div className="woi-friends-directory">
 
-          <div className="woi-friends-search">
-            <Icon name="search" size={23} />
-
+          <LensField className="woi-friends-search" onClear={() => onSearchChange('')}>
             <input
               type="search"
               spellCheck={false} autoCapitalize="none"
-              placeholder="Find people..."
-              aria-label="Search users by username"
+              placeholder="Username, name or email"
+              aria-label="Search by username, name or email"
               value={searchQuery}
               onChange={(e) =>
                 onSearchChange(e.target.value)
               }
             />
-
-            {searchQuery.length > 0 && (
-              <button
-                type="button"
-                className="woi-search-clear directoryClear"
-                aria-label="Clear search"
-                onClick={event => {
-                  event.currentTarget.parentElement.querySelector('input')?.focus()
-                  onSearchChange('')
-                }}
-              >
-                <Icon name="close" size={17} />
-              </button>
-            )}
-          </div>
+          </LensField>
 
           <div className="woi-friends-list-header" aria-live="polite">
             <h2>

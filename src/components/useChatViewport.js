@@ -343,6 +343,10 @@ export default function useChatViewport(
 
     previousLastIdRef.current = lastId
 
+    if (conversationChanged && visible && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      historyRef.current?.animate?.([{opacity:0.7}, {opacity:1}], {duration:140, easing:'ease-out'})
+    }
+
     if (conversationChanged || ownNewMessage) {
 
       stopJump()

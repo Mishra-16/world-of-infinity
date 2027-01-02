@@ -41,7 +41,7 @@ export default function ClearChatButton({ userId, kind, conversationId, disabled
   }, [tone, storageKey])
   const pending = useRef(false)
   const mounted = useRef(false)
-  const [selection, setSelection] = useState("Chat theme")
+  const [selection, setSelection] = useState(null)
   const [menu, setMenu] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [theme, setTheme] = useState(false)
@@ -114,8 +114,8 @@ export default function ClearChatButton({ userId, kind, conversationId, disabled
     </button>
     {menu && createPortal(<div ref={menuRef} className="crystalOptions woi-message-action-menu" style={where}>
       {['Chat theme','Clear chat','Delete chat'].map((label)=>
-        <button type="button" key={label} data-current={label === selection} className={label === 'Delete chat' ? "is-danger" : undefined} onClick={()=>{
-          if (label !== 'Delete chat') setSelection(label)
+        <button type="button" key={label} data-current={label === selection?.label && selection.key === storageKey} className={label === 'Delete chat' ? "is-danger" : undefined} onClick={()=>{
+          if (label !== 'Delete chat') setSelection({label, key: storageKey})
           setMenu(false)
           setError('')
           setDeleting(label === 'Delete chat')
@@ -129,7 +129,7 @@ export default function ClearChatButton({ userId, kind, conversationId, disabled
         onClick={e => { if (e.target === ref.current) close() }}>
         <div className={theme ? "sceneCard" : "woiClearCard"}>
           {theme ? <>
-            <button className="sceneExit" type="button" aria-label="Close chat theme" onClick={close}>×</button>
+            <button data-dismiss="" className="sceneExit" type="button" aria-label="Close chat theme" onClick={close}>×</button>
             <h2>Chat theme</h2>
             <p>Choose a crystal background for this chat on this device.</p>
             <div className="sceneGrid">
@@ -155,7 +155,7 @@ export default function ClearChatButton({ userId, kind, conversationId, disabled
           <small>This action cannot be undone.</small>
           {error && <p className="woiClearError" role="alert">{error}</p>}
           <div className="woiClearActions">
-            <button type="button" autoFocus={!activeChatEditor()} disabled={busy} onClick={close}>Cancel</button>
+            <button data-dismiss="" type="button" autoFocus={!activeChatEditor()} disabled={busy} onClick={close}>Cancel</button>
             <button type="button" className="woiClearConfirm" data-delete={deleting} disabled={busy} onClick={confirm}>
               {busy ? 'Working…' : deleting ? 'Delete chat' : 'Clear chat'}
             </button>

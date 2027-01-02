@@ -4,7 +4,9 @@ import './App.css'
 
 import LoginPage from './pages/LoginPage'
 import WelcomePage from './pages/WelcomePage'
-import DashboardPage from './pages/DashboardPage'
+import { lazy, Suspense } from 'react'
+const loadDashboard = () => import('./pages/DashboardPage')
+const DashboardPage = lazy(loadDashboard)
 
 import { authAPI } from './services/api'
 
@@ -20,6 +22,16 @@ import {
   saveSession,
   clearSession,
 } from './services/session'
+
+function preparePortrait(user) {
+  if (!user?.profile_picture) return
+  try {
+    const api = new URL(import.meta.env.VITE_API_BASE_URL || '/', location.origin)
+    const image = new Image()
+    image.fetchPriority = 'high'
+    image.src = new URL(user.profile_picture, api.origin).href
+  } catch { /* Invalid photo URLs must not interrupt authentication. */ }
+}
 
 function App() {
   const [screen, setScreen] = useState(
@@ -38,7 +50,10 @@ const [restoreAttempt, setRestoreAttempt] = useState(0)
 
   // Prepare the first dashboard even when we skip login on return.
   useEffect(() => {
-    const art = import.meta.glob('../assets/q-*.webp', {eager:true, import:'default'})
+    if (!getSession()) return
+    preparePortrait(getSession().user)
+    void loadDashboard().catch(() => {})
+    const art = import.meta.glob('./assets/q-*.webp', {eager:true, import:'default'})
     for (const url of Object.values(art)) {
       const image = new Image()
       image.fetchPriority = 'low'
@@ -88,11 +103,12 @@ useEffect(() => {
         user,
       }
 
+      preparePortrait(user)
       saveSession(restoredSession)
 
       setSession(restoredSession)
       setRestoreError('')
-      setScreen('dashboard')
+      setScreen(history.state?.welcomeUser === user.id ? 'welcome' : 'dashboard')
 
     } catch (error) {
       if (cancelled) return
@@ -150,10 +166,13 @@ useEffect(() => {
       refresh: data.refresh,
     }
 
+    void loadDashboard().catch(() => {})
+    preparePortrait(data.user)
     saveSession(newSession, remember)
 
     setSession(newSession)
 
+    history.replaceState({ ...history.state, welcomeUser: data.user.id, signup: false, groupView: null, profileDraft:null }, '')
     setScreen('welcome')
   }
 
@@ -280,11 +299,15 @@ useEffect(() => {
       {screen === 'welcome' && (
         <WelcomePage
           username={username}
-          onEnter={() => setScreen('dashboard')}
+          onEnter={() => {
+            history.replaceState({ ...history.state, welcomeUser: null }, '')
+            setScreen('dashboard')
+          }}
         />
       )}
 
       {screen === 'dashboard' && session?.user && (
+        <Suspense fallback={<div role="status" aria-label="Opening dashboard" />} >
         <DashboardPage
           currentUser={session.user}
           username={username}
@@ -292,6 +315,7 @@ useEffect(() => {
           onLogout={handleLogout}
           onProfileUpdated={handleProfileUpdated}
         />
+        </Suspense>
       )}
 
     </div>

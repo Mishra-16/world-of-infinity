@@ -3,10 +3,18 @@ import { apiRequest } from '../services/api'
 import { splitReply } from './MessageActions'
 import './MessageActions.css'
 
-export function useChatPin(kind, conversationId) {
+function storePin(setCache, endpoint, next) {
+  setCache(previous => {
+    if (JSON.stringify(previous[endpoint] || null) === JSON.stringify(next)) return previous
+    return { ...previous, [endpoint]: next }
+  })
+}
+
+export function useChatPin(kind, conversationId, cache, setCache) {
   const endpoint = conversationId == null ? null :
     '/messaging/' + (kind === 'group' ? 'groups' : 'personal') + '/' + conversationId + '/pin/'
-  const [record, setRecord] = useState(null)
+  // Keep only the current dashboard session's pin snapshots. Revalidate on open.
+  const pin = cache[endpoint] || null
   const [error, setError] = useState('')
   const requestVersion = useRef(0)
   const currentEndpoint = useRef(endpoint)
@@ -25,11 +33,11 @@ export function useChatPin(kind, conversationId) {
       try {
         const result = await apiRequest(endpoint)
         if (alive && version === requestVersion.current) {
-          setRecord({ endpoint, pin: result?.pin || null })
+          storePin(setCache, endpoint, result?.pin || null)
         }
       } catch (e) {
         if (alive && version === requestVersion.current && [401,403,404].includes(e.status)) {
-          setRecord({ endpoint, pin: null })
+          setCache(previous => previous[endpoint] ? { ...previous, [endpoint]: null } : previous)
         }
       } finally {
         loading = false
@@ -41,7 +49,7 @@ export function useChatPin(kind, conversationId) {
       alive = false
       clearInterval(timer)
     }
-  }, [endpoint])
+  }, [endpoint, setCache])
 
   async function update(method, body) {
     if (!endpoint || changing.current) throw new Error('Please wait for the current pin action.')
@@ -51,7 +59,7 @@ export function useChatPin(kind, conversationId) {
     try {
       const result = await apiRequest(endpoint, { method, body })
       if (currentEndpoint.current === endpoint && version === requestVersion.current) {
-        setRecord({ endpoint, pin: result?.pin || null })
+        storePin(setCache, endpoint, result?.pin || null)
       }
     } catch (e) {
       if (currentEndpoint.current === endpoint && version === requestVersion.current) {
@@ -63,7 +71,7 @@ export function useChatPin(kind, conversationId) {
     }
   }
 
-  const pin = record?.endpoint === endpoint ? record.pin : null
+
   return {
     pin, error,
     setPin: (messageId, duration) => update('POST', { message_id: messageId, duration }),

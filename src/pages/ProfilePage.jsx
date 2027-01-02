@@ -1,5 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import EmojiPicker from '../components/EmojiPicker'
+import { useLayoutEffect, useEffect, useRef, useState } from 'react'
 import { authAPI } from '../services/api'
+import AvatarContent from '../components/AvatarContent'
 import AccountNavigation from '../components/AccountNavigation'
 import './ProfilePage.css'
 
@@ -46,14 +48,19 @@ function getPictureUrl(value) {
 }
 
 function ProfilePage({ currentUser, isAdmin, onProfileUpdated, onBack, onNavigate }) {
-  const [editor, setEditor] = useState('')
+  const saved = history.state?.profileDraft
+  const resume = saved?.id === currentUser.id && ['about','username','display_name'].includes(saved.field)
+  const [editor, setEditor] = useState(resume ? saved.field : '')
   const [erase, setErase] = useState(false)
-  const [emojiOpen, setEmojiOpen] = useState(false)
-  const [draft, setDraft] = useState('')
+  const [draft, setDraft] = useState(resume ? saved.text : '')
+  useLayoutEffect(() => {
+    const profileDraft = editor && editor !== 'email' ? {id:currentUser.id, field:editor, text:draft} : null
+    try { history.replaceState({...history.state, profileDraft}, '') }
+    catch { /* Some browsers limit rapid history writes. Keep editing available. */ }
+  }, [currentUser.id, editor, draft])
   const [photoMenu, setPhotoMenu] = useState(false)
   const [modal, setModal] = useState('')
   const [fileDraft, setFileDraft] = useState(null)
-  const [failedImage, setFailedImage] = useState('')
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
@@ -67,6 +74,69 @@ function ProfilePage({ currentUser, isAdmin, onProfileUpdated, onBack, onNavigat
   const fileInputRef = useRef(null)
   const dialogRef = useRef(null)
   const editRef = useRef(null)
+  useEffect(() => {
+    const input = editRef.current
+    if (!editor || !input) return
+    const viewport = window.visualViewport
+    let pane = input.parentElement
+    while (pane && !/auto|scroll/.test(getComputedStyle(pane).overflowY)) pane = pane.parentElement
+    pane ||= document.scrollingElement
+    const original = pane.scrollTop
+    const prior = pane.style.paddingBottom
+    const height = window.innerHeight
+    const motion = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+    let frame
+    let raised = false
+    function restore() {
+      pane.style.paddingBottom = prior
+      pane.scrollTo({top:original, behavior:motion})
+    }
+    function align() {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => {
+        const visible = viewport?.height ?? window.innerHeight
+        const top = viewport?.offsetTop ?? 0
+        const inset = Math.max(0, height - visible)
+        if (raised && inset < 60) {
+          raised = false
+          restore()
+          return
+        }
+        const row = input.closest('.woi-profile-field')
+        if (!row) return
+        raised = inset >= 60
+        if (raised) pane.style.paddingBottom = (inset + 32) + 'px'
+        const bounds = pane.getBoundingClientRect()
+        const low = Math.max(top, bounds.top) + 10
+        const high = Math.min(top + visible - (raised ? 50 : 0), bounds.bottom) - 10
+        const box = row.getBoundingClientRect()
+        const field = input.getBoundingClientRect()
+        const panel = row.querySelector('.woi-emoji-panel')
+        const end = panel?.getBoundingClientRect().bottom ?? box.bottom
+        // Move only as far as the visible controls require.
+        const offset = raised && !panel && editor === 'about' && box.height > high - low
+          ? field.bottom - high + 72
+          : Math.min(box.top - low, raised ? end - high : Math.max(0, end - high))
+        if (Math.abs(offset) > 1) pane.scrollBy({top:offset, behavior:raised ? 'instant' : motion})
+      })
+    }
+    align()
+    const observer = new ResizeObserver(align)
+    observer.observe(input.closest('.woi-profile-field'))
+    input.addEventListener('focus', align)
+    viewport?.addEventListener('resize', align)
+    viewport?.addEventListener('scroll', align)
+    window.addEventListener('resize', align)
+    return () => {
+      cancelAnimationFrame(frame)
+      observer.disconnect()
+      input.removeEventListener('focus', align)
+      viewport?.removeEventListener('resize', align)
+      viewport?.removeEventListener('scroll', align)
+      window.removeEventListener('resize', align)
+      restore()
+    }
+  }, [editor])
   const pencilRefs = useRef({})
   const restorePencilRef = useRef('')
 
@@ -104,7 +174,7 @@ function ProfilePage({ currentUser, isAdmin, onProfileUpdated, onBack, onNavigat
   }, [photoMenu])
 
   useEffect(() => {
-    if (editor && editor !== 'email') editRef.current?.focus({ preventScroll: true })
+    if (editor) editRef.current?.focus({ preventScroll: true })
     if (!editor && restorePencilRef.current) {
       pencilRefs.current[restorePencilRef.current]?.focus({ preventScroll: true })
       restorePencilRef.current = ''
@@ -133,7 +203,6 @@ function ProfilePage({ currentUser, isAdmin, onProfileUpdated, onBack, onNavigat
     setPhotoMenu(false)
     clearFeedback()
     setErase(false)
-    setEmojiOpen(false)
     setDraft(row.value)
     setEditor(row.key)
   }
@@ -251,7 +320,6 @@ function ProfilePage({ currentUser, isAdmin, onProfileUpdated, onBack, onNavigat
         throw new Error('The server did not confirm the picture change.')
       }
       if (!onProfileUpdated(updated, ['profile_picture'])) throw new Error('Unable to synchronize your session.')
-      setFailedImage('')
       setFileDraft(null)
       setModal('')
       setSuccess(kind === 'upload' ? 'Profile picture updated.' : 'Profile picture removed.')
@@ -285,9 +353,7 @@ function ProfilePage({ currentUser, isAdmin, onProfileUpdated, onBack, onNavigat
               aria-label="Profile picture options" aria-expanded={photoMenu}
               aria-controls="woi-profile-photo-menu" disabled={isBusy}
               onClick={() => { clearFeedback(); setPhotoMenu(old => !old) }}>
-              {pictureUrl && failedImage !== pictureUrl ? (
-                <img src={pictureUrl} alt="" onError={() => setFailedImage(pictureUrl)}/>
-              ) : <span className="woi-profile-initial">{displayName?.trim().charAt(0).toUpperCase() || '?'}</span>}
+              <AvatarContent user={{displayName, avatarUrl: pictureUrl}} fallback={<span className="woi-profile-initial">{displayName.trim().charAt(0).toUpperCase() || '?'}</span>}/>
               <span className="woi-profile-camera-overlay"><ProfileIcon name="camera" size={32}/></span>
             </button>
 
@@ -344,48 +410,58 @@ function ProfilePage({ currentUser, isAdmin, onProfileUpdated, onBack, onNavigat
                   {row.key === 'username' && row.value ? '@' + row.value : row.value || row.placeholder}
                 </p>
               ) : row.key === 'email' ? (
-                <div className="woi-profile-editor">
+                <div ref={editRef} tabIndex={-1} className="woi-profile-editor" aria-busy={isBusy} inert={isBusy}>
                   <p className="woi-profile-value">{row.value || row.placeholder}</p>
-                  <p className="woi-profile-note">Email editing is reserved for a future update. Your registered email has not been changed.</p>
+                  <p className="woi-profile-note">Your registered email is read-only.</p>
                   <div className="woi-profile-edit-actions">
-                    <button type="button" className="woi-profile-button cancelProfile" onClick={cancelEdit}>Close</button>
+                    <button data-dismiss="" type="button" className="woi-profile-button cancelProfile" onClick={cancelEdit}>Close</button>
                   </div>
                 </div>
               ) : (
-                <form className="woi-profile-editor" onSubmit={saveEdit} onKeyDown={e => {
+                <form className="woi-profile-editor" aria-busy={isBusy} inert={isBusy} onSubmit={saveEdit} onKeyDown={e => {
                   if (e.key === 'Escape') { e.preventDefault(); cancelEdit() }
                 }}>
                   {row.key === 'about' ? (
-                    <div className="thoughtEditor">
+                    <div className="thoughtEditor" onMouseDown={e => {
+                      if (e.target.closest('button') && document.activeElement === editRef.current) e.preventDefault()
+                    }}>
                       <label htmlFor="woi-profile-edit-about">What's happening?</label>
                       <div className="thoughtInput">
-                        <button type="button" aria-label="Choose emoji" aria-expanded={emojiOpen} onClick={() => setEmojiOpen(!emojiOpen)}>☺</button>
+                        <EmojiPicker disabled={isBusy} onPick={icon => {
+                          const input = editRef.current
+                          const start = input.selectionStart ?? draft.length
+                          const next = draft.slice(0,start) + icon + draft.slice(input.selectionEnd ?? start)
+                          if (busyRef.current || Array.from(next).length > ABOUT_LIMIT) return false
+                          setErase(false)
+                          setDraft(next)
+                          clearFeedback()
+                          input.focus({preventScroll:true})
+                          requestAnimationFrame(() => input.setSelectionRange(start + icon.length,start + icon.length))
+                          return true
+                        }}/>
                         <input id="woi-profile-edit-about" ref={editRef} value={draft} disabled={isBusy}
-                          placeholder="About yourself" onChange={e => {
+                          autoComplete="off" placeholder="About yourself" onChange={e => {
                             setErase(false)
                             const next = Array.from(e.target.value)
                             if (next.length <= ABOUT_LIMIT || next.length < Array.from(draft).length) setDraft(e.target.value)
                             clearFeedback()
                           }}/>
-                        <button type="button" aria-label="Clear draft" onClick={() => {setErase(false); setDraft(''); editRef.current.focus()}}>×</button>
+                        <button data-dismiss="" type="button" disabled={isBusy} aria-label="Clear draft" onClick={() => {setErase(false); setDraft(''); editRef.current.focus()}}>×</button>
                       </div>
-                      {emojiOpen && <div className="thoughtChoices">{['😊','💛','⚡','🔥','✈️','🌀','🌙','✨','💬','🎧'].map(icon =>
-                        <button type="button" key={icon} disabled={Array.from(draft + icon).length > ABOUT_LIMIT}
-                          onClick={() => {setErase(false); setDraft(draft + icon); setEmojiOpen(false); editRef.current.focus()}}>{icon}</button>)}</div>}
                       <div className="thoughtChoices">{['🟢 Free to chat','⏰ Slow to respond','👋 Hanging with friends','✈️ Travelling','🔥 Excited!'].map(text =>
-                        <button type="button" key={text} onClick={() => {setErase(false); setDraft(text)}}>{text}</button>)}</div>
-                      {!!row.value && !erase && <button type="button" className="eraseThought" aria-label="Delete About" onClick={() => setErase(true)}>
+                        <button type="button" key={text} disabled={isBusy} onClick={() => {setErase(false); setDraft(text)}}>{text}</button>)}</div>
+                      {!!row.value && !erase && <button type="button" disabled={isBusy} className="eraseThought" aria-label="Delete About" onClick={() => setErase(true)}>
                         <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg>
                       </button>}
                       {erase && <div role="alert" className="thoughtChoices"><span className="eraseQuestion">Delete saved About?</span>
-                        <button type="button" disabled={isBusy} onClick={() => setErase(false)}>Cancel</button>
+                        <button className="neutralCancel" type="button" disabled={isBusy} onClick={() => setErase(false)}>Cancel</button>
                         <button type="button" className="confirmErase" disabled={isBusy} onClick={e => saveEdit(e,true)}>Delete</button>
                       </div>}
                     </div>
                   ) : (
                     <input id={'woi-profile-edit-' + row.key} ref={editRef} type="text"
                       value={draft} maxLength={row.key === 'username' ? Math.max(20, row.value.length) : 100}
-                      disabled={isBusy} autoComplete={row.key === 'username' ? 'username' : 'name'}
+                      disabled={isBusy} autoComplete="off"
                       autoCapitalize={row.key === 'username' ? 'none' : undefined}
                       spellCheck={row.key !== 'username'} placeholder={row.placeholder}
                       onChange={e => { setDraft(e.target.value); clearFeedback() }}/>
@@ -394,7 +470,7 @@ function ProfilePage({ currentUser, isAdmin, onProfileUpdated, onBack, onNavigat
                   {row.key === 'username' && <small className="woi-profile-note">3–20 letters, numbers or underscores.</small>}
                   {row.key === 'about' && !aboutSupported && <small className="woi-profile-note">Apply the About backend changes and refresh before saving.</small>}
                   <div className="woi-profile-edit-actions">
-                    <button type="button" className="woi-profile-button cancelProfile" disabled={isBusy} onClick={cancelEdit}>Cancel</button>
+                    <button data-dismiss="" type="button" className="woi-profile-button cancelProfile" disabled={isBusy} onClick={cancelEdit}>Cancel</button>
                     <button type="submit" className="woi-profile-button woi-profile-primary"
                       disabled={isBusy || (row.key !== 'about' && draft.trim() === row.value) || (row.key === 'about' && !aboutSupported)}>
                       {busy === 'save' ? 'Saving…' : 'Save'}
@@ -444,7 +520,7 @@ function ProfilePage({ currentUser, isAdmin, onProfileUpdated, onBack, onNavigat
           {modal === 'remove' && <p>Are you sure you want to remove your current profile picture?</p>}
           {photoError && <p role="alert" className="woi-profile-feedback is-error">{photoError}</p>}
           {modal !== 'view' && <div className="woi-profile-edit-actions">
-            <button type="button" className="woi-profile-button cancelProfile" disabled={isBusy} onClick={closePhotoDialog}>Cancel</button>
+            <button data-dismiss="" type="button" className="woi-profile-button cancelProfile" disabled={isBusy} onClick={closePhotoDialog}>Cancel</button>
             <button type="button" className={'woi-profile-button ' + (modal === 'remove' ? 'woi-profile-danger-button' : 'woi-profile-primary')}
               disabled={isBusy || (modal === 'upload' && (!fileDraft || invalidPreview))}
               onClick={() => updatePicture(modal)}>
