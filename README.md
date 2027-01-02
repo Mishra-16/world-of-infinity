@@ -1,6 +1,6 @@
 # World of Infinity
 
-[Open the live app](https://world-of-infinity.onrender.com/) · [Explore the backend](./backend) · [Explore the frontend](./src)
+**[Open World of Infinity ↗](https://world-of-infinity.onrender.com/)** · [Explore the backend](./backend) · [Explore the frontend](./src)
 
 World of Infinity is a real-time chat application for private conversations and group discussions. An administrator reviews each friend request before the two people can start a private chat. Once connected, they can exchange messages, photos, videos, and voice notes.
 
@@ -12,6 +12,28 @@ World of Infinity is a real-time chat application for private conversations and 
 2. **Find a friend.** Search for a user and send a friend request. The administrator can see both usernames and approve or reject the request.
 3. **Start a conversation.** Open a private chat with an approved friend or create a group. Online indicators, unread counts, and message receipts help participants follow the conversation.
 4. **Manage messages.** Reply, edit, forward, delete, or react to messages. Share media and play voice notes directly in the chat.
+
+## Features
+
+### Conversations
+
+- **Private and group chats.** See who is online, when someone is typing, and which messages have been delivered or read. Recent activity moves a conversation up the list.
+- **Search and navigation.** Search within a conversation, jump to a pinned message, or select a quoted reply to scroll back to the original.
+- **Message controls.** React with emoji, edit a message, delete it for yourself or everyone where permitted, or clear your chat history.
+- **Forwarding.** Select one or more messages, search for friends and groups, and add an optional note. The recipient summary keeps the first name you selected and counts the others. After forwarding, the last destination opens.
+
+### Photos, video and audio
+
+Preview and edit media before sending. Crop a photo, draw on it, or add a caption. Single photos and videos keep their proportions, including when forwarded. Multiple photos appear together in an album. Record and play voice notes directly in the conversation.
+
+### Dashboard and account
+
+- **Overview.** A time-based greeting and shortcuts to people, chats and groups sit alongside friend, request and conversation counts. The layout adapts to phone, tablet and desktop screens.
+- **Profile and privacy.** Update your picture, name, username and About text. Control whether friends can see your online status and change your password in Settings.
+- **Notifications.** An open private or group conversation silences in-app message banners and sounds. Elsewhere, including the chat list, banners and sounds follow separate preferences. Browser audio permissions may require a click or tap first.
+- **Administration.** Administrators review the sender and recipient of each pending request. Django enforces the approval requirement before private messaging begins.
+
+[View the messaging and interface changes on GitHub](https://github.com/Mishra-16/world-of-infinity/commit/0aeeaf6)
 
 ## Architecture
 
@@ -53,6 +75,10 @@ For a personal attachment, the requester must be an active participant and the t
 | Path | Start here for |
 | --- | --- |
 | [src/App.jsx](./src/App.jsx) | Session restoration and screen transitions |
+| [DashboardPage.jsx](./src/pages/DashboardPage.jsx) | Navigation, WebSocket events and active chat state |
+| [ForwardSelection.jsx](./src/components/ForwardSelection.jsx) | Recipient selection and forwarding previews |
+| [MediaEditor.jsx](./src/components/MediaEditor.jsx) | Media editing and captions |
+| [MessageNotifications.jsx](./src/components/MessageNotifications.jsx) | Message banners and sound preferences |
 | [backend/accounts](./backend/accounts) | Accounts, authentication, and profiles |
 | [backend/friendships](./backend/friendships) | Friend requests and approval rules |
 | [backend/messaging](./backend/messaging) | Personal chats, groups, WebSockets, and presence |
@@ -63,6 +89,10 @@ For a personal attachment, the requester must be an active participant and the t
 ## Deployment notes
 
 The frontend and backend deploy separately. Keep database credentials, Redis credentials, and storage secrets in the backend environment. Never commit a populated `.env` file or expose secrets through Vite.
+
+Set `VITE_API_BASE_URL` to the public backend API URL ending in `/api` before building the frontend. The client derives the WebSocket URL from this setting.
+
+Run `python manage.py migrate` from `backend/` against the deployment database before serving the updated messaging API. The [forwarding and albums migration](./backend/messaging/migrations/0006_forward_albums.py) adds `is_forwarded` and `album_id` to private and group messages. Verify that `python manage.py showmigrations messaging` lists `[X] 0006_forward_albums`.
 
 | Backend setting | Purpose |
 | --- | --- |
@@ -91,6 +121,9 @@ For an end-to-end check, use two accounts in separate browser sessions.
 - Refresh both sessions and verify that valid logins survive. Check the backend logs for Redis connection errors.
 - Upload a profile photo and a voice note. Reopen both after the next deployment to verify persistence.
 - Confirm that an unrelated account cannot retrieve a private attachment.
+- Forward a photo album to a friend and a group. Check the recipient summary, the last conversation opened and the album layout after refresh.
+- Enable both notification preferences. With audio allowed, compare an incoming message on Overview with one inside an open conversation.
+- Sign out and refresh. Confirm that the login screen returns.
 
 ## Author
 
